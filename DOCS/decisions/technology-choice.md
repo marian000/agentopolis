@@ -1,7 +1,7 @@
 # Decizie: TypeScript
 
 - **Data:** 23 decembrie 2026
-- **Stare:** recomandare, deja prevăzută în plan. Așteaptă confirmare.
+- **Stare:** hotărâtă. Jocul e construit așa.
 
 ## Motivele
 
@@ -18,4 +18,8 @@
 | C# | Unity | Prea greu pentru un prototip 2D în browser |
 | C++ | Unreal | Făcut pentru jocuri mari, greu de învățat |
 
-PixiJS rămâne pentru hartă. Phaser are harta și camera în mare parte gata făcute, dar interfața stă oricum în React. Etapa 1 nu are grafică, deci alegerea se poate revizui înainte de etapa 2.
+PixiJS rămâne pentru hartă. Phaser are harta și camera în mare parte gata făcute, dar interfața stă oricum în React. Etapa 1 nu are grafică.
+
+## Versiunea de desktop
+
+Electron, pentru că rulează același joc fără nicio schimbare și face instalatoare pentru macOS și Windows de pe un singur calculator. Prețul: aproximativ 120 MB pe instalator, fiindcă fiecare conține un browser întreg.

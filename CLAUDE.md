@@ -16,6 +16,9 @@ npm run test:watch
 npx vitest run src/levels/level-2.test.ts   # one file
 npx vitest run -t "same seed"               # tests whose name matches
 npm run typecheck
+npm run desktop                             # the game in an Electron window
+npm run desktop:mac                         # installers, in release/
+npm run desktop:win
 ```
 
 There is no linter.
@@ -57,7 +60,8 @@ The proposed look, colours and screen flow are in `DOCS/design/wireframe.md`, an
 - `game/city-design.ts` holds every map edit as a pure function that returns a new design or a refusal. `hints.ts` turns refusals and `checkMap` problems into player text.
 - Building names on the map are HTML buttons over the canvas, so the level also works with a keyboard. Keep it that way for new buildings.
 - `?visit` in the address opens every level and asks for no missions. It has its own save (`agentopolis-visit`). Without it, the mission rule must keep working.
-- A push to `main` on GitHub tests, builds and publishes the game (`.github/workflows/pages.yml`). `VITE_REPO_URL` turns the mission file names in the reports into links.
+- A push to `main` on GitHub tests, builds and publishes the game (`.github/workflows/pages.yml`).
+- `desktop/main.js` is the Electron app: it serves `dist/` from its own `agentopolis://` address, so progress stays put between versions. Keep game code out of it. `release/` holds the installers and is not in git.
 - `Progress` is what localStorage keeps. When its shape changes, raise the version in `store.ts` and migrate, or players lose their save.
 - `simulate` plays one seeded run and returns events, for animating the map. `expectedScore` computes the exact average, and is the only thing `meetsGoal` should judge. Both follow roads through `planCity`, so a new building rule belongs in `city.ts`, and a rule that changes answers must be added to both.
 - A building with several outgoing roads splits requests at random; only a router sorts them.

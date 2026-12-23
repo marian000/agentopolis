@@ -1,0 +1,27 @@
+appId: io.github.marian000.agentopolis
+productName: Agentopolis
+directories:
+  output: release
+  buildResources: desktop/build
+# The game is already bundled in dist, so no package from node_modules is needed.
+files:
+  - dist/**
+  - desktop/main.js
+  - package.json
+  - '!node_modules'
+artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+mac:
+  category: public.app-category.education
+  # Not signed with a paid Apple certificate. "-" is the local signature that Apple chips require.
+  identity: '-'
+  hardenedRuntime: false
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true

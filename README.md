@@ -1,5 +1,7 @@
 # Agentopolis
 
+**[Play it](https://marian000.github.io/agentopolis/)**, or [look around with every level open](https://marian000.github.io/agentopolis/?visit).
+
 A browser game about delivering AI systems to a client. You help a car garage answer its customers, one problem at a time, and find out how an LLM works along the way.
 
 ![The finished city with its six districts](DOCS/images/city.jpg)
@@ -32,6 +34,16 @@ npm test
 npm run build
 ```
 
+As a desktop app, with Electron:
+
+```bash
+npm run desktop       # opens the game in its own window
+npm run desktop:mac   # installers for Apple and Intel Macs, in release/
+npm run desktop:win   # installer for Windows, in release/
+```
+
+The installers are not signed, so macOS and Windows warn before the first start. The desktop app and the browser keep separate progress.
+
 ## Decisions
 
 **The simulation knows nothing about the screen.** `src/sim` is plain TypeScript, without React or PixiJS. Level 2 takes a map, a list of requests and a seed, and returns events that the map then plays. The same seed always gives the same run, so the rules can be tested without a browser.
@@ -57,6 +69,7 @@ src/levels/   levels, buildings, reports and glossary, as data
 src/game/     saved progress, map editing, hints
 src/map/      road routing, truck timing, PixiJS drawing
 src/ui/       screens
+desktop/      the Electron window and installer settings
 missions/     briefs for the real projects
 DOCS/         plan, design, research and decisions, in Romanian
 ```

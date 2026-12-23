@@ -8,8 +8,7 @@ import { expectedScore, meetsGoal } from '../../sim/simulation';
 import { credits, percent } from '../format';
 import { LinkButton, Star } from '../parts';
 
-/** Set when the game is built for publishing. */
-const repoUrl: string | undefined = import.meta.env.VITE_REPO_URL;
+const BRIEFS = 'https://github.com/marian000/agentopolis/blob/main/';
 
 export function ReportScreen({ level }: { level: PlayableLevel }) {
   const game = useGame();
@@ -61,11 +60,9 @@ export function ReportScreen({ level }: { level: PlayableLevel }) {
           <p>
             <small>
               Full brief, in Romanian:{' '}
-              {repoUrl ? (
-                <a href={`${repoUrl}/blob/main/${report.missionFile}`}>{report.missionFile}</a>
-              ) : (
-                <code>{report.missionFile}</code>
-              )}
+              <a href={`${BRIEFS}${report.missionFile}`} target="_blank" rel="noreferrer">
+                {report.missionFile}
+              </a>
             </small>
           </p>
           {!game.visiting && (

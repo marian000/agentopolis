@@ -169,7 +169,7 @@ missions/     cerințele misiunilor reale
 - [x] **Decizie.** Pe 23 decembrie 2026 am cerut să fie construite toate nivelurile, fără să mai aștept după misiunile 1 și 2.
 - [ ] **Etapa 3: nivelurile 3 și 4.** Context și RAG. *Construită pe 23 decembrie 2026; se bifează după ce o joc eu.*
 - [ ] **Etapa 4: nivelurile 5 și 6.** Tools, evals, evenimente. *Construită pe 23 decembrie 2026; se bifează după ce o joc eu.*
-- [ ] **Etapa 5: portofoliu.** Joc publicat, repo-uri curate, un text scurt despre deciziile luate. *Pe 23 decembrie 2026: README-ul cu deciziile, linkul `?visit` pentru vizitatori și publicarea automată pe GitHub Pages sunt pregătite. Rămân publicarea și repo-urile celor 6 misiuni.*
+- [ ] **Etapa 5: portofoliu.** Joc publicat, repo-uri curate, un text scurt despre deciziile luate. *Pe 23 decembrie 2026: jocul e publicat la https://marian000.github.io/agentopolis/, cu README, decizii și link `?visit` pentru vizitatori. Există și o versiune de desktop, cu Electron. Rămân repo-urile celor 6 misiuni.*
 
 ## 10. Ce nu intră în prototip
 
