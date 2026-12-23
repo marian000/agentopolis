@@ -13,7 +13,12 @@ import { contracts } from '../levels/contracts';
 import type { ContractId } from '../levels/contracts/contract';
 import { DAYS, type Day } from '../levels/frank-week';
 import { creditsFor, isSafe as isSafeJob, type Season } from '../sim/contracts/contract';
+import type { Offer, Question, Director } from '../sim/deal';
+import { QUESTIONS_ASKED, dealCredits, reply } from '../sim/deal';
+import { bankAfter, bankLater, canRun, emptyPlan, type FirmPlan, type Month } from '../sim/firm';
+import type { Guard } from '../sim/incident';
 import type { CityDesign } from './city-design';
+import { directorOf, isDealOver, partOf, type IncidentStep } from './live';
 import { creditsAfter, isSafe, snowMoney, type WeekPlan } from './week';
 
 export const LEVELS = [1, 2, 3, 4, 5, 6] as const;
@@ -61,6 +66,36 @@ export interface ContractWork {
   readonly best: Readonly<Record<Season, number | null>>;
 }
 
+/** The crisis at the hotel: every decision in order. The incidents are played again from them. */
+export interface IncidentWork {
+  /** Which call this is. The same number is always the same situation. */
+  readonly run: number;
+  readonly first: readonly IncidentStep[];
+  /** What was prepared between the two nights, or null before that is decided. */
+  readonly guards: readonly Guard[] | null;
+  readonly second: readonly IncidentStep[];
+  /** Calls played to the end. */
+  readonly finished: number;
+}
+
+/** The meeting at Sky Travel. */
+export interface DealWork {
+  readonly run: number;
+  readonly asked: readonly Question[];
+  /** Every offer that was put on the table. */
+  readonly offers: readonly Offer[];
+  readonly agreed: Offer | null;
+  readonly walked: boolean;
+  readonly best: Readonly<Record<Director, number | null>>;
+}
+
+export interface FirmWork {
+  readonly plan: FirmPlan;
+  /** Months that are over. 4 means that the three months after were played too. */
+  readonly closed: 0 | 1 | 2 | 3 | 4;
+  readonly best: { readonly now: number | null; readonly later: number | null };
+}
+
 /**
  * Opened with "?visit" in the address, as in the link on a CV. Every level is open and no mission is asked for.
  * A visit has its own save, so it never mixes with the player's real progress.
@@ -84,6 +119,9 @@ export interface Progress {
   readonly frank: FrankWork;
   /** Only the contracts the player has opened. */
   readonly contracts: Readonly<Partial<Record<ContractId, ContractWork>>>;
+  readonly incident: IncidentWork;
+  readonly deal: DealWork;
+  readonly firm: FirmWork;
   /** Levels 2 to 6. Level 1 is passed by its two answers. */
   readonly passed: readonly PlayableLevel[];
   /** Levels whose curiosity star is earned, from 3 up. */
@@ -115,16 +153,24 @@ export const newGame: Progress = {
     best: { week: null, snow: null },
   },
   contracts: {},
+  incident: { run: 0, first: [], guards: null, second: [], finished: 0 },
+  deal: { run: 0, asked: [], offers: [], agreed: null, walked: false, best: { storm: null, board: null } },
+  firm: { plan: emptyPlan, closed: 0, best: { now: null, later: null } },
   passed: [],
   curious: [],
   missions: { 1: '', 2: '', 3: '', 4: '', 5: '', 6: '' },
 };
 
-/** Version 1 had only two levels, version 2 did not have the days at Frank's, version 3 had no contracts. */
+/**
+ * Version 1 had only two levels, version 2 did not have the days at Frank's, version 3 had no contracts,
+ * version 4 had no crisis, no deal and no firm.
+ */
 export function migrateGame(saved: unknown, version: number): Progress {
-  if (version >= 4) return saved as Progress;
-  if (version === 3) return { ...(saved as Progress), contracts: {} };
-  if (version === 2) return { ...(saved as Progress), frank: newGame.frank, contracts: {} };
+  if (version >= 5) return saved as Progress;
+  const { incident, deal, firm } = newGame;
+  if (version === 4) return { ...(saved as Progress), incident, deal, firm };
+  if (version === 3) return { ...(saved as Progress), contracts: {}, incident, deal, firm };
+  if (version === 2) return { ...(saved as Progress), frank: newGame.frank, contracts: {}, incident, deal, firm };
   const { passedLevel2, missions, ...rest } = saved as Partial<Progress> & { passedLevel2?: boolean };
   return {
     ...newGame,
@@ -136,7 +182,7 @@ export function migrateGame(saved: unknown, version: number): Progress {
 
 /** Saved in this browser only. */
 export const useGame = create<Progress>()(
-  persist(() => newGame, { name: isVisit ? 'agentopolis-visit' : 'agentopolis', version: 4, migrate: migrateGame }),
+  persist(() => newGame, { name: isVisit ? 'agentopolis-visit' : 'agentopolis', version: 5, migrate: migrateGame }),
 );
 
 export const updateGame = (change: Partial<Progress>) => useGame.setState(change);
@@ -226,3 +272,69 @@ export const closeSeason = (id: ContractId, season: Season) =>
     if (!isSafeJob(contracts[id], picked)) return {};
     return { played: season, best: { ...best, [season]: higher(best[season], creditsFor(contracts[id], picked)[season]) } };
   });
+
+/** One more decision in the crisis. */
+export const decide = (step: IncidentStep) =>
+  useGame.setState(({ incident }) => {
+    const part = partOf(incident);
+    if (part !== 'first' && part !== 'second') return {};
+    const next = { ...incident, [part]: [...incident[part], step] };
+    return { incident: { ...next, finished: incident.finished + (partOf(next) === 'done' ? 1 : 0) } };
+  });
+
+/** Ends the first night. A second night that never rings is over at once. */
+export const prepare = (guards: readonly Guard[]) =>
+  useGame.setState(({ incident }) => {
+    if (partOf(incident) !== 'between') return {};
+    const next = { ...incident, guards };
+    return { incident: { ...next, finished: incident.finished + (partOf(next) === 'done' ? 1 : 0) } };
+  });
+
+export const callAgain = (same: boolean) =>
+  useGame.setState(({ incident }) => ({ incident: { ...newGame.incident, run: incident.run + (same ? 0 : 1), finished: incident.finished } }));
+
+export const ask = (question: Question) =>
+  useGame.setState(({ deal }) => (deal.asked.includes(question) || deal.asked.length >= QUESTIONS_ASKED ? {} : { deal: { ...deal, asked: [...deal.asked, question] } }));
+
+const agree = (deal: DealWork, offer: Offer): DealWork => {
+  const director = directorOf(deal.run);
+  return { ...deal, agreed: offer, best: { ...deal.best, [director]: higher(deal.best[director], dealCredits(offer)) } };
+};
+
+/** Puts an offer on the table. A yes ends the meeting. */
+export const propose = (offer: Offer) =>
+  useGame.setState(({ deal }) => {
+    if (isDealOver(deal)) return {};
+    const next = { ...deal, offers: [...deal.offers, offer] };
+    return { deal: reply(directorOf(deal.run), offer).yes ? agree(next, offer) : next };
+  });
+
+/** Says yes to what the client asked for instead. */
+export const acceptCounter = () =>
+  useGame.setState(({ deal }) => {
+    const last = deal.offers.at(-1);
+    const answer = last && !deal.agreed && !deal.walked && reply(directorOf(deal.run), last);
+    return answer && !answer.yes && answer.counter ? { deal: agree(deal, answer.counter) } : {};
+  });
+
+export const walkAway = () => useGame.setState(({ deal }) => (isDealOver(deal) && deal.agreed ? {} : { deal: { ...deal, walked: true } }));
+
+export const meetAgain = (same: boolean) =>
+  useGame.setState(({ deal }) => ({ deal: { ...newGame.deal, run: deal.run + (same ? 0 : 1), best: deal.best } }));
+
+export const planFirm = (plan: FirmPlan) => useGame.setState(({ firm }) => ({ firm: { ...firm, plan } }));
+
+/** Ends a month, if the team was paid. */
+export const closeMonth = (month: Month) =>
+  useGame.setState(({ firm }) => {
+    const { plan, closed, best } = firm;
+    if (closed !== month - 1 || !canRun(plan, month) || bankAfter(plan, month) < 0) return {};
+    return { firm: { plan, closed: month, best: month === 3 ? { ...best, now: higher(best.now, bankAfter(plan, 3)) } : best } };
+  });
+
+export const playLater = () =>
+  useGame.setState(({ firm }) =>
+    firm.closed < 3 ? {} : { firm: { ...firm, closed: 4, best: { ...firm.best, later: higher(firm.best.later, bankLater(firm.plan)) } } },
+  );
+
+export const restartFirm = () => useGame.setState(({ firm }) => ({ firm: { ...newGame.firm, best: firm.best } }));

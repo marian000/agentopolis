@@ -1,6 +1,8 @@
 import { useId, type ReactNode } from 'react';
 import { isPassed } from '../game/progress';
 import { useGame, type PlayableLevel } from '../game/store';
+import { chooseLanguage } from '../i18n/language';
+import { currentLanguage } from '../i18n/translate';
 import frank from './art/frank.svg';
 import type { Route } from './route';
 
@@ -21,6 +23,17 @@ export function ScreenHead({ title, note, children }: { title: string; note?: st
     </header>
   );
 }
+
+/** Changing the language loads the page again. Everything that matters is saved. */
+export const LanguageSwitch = () => (
+  <span className="language" role="group" aria-label="Language">
+    {([['en', 'English'], ['ro', 'Română']] as const).map(([id, name]) => (
+      <button key={id} type="button" lang={id} title={name} aria-label={name} aria-pressed={currentLanguage() === id} onClick={() => chooseLanguage(id)}>
+        {id.toUpperCase()}
+      </button>
+    ))}
+  </span>
+);
 
 interface MeterProps {
   label: string;

@@ -6,6 +6,10 @@
   "private": true,
   "type": "module",
   "main": "desktop/main.js",
+  "imports": {
+    "#i18n/jsx-runtime": "./src/i18n/jsx-runtime.ts",
+    "#i18n/jsx-dev-runtime": "./src/i18n/jsx-dev-runtime.ts"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

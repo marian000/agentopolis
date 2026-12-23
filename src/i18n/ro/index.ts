@@ -1,0 +1,22 @@
+import { codex } from './codex';
+import { contracts } from './contracts';
+import { frank } from './frank';
+import { levels } from './levels';
+import { live } from './live';
+import { same } from './same';
+import { screens } from './screens';
+import { words } from './words';
+import type { Dictionary } from '../translate';
+
+/** Romanian. Terms from AI and programming stay in English. */
+const dictionary: Dictionary = {
+  ...Object.fromEntries(same.map((text) => [text, text])),
+  ...codex,
+  ...contracts,
+  ...frank,
+  ...levels,
+  ...live,
+  ...screens,
+  ...words,
+};
+export default dictionary;

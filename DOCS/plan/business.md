@@ -1,9 +1,9 @@
 # Firma ta: partea de business
 
 - **Data:** 23 decembrie 2026
-- **Stare:** plan și [wireframe](../design/wireframe-business.md) aprobate pe 23 decembrie 2026. Nimic construit în joc.
+- **Stare:** construită pe 23 decembrie 2026, după [wireframe-ul](../design/wireframe-business.md) aprobat, la cererea autorului și înainte să fie jucate etapele 6 și 7. Se bifează după ce o joacă. Ecranul: `#/firm`.
 - **Locul în plan:** etapa 9 din [extindere](strategy-expansion.md)
-- **Discutat cu:** Codex (GPT-6.3-Astra), două runde, doar pe idei
+- **Discutat cu:** Codex (GPT-6.3-Astra), mai multe runde, doar pe idei și ca jucător
 
 ## 1. Ce lipsește azi
 
@@ -38,7 +38,7 @@ Jocul învață economia unui produs cu AI. Nu învață contabilitate, taxe, an
 |---|---|---|
 | 1 | Trei clienți vor un asistent | Pe cine semnezi și ce îmbunătățești |
 | 2 | Nora trece de la 40 la 100 de întrebări. Frank oferă o treabă rapidă | Reduci costul, scrii teste sau iei banii lui Frank |
-| 3 | Modelul vechi se închide, iar cel nou răspunde puțin altfel | Pentru fiecare client: muți, muți și repari, sau răspund oameni |
+| 3 | Modelul vechi se închide, iar cel nou răspunde puțin altfel | Pentru fiecare client: muți și speri, muți și repari, sau un om verifică fiecare răspuns |
 | Raport | Factura pe fiecare client, apoi încă trei luni cu aceleași hotărâri | Dacă ai o idee mai bună |
 
 - Tot ce vine e anunțat cu o lună înainte. Nu există întâmplări la noroc.
@@ -48,46 +48,46 @@ Jocul învață economia unui produs cu AI. Nu învață contabilitate, taxe, an
 
 ## 5. Cifrele
 
-Inventate pentru joc. Pornești cu 100 de credite. Echipa costă 250 pe lună, orice ai face.
+Inventate pentru joc. Pornești cu 100 de credite. Echipa costă 300 pe lună, orice ai face, și are șase ore.
 
 | Client | Plătește | Întrebări pe lună | Cost pe răspuns | După îmbunătățire | În lunile 4–6 |
 |---|---|---|---|---|---|
 | Nora's Bikes | 350 fix | 40 / 100 / 80 | 5 | 2, cu cache | 120 |
-| Harbor Hotel | 7 pe răspuns corect | 40 / 40 / 30 | 5 | 3, cu router | 80 |
-| Corner Books | 250 fix | 30 / 30 / 30 | 5 | 3, cu prețuri verificate de cod | 30 |
+| Harbor Hotel | 8 pe răspuns corect | 40 / 40 / 30 | 5 | 3, cu router | 80 |
+| Corner Books | 240 fix | 20 / 20 / 20 | 5 | 4, cu prețuri verificate de cod | 20 |
 
 | Acțiune | Ore |
 |---|---|
 | Un sistem pornit, în fiecare lună (construirea e ora din prima lună) | 1 |
 | Îmbunătățire | 2 |
 | Teste pentru un client, doar cât merge modelul vechi | 1 |
-| Treaba lui Frank în luna 2, +100 de credite | 3 |
-| Luna 3: răspund oameni, 15 credite pe răspuns | 0 |
+| Treaba lui Frank în luna 2, +150 de credite | 3 |
+| Luna 3: muți, iar un om verifică fiecare răspuns, 2 credite bucata | 1 |
 | Luna 3: muți sistemul. Un răspuns din patru e greșit și dai înapoi 10 | 1 |
 | Luna 3: muți și repari ce au găsit testele | 2 |
 | Luna 3: muți fără teste și repari după reclamații. Unul din opt e greșit | 3 |
 
-În lunile 4–6, un client lăsat cu răspunsuri greșite a plecat. Unul servit de oameni mai e servit așa încă o lună, apoi trece pe modelul nou.
+În lunile 4–6, un client lăsat cu răspunsuri greșite a plecat. Unde verifică un om, verifică mai departe, la același preț pe răspuns.
 
 ## 6. Ce iese din cifre
 
-O simulare separată a încercat toate cele 9.376 de planuri. 652 termină cele trei luni fără datorii.
+`levels/firm.test.ts` încearcă toate cele 5.668 de planuri care încap în ore. 1.997 termină cele trei luni fără datorii.
 
 | Plan | Banca după lunile 1 / 2 / 3 | După încă trei luni |
 |---|---|---|
-| Nora și Books, treaba lui Frank, teste doar la Nora | 280 / 440 / **460** | 40 |
-| Nora și Books, ambele testate | 280 / 340 / 440 | 500 |
-| Nora și Hotel, ambele testate | 280 / 340 / 400 | 940 |
-| Hotel și Books, ambele testate | 170 / 240 / 270 | **960** |
-| Toți trei, cel mai mult la luna 3 | 300 / 440 / 220 | −520 |
-| Toți trei, cel mai mult la final | 300 / 460 / 120 | 330 |
-| Toți trei, fără nicio îmbunătățire | 180 / −40 | — |
+| Nora și Hotel, ambele mai ieftine, treaba lui Frank, teste la Nora, un om verifică la Hotel | 270 / 470 / **450** | 600 |
+| Nora și Hotel, ambele mai ieftine și testate, fără Frank | 270 / 320 / 360 | 990 |
+| Hotel și Books, doar Hotel mai ieftin, ambele testate, treaba lui Frank | 140 / 330 / 320 | **1040** |
+| Hotel și Books, un om verifică la Books | 160 / 370 / 340 | 1000 |
+| Nora și Books, cel mai bun la final | 210 / 350 / 380 | 230 |
+| Toți trei, cel mai mult la luna 3 | 330 / 590 / 450 | −300 |
+| Toți trei, cel mai mult la final | 330 / 520 / 400 | 520 |
 
 - Cel mai bun plan acum nu e cel mai bun mai târziu, ca în restul jocului.
-- La final rămân două perechi bune, la 20 de credite una de alta. Codex propune să nu mărim diferența: drumurile sunt diferite, iar jucătorul le vede pe amândouă.
-- Cine semnează toți clienții pare că reușește două luni, apoi rămâne fără ore. Niciun plan solvent cu trei clienți nu îi păstrează pe toți.
-
-**Punct slab:** ambele perechi câștigătoare cer același lucru, să îmbunătățești și să testezi tot. Hotărârea rămâne mai mult la alegerea clienților. Dacă la probă se simte ca o rețetă, aici umblăm întâi.
+- La final sunt două firme bune, la 50 de credite una de alta, cu inginerie diferită: una automatizează tot, cealaltă ține un om la clientul cu puține întrebări.
+- **Nu orice îmbunătățire merită.** La Books, cu 20 de întrebări, două ore câștigă 20 de credite pe lună. Asta era condiția lui Codex ca firma să existe.
+- Verificarea făcută de om e bună la 20 de întrebări și proastă la 120.
+- Cine semnează toți clienții pare că reușește, apoi plătește în lunile următoare.
 
 ## 7. Ce a schimbat discuția cu Codex
 
@@ -104,15 +104,13 @@ Codex mai cere ca fiecare client să se strice altfel la schimbarea modelului: p
 
 Negocierea prețului, credite de la bancă, angajări, chirie, taxe, clienți noi pe parcurs, întâmplări la noroc, sisteme aduse din contracte. „Firma cu sistemele mele” poate veni mai târziu, ca provocare. Negocierea promisiunilor și criza pe viu sunt planificate separat, la [etapa 8](crisis-and-negotiation.md).
 
-## 9. Cum s-ar construi
+## 9. Cum e construită
 
-1. `sim/firm.ts`: regulile, ca funcție pură, fără hazard.
-2. `levels/firm.ts`: clienții, orele, textele. `levels/firm.test.ts` joacă toate planurile și păstrează concluziile din secțiunea 6.
-3. `game/firm.ts`: orele rămase, reluarea lunii, salvarea planului. `Progress` primește o versiune nouă, cu migrare.
-4. Ecranul `#/firm`, cu harta SVG de la Frank. Camioanele fiecărui client îi golesc plata pe rând, iar steagul apare la întrebarea care trece pe minus.
-5. Raportul: apăsarea pe rândul „Model” reia pe hartă luna cu cele mai multe camioane.
-6. Probă la 1280×720, cu tastatura și cu mișcare redusă.
+- `sim/firm.ts` ține regulile, fără hazard. `levels/firm.ts` ține clienții și textele.
+- `game/live.ts` ține salvarea, împreună cu criza și negocierea. `Progress` a ajuns la versiunea 5, cu migrare.
+- Ecranul `#/firm` folosește harta SVG de la Frank. În fiecare lună vezi camioanele fiecărui client; o cruce înseamnă răspunsuri greșite.
+- Dacă banca scade sub zero, reiei luna. Mergi la luna următoare doar dacă ai ore și bani.
 
-## 10. Când se construiește
+## 10. Ce nu știm
 
-Nu înainte să fie jucate etapele 6 și 7. Semnul de oprire propus de Codex: **vezi o pierdere neașteptată în săptămâna cu zăpadă și nu ești curios ce hotărâre a produs-o.** Dacă doar schimbi cartonașe până crește numărul, întâi reparăm legătura dintre hotărâri și urmări. O firmă pusă deasupra ar mări problema.
+Semnul de oprire propus de Codex rămâne valabil la probă: **vezi o pierdere neașteptată și nu ești curios ce hotărâre a produs-o.** Dacă doar schimbi cartonașe până crește numărul, întâi reparăm legătura dintre hotărâri și urmări.

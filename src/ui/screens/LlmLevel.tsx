@@ -107,7 +107,7 @@ export function LlmLevel() {
               <ul className="scores">
                 {scores.map(({ token, probability }) => (
                   <li key={token} className={picking === token ? 'picked' : ''}>
-                    <span>{token.trim()}</span>
+                    <span lang="en">{token.trim()}</span>
                     <div aria-hidden="true">
                       <i style={{ width: `${probability * 100}%` }} />
                     </div>
@@ -167,7 +167,7 @@ export function LlmLevel() {
 function TokenChip({ token, written = false }: { token: string; written?: boolean }) {
   return (
     <li className={written ? 'written' : ''}>
-      <span>{token}</span>
+      <span lang="en">{token}</span>
       <small>{tokenId(token)}</small>
     </li>
   );
@@ -192,7 +192,7 @@ function TokenCutter() {
       />
       <div className="cut">
         {tokens.map((token, i) => (
-          <span key={i}>{token}</span>
+          <span key={i} lang="en">{token}</span>
         ))}
       </div>
       <p>
@@ -221,14 +221,14 @@ function Comparison() {
   return (
     <section className="card">
       <h2>Same prompt, {TRIES} tries each</h2>
-      <p>“{level1.prompt} …”</p>
+      <p lang="en">“{level1.prompt} …”</p>
       <div className="columns">
         {tries.map(({ temperature, answers }) => (
           <div key={temperature} className="tries">
             <b>Temperature {temperature}</b>
             <ol>
               {answers.map((text, i) => (
-                <li key={i}>{text}</li>
+                <li key={i} lang="en">{text}</li>
               ))}
             </ol>
           </div>

@@ -1,5 +1,6 @@
 import { memo } from 'react';
-import type { BuildingLook, Contract } from '../../levels/contracts/contract';
+import type { BuildingLook } from '../../levels/contracts/contract';
+import type { Place } from '../../levels/place';
 import { SLOTS } from '../../map/job';
 import { Lot } from '../frank/DistrictMap';
 import { Box, Face, House, Island, palette, Pond, Shadow, Tree } from '../frank/shapes';
@@ -10,16 +11,21 @@ const STEP = 8;
 
 const roofHeight: Readonly<Record<BuildingLook, number>> = { hall: 40, store: 44, tower: 74, small: 56, large: 100, booth: 40, lab: 64 };
 
-export const isBuilt = ({ buildings }: Contract, slot: number, picked: readonly string[]) =>
+export const isBuilt = ({ buildings }: Place, slot: number, picked: readonly string[]) =>
   buildings[slot]!.needs?.some((need) => picked.includes(need)) ?? true;
 
-export function JobMap({ contract, picked, ...stage }: Omit<StageProps, 'behind' | 'front' | 'names' | 'label'> & { contract: Contract; picked: readonly string[] }) {
+export function JobMap({ contract, picked, tags, ...stage }: Omit<StageProps, 'behind' | 'front' | 'names' | 'label'> & {
+  contract: Place;
+  picked: readonly string[];
+  /** Said after the name of a building, for example what a client brings. */
+  tags?: Readonly<Partial<Record<number, string>>>;
+}) {
   const built = contract.buildings.map((_, slot) => isBuilt(contract, slot, picked));
   const heights = contract.buildings.map(({ look }) => roofHeight[look]);
   for (let slot = 2; slot >= 0; slot--) if (built[slot + 1]) heights[slot] = Math.max(heights[slot]!, heights[slot + 1]! - STEP);
   const names: readonly Name[] = [
     ...contract.buildings.flatMap(({ name }, slot) =>
-      built[slot] ? [{ id: String(slot), text: name, at: [SLOTS[slot]!, 1.6, heights[slot]!] } as const] : [],
+      built[slot] ? [{ id: String(slot), text: tags?.[slot] ? `${name}: ${tags[slot]}` : name, at: [SLOTS[slot]!, 1.6, heights[slot]!] } as const] : [],
     ),
     { id: 'shop', text: contract.shop.name, at: [6.9, 4.85, 50] },
     ...(contract.office ? [{ id: 'office', text: contract.office.name, at: [3.2, 4.85, 32] } as const] : []),
@@ -35,7 +41,7 @@ export function JobMap({ contract, picked, ...stage }: Omit<StageProps, 'behind'
   );
 }
 
-const Behind = memo(function Behind({ contract, built }: { contract: Contract; built: string }) {
+const Behind = memo(function Behind({ contract, built }: { contract: Place; built: string }) {
   const isThere = built.split(',').map((one) => one === 'true');
   return (
     <>
@@ -125,7 +131,7 @@ function Building({ look, x }: { look: BuildingLook; x: number }) {
   }
 }
 
-const InFront = memo(function InFront({ contract: { office, portrait } }: { contract: Contract }) {
+const InFront = memo(function InFront({ contract: { office, portrait } }: { contract: Place }) {
   const [x, y, w, d] = [5.6, 4.3, 2.6, 1.1];
   return (
     <>

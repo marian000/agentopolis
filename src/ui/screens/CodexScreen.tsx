@@ -3,17 +3,21 @@ import { isContractDone, isPassed } from '../../game/progress';
 import { useGame, type Progress } from '../../game/store';
 import { contracts } from '../../levels/contracts';
 import { codex, type CodexTerm } from '../../levels/codex';
+import { tr } from '../../i18n/translate';
 import { LinkButton, ScreenHead } from '../parts';
 
 const isMine = (game: Progress, { level, day, contract }: CodexTerm) =>
   (level !== undefined && isPassed(game, level)) || (day !== undefined && game.frank.closed.includes(day)) ||
   (contract !== undefined && isContractDone(game, contract));
 
+/** Romanian is often typed without its marks: “masina” must find “mașina”. */
+const plain = (text: string) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+
 export function CodexScreen() {
   const game = useGame();
   const [query, setQuery] = useState('');
-  const wanted = query.trim().toLowerCase();
-  const found = codex.filter(({ term, explanation }) => `${term} ${explanation}`.toLowerCase().includes(wanted));
+  const wanted = plain(query.trim());
+  const found = codex.filter(({ term, explanation }) => plain(`${term} ${tr(explanation)}`).includes(wanted));
   const collected = codex.filter((one) => isMine(game, one)).length;
 
   return (

@@ -24,6 +24,14 @@ export function pathOf(stops: readonly Stop[]): readonly Spot[] {
   return path;
 }
 
+/** From one building north of the road to another. */
+export const pathBetween = (from: Stop & number, to: Stop & number): readonly Spot[] => [
+  [SLOTS[from], DOOR],
+  [SLOTS[from], NEAR],
+  [SLOTS[to], NEAR],
+  [SLOTS[to], DOOR],
+];
+
 const markOf = (contract: Contract, { outcome }: Visit): Mark => contract.outcomes[outcome]!.mark;
 
 /** The season in which a case comes for the first time. */

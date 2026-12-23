@@ -248,9 +248,11 @@ function Program({ contract, picked, line, onLine }: {
             const kind = !before.includes(one) ? 'added' : !after.includes(one) ? 'removed' : 'same';
             const label = kind === 'added' ? 'Added: ' : kind === 'removed' ? 'Removed: ' : '';
             return (
-              <button key={one.code} type="button" className={kind} aria-pressed={line === one.code} aria-label={label + one.code.trim()} onClick={() => onLine(one.code)}>
-                {kind === 'added' ? '+ ' : kind === 'removed' ? '− ' : '  '}
-                {one.code}
+              <button key={one.code} type="button" className={kind} aria-pressed={line === one.code} aria-label={label ? label + one.code.trim() : undefined} onClick={() => onLine(one.code)}>
+                <code>
+                  {kind === 'added' ? '+ ' : kind === 'removed' ? '− ' : '  '}
+                  {one.code}
+                </code>
               </button>
             );
           })}

@@ -1,6 +1,10 @@
 import { expect, it } from 'vitest';
 import { isDayOpen, isOpen, isProjectLink, isWeekOver, nextLevel, starsFor } from './progress';
-import { closeDay, LEVELS, migrateGame, newGame, planDay, playSnow, reopenDay, restartWeek, useGame, watchRehearsal, type Progress } from './store';
+import { lossOf, partOf } from './live';
+import {
+  acceptCounter, ask, callAgain, closeDay, closeMonth, decide, LEVELS, meetAgain, migrateGame, newGame, planDay, planFirm, playLater, playSnow, prepare, propose, reopenDay, restartFirm,
+  restartWeek, useGame, walkAway, watchRehearsal, type Progress,
+} from './store';
 
 it.each([
   ['https://github.com/someone/token-counter', true],
@@ -40,7 +44,7 @@ it('opens the levels one by one', () => {
 });
 
 it('keeps a save from the version with two levels', () => {
-  const { passed, curious, context, library, agent, evals, frank, contracts: _, ...old } = newGame;
+  const { passed, curious, context, library, agent, evals, frank, contracts: _, incident: _i, deal: _d, firm: _f, ...old } = newGame;
   const saved = { ...old, coldAnswer: 'x', passedLevel2: true, missions: { 1: 'https://github.com/a/b', 2: '' } };
   const game = migrateGame(saved, 1);
   expect(game).toMatchObject({ coldAnswer: 'x', passed: [2], context, missions: { 1: 'https://github.com/a/b', 6: '' } });
@@ -49,7 +53,10 @@ it('keeps a save from the version with two levels', () => {
   expect(migrateGame({ ...old, passed: [2, 3] }, 2)).toMatchObject({ passed: [2, 3], frank });
   const { contracts, ...beforeContracts } = newGame;
   expect(migrateGame(beforeContracts, 3)).toEqual({ ...newGame, contracts });
-  expect(migrateGame(newGame, 4)).toBe(newGame);
+  const { incident, deal, firm, ...beforeLive } = newGame;
+  expect(migrateGame({ ...beforeLive, passed: [2] }, 4)).toEqual({ ...newGame, passed: [2] });
+  expect(migrateGame({ ...old, passed: [2, 3] }, 2)).toMatchObject({ incident, deal, firm });
+  expect(migrateGame(newGame, 5)).toBe(newGame);
 });
 
 it('opens every level for a visitor and never asks for a mission', () => {
@@ -89,4 +96,68 @@ it('charges a rehearsal only the first time', () => {
   expect(useGame.getState().frank.tests[1]).toBe(2);
   reopenDay(1);
   expect(useGame.getState().frank).toMatchObject({ tests: { 1: 0 }, seen: ['emily:', 'mark:', 'mark:own'] });
+});
+
+it('plays the crisis from its decisions', () => {
+  useGame.setState(newGame);
+  const work = () => useGame.getState().incident;
+  prepare(['alarm']);
+  expect(work().guards).toBeNull();
+  decide({ team: 'look', hotel: 'desk' });
+  decide({ team: 'repair', hotel: 'stop' });
+  decide({ team: null, hotel: 'open' });
+  expect(partOf(work())).toBe('first');
+  decide('over');
+  expect(partOf(work())).toBe('between');
+  expect(lossOf(work())).toBe(130 + 120);
+  decide({ team: 'look', hotel: 'open' });
+  expect(work().first).toHaveLength(4);
+  prepare(['switch']);
+  expect(partOf(work())).toBe('done');
+  expect(work().finished).toBe(1);
+  callAgain(true);
+  expect(work()).toMatchObject({ run: 0, first: [], finished: 1 });
+  callAgain(false);
+  expect(work().run).toBe(1);
+});
+
+it('meets the directors one after the other and keeps the best deal', () => {
+  useGame.setState(newGame);
+  const deal = () => useGame.getState().deal;
+  for (const question of ['wrong', 'count', 'why'] as const) ask(question);
+  expect(deal().asked).toEqual(['wrong', 'count']);
+  propose({ kinds: ['changes'], promise: 98, when: 'friday', demo: false, count: true });
+  expect(deal().agreed).toBeNull();
+  propose({ kinds: ['changes', 'bags'], promise: 95, when: 'friday', demo: false, count: true });
+  expect(deal().best).toEqual({ storm: 320, board: null });
+  walkAway();
+  expect(deal().walked).toBe(false);
+  meetAgain(false);
+  expect(deal()).toMatchObject({ run: 1, asked: [], offers: [], agreed: null, best: { storm: 320 } });
+  acceptCounter();
+  expect(deal().agreed).toBeNull();
+  propose({ kinds: ['changes'], promise: 98, when: 'friday', demo: false, count: false });
+  acceptCounter();
+  expect(deal()).toMatchObject({ agreed: { kinds: ['changes', 'refunds'] }, best: { board: 360 - 250 - 80 } });
+});
+
+it('ends a month only when the team can be paid', () => {
+  useGame.setState(newGame);
+  const firm = () => useGame.getState().firm;
+  closeMonth(1);
+  expect(firm().closed).toBe(0);
+  planFirm({ signed: ['hotel', 'books'], improved: { hotel: 1 }, tested: { hotel: 1, books: 1 }, job: true, moves: {} });
+  closeMonth(2);
+  expect(firm().closed).toBe(0);
+  closeMonth(1);
+  closeMonth(2);
+  closeMonth(3);
+  expect(firm().closed).toBe(2);
+  planFirm({ ...firm().plan, moves: { hotel: 'repair', books: 'repair' } });
+  playLater();
+  closeMonth(3);
+  playLater();
+  expect(firm()).toMatchObject({ closed: 4, best: { now: 320, later: 1040 } });
+  restartFirm();
+  expect(firm()).toMatchObject({ closed: 0, plan: { signed: [] }, best: { later: 1040 } });
 });

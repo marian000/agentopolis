@@ -3,10 +3,17 @@ import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/lexend';
 import '@fontsource-variable/unbounded';
 import './ui/styles.css';
-import { App } from './ui/App';
+import { loadLanguage } from './i18n/language';
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+async function start() {
+  await loadLanguage();
+  // Loaded after the language, because some screens build their texts once.
+  const { App } = await import('./ui/App');
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}
+
+void start();

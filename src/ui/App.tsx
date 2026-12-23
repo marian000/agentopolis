@@ -5,6 +5,7 @@ import { contracts } from '../levels/contracts';
 import { CONTRACTS, type ContractId } from '../levels/contracts/contract';
 import { dayInfo, DAYS, type Day } from '../levels/frank-week';
 import { levelInfo } from '../levels/level-info';
+import { tr } from '../i18n/translate';
 import { useHash, type Route } from './route';
 import { AgentLevel } from './screens/AgentLevel';
 import { BillDay } from './screens/BillDay';
@@ -13,8 +14,11 @@ import { ClientScreen } from './screens/ClientScreen';
 import { CodexScreen } from './screens/CodexScreen';
 import { ContextLevel } from './screens/ContextLevel';
 import { ContractScreen } from './screens/ContractScreen';
+import { DealScreen } from './screens/DealScreen';
 import { DeskDay } from './screens/DeskDay';
 import { EvalsLevel } from './screens/EvalsLevel';
+import { FirmScreen } from './screens/FirmScreen';
+import { IncidentScreen } from './screens/IncidentScreen';
 import { LibraryLevel } from './screens/LibraryLevel';
 import { LlmLevel } from './screens/LlmLevel';
 import { ClosedDay, ClosedLevel, NoReport, NothingToTrace } from './screens/LockedScreen';
@@ -28,6 +32,9 @@ const RouterLevel = lazy(() => import('./screens/RouterLevel'));
 
 const titles: Readonly<Record<string, string>> = {
   '#/client': 'The client',
+  '#/incident': 'The phone rings',
+  '#/deal': 'What do you promise?',
+  '#/firm': 'Your firm',
   '#/trace': 'Trace one request',
   '#/city': 'Your city',
   '#/codex': 'AI Codex',
@@ -66,7 +73,7 @@ export function App() {
   const main = useRef<HTMLElement>(null);
   const previous = useRef(route);
   useEffect(() => {
-    document.title = `${titles[route]} | Agentopolis`;
+    document.title = `${tr(titles[route]!)} | Agentopolis`;
     if (previous.current === route) return;
     previous.current = route;
     window.scrollTo(0, 0);
@@ -81,6 +88,12 @@ export function App() {
         return game.lastRun ? <TraceScreen run={game.lastRun} /> : <NothingToTrace />;
       case '#/city':
         return <CityOverview />;
+      case '#/incident':
+        return <IncidentScreen />;
+      case '#/deal':
+        return <DealScreen />;
+      case '#/firm':
+        return <FirmScreen />;
       case '#/codex':
         return <CodexScreen />;
       case '#/frank/week':

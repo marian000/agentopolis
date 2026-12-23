@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-All six levels of the prototype are playable (stages 1 to 4). Stage 5, the portfolio, is prepared: see section 9 of `DOCS/plan/agentopolis-plan.md`. The game now grows into a strategy game where agents write the code and the player decides and checks: `DOCS/plan/strategy-expansion.md`. Stages 6 (a week at Frank's) and 7 (five contracts, large map in level 2) are built and wait for the author to play them. Do not start stage 8 before that. Both plans are in Romanian: read the relevant section before implementing anything.
+All six levels of the prototype are playable (stages 1 to 4). Stage 5, the portfolio, is prepared: see section 9 of `DOCS/plan/agentopolis-plan.md`. The game now grows into a strategy game where agents write the code and the player decides and checks: `DOCS/plan/strategy-expansion.md`. Stages 6 (a week at Frank's) and 7 (five contracts, large map in level 2) are built, and so are the crisis and the negotiation from stage 8 and the firm from stage 9. All of them wait for the author to play them. The combined contracts of stage 8 and the skills check of stage 9 are not started. Both plans are in Romanian: read the relevant section before implementing anything.
 
 ## Commands
 
@@ -31,7 +31,7 @@ Plans, research and decisions live in `DOCS/` as Markdown, written in Romanian a
 
 A browser tycoon game about running a company that delivers AI systems to clients. The game also explains how an LLM works inside (tokens, next-token prediction, temperature, context). Players place buildings (each maps to a real concept: small/large model, system prompt, context window, RAG, tools, router, evals, guardrails and so on), connect them with roads, and watch requests travel through as trucks.
 
-All in-game text is in English and uses real AI and programming terms, each with a plain explanation a 14-year-old can follow.
+The game is in English and Romanian. AI and programming terms stay in English in both, each with a plain explanation a 14-year-old can follow.
 
 The game is a learning tool for its author. Scope rule from the plan: a feature that neither teaches something about AI nor makes the game clearer stays out of the prototype.
 
@@ -46,6 +46,7 @@ src/
   game/       saved progress, map editing rules, hints
   map/        road routing, truck timing, PixiJS drawing
   ui/         screens and styles
+  i18n/       the Romanian texts, and how they reach the screen
 missions/     briefs for the six real-world missions (in Romanian)
 ```
 
@@ -59,6 +60,11 @@ The proposed look, colours and screen flow are in `DOCS/design/wireframe.md`, an
 - `levels/frank-week.test.ts` plays every safe week. It must keep proving that each day has at least two good ideas and that no plan is best both before and after the snow.
 - The five contracts (`#/contract/<id>`) share one engine, `sim/contracts/contract.ts`: options cost hours, every kind of case goes through the contract's `visit` rule, and the same options play a season now and one later. Each contract is a rule in `sim/contracts/<id>.ts` and data in `levels/contracts/<id>.ts`, with no screen code of its own. The player's Python program is data too: lines that appear or disappear with options.
 - `levels/contracts/contracts.test.ts` plays every plan. It must keep proving that the best plan now differs from the best plan later, that traps never win, and that every outcome can be reached.
+- Three jobs are decided step by step, not planned at once: the crisis (`#/incident`), the negotiation (`#/deal`) and the firm (`#/firm`). Each has its rules in `sim/{incident,deal,firm}.ts` and its data and texts in `levels/`, and they share `game/live.ts` (what is saved) and `map/live.ts` (who drives). Only the crisis uses a seed, to draw the cause. A decision is saved before its animation plays, so a reload cannot take it back.
+- Their tests try every plan. They must keep proving that the clues change the best first move in the crisis, that no offer pleases both directors, and that the best firm now is not the best firm later.
+- Texts are written in English everywhere, also in tests. `i18n/jsx-runtime.ts` replaces React's JSX runtime and translates what reaches an HTML element, with the English text as the key. A new or changed text needs an entry in `i18n/ro/` (or in `same.ts`, if it stays English on purpose). `i18n/ro.test.ts` reads every text from the source and plays every plan, and fails when one is missing. Use `tr` only for text that does not go through JSX. The placeholders are explained in `DOCS/decisions/languages.md`.
+- Mark an element with `lang="en"` when its text must stay English, such as the words of the toy model in level 1.
+- Romanian is longer. Check that a changed screen still fits 1280×720 in both languages.
 - The maps at Frank's and in the contracts are SVG drawn by React (`ui/frank/Stage.tsx`). `map/district.ts` and `map/job.ts` decide who drives where and when, as pure functions of time. With reduced motion a scene jumps to its end.
 - `store.ts` keeps the player's setup for each level, so renaming an id in level data breaks saved games.
 - A run flows one way: `simulate` returns events, `buildTrips` (`map/timeline.ts`) turns them into timed truck trips along the paths from `routeRoads`, and `CityView` plays them. `CityView` only draws; the rules stay in `sim/` and `game/`.

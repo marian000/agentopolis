@@ -4,7 +4,7 @@ import { updateGame, useGame } from '../../game/store';
 import { level2 } from '../../levels/level-2';
 import frank from '../art/frank.svg';
 import garage from '../art/garage.svg';
-import { LinkButton } from '../parts';
+import { LanguageSwitch, LinkButton } from '../parts';
 
 const { requests, goal } = level2;
 const questions = [
@@ -72,6 +72,7 @@ export function ClientScreen() {
             Facts found: <b>{facts.length} of {CLIENT_QUESTIONS}</b>
           </span>
           <a href="#/city">Your city</a>
+          <LanguageSwitch />
         </div>
       </section>
     </div>

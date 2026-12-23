@@ -65,3 +65,58 @@ Codex a citit codul și capturile, dar nu a jucat. Afirmațiile din primele dou�
 ## Întrebarea nouă pentru proba de joc
 
 După ce câștigi: **poți spune ce dovadă te-a făcut să te răzgândești?**
+
+## A doua discuție: construim sau jucăm întâi? (23 decembrie 2026)
+
+Două runde, tot numai pe idei. Întrebarea a fost dacă are sens să construim criza, negocierea și firma înainte ca autorul să joace etapele 6 și 7.
+
+**Părerea lui Codex:** nu. Planificarea devenise o scuză. Propunea o probă de 42 de minute:
+
+| Minutele | Ce se joacă |
+|---|---|
+| 0–15 | Zilele 1–3 la Frank |
+| 15–20 | Săptămâna cu zăpadă |
+| 20–28 | Harbor Hotel |
+| 28–38 | Contractul „Your own firm”, eventual încă o dată |
+| 38–42 | Orice vrea jucătorul |
+
+Se notează patru lucruri:
+
+1. Ce urmare ai putut explica fără să-i citești explicația.
+2. Ce dovadă ți-a schimbat o hotărâre.
+3. Când ai început să încerci combinații fără să te gândești.
+4. Ce ai făcut de bunăvoie în ultimele patru minute. Asta contează cel mai mult.
+
+Răspunsul spune ce se construiește:
+
+| Ce se vede la probă | Ce urmează |
+|---|---|
+| Nu poate explica urmările | Drumul și costul fiecărei cereri, de deschis pe rând |
+| Înțelege, dar ghicește | Comparația între două planuri, cu o presupunere înainte |
+| Cercetează, dar nu reia | Integrarea stricată în Python |
+| Se întoarce ca să afle cauza | Criza de la hotel |
+| Se întoarce ca să aleagă alți clienți | Firma |
+| Întreabă ce vrea clientul de fapt | Negocierea |
+
+**Trei observații care au intrat în joc:**
+
+- Alarma cumpărată luna trecută aduce dovezile din primul minut. Așa se rupe reflexul „întâi caut”.
+- La negociere, 69 din 70 ține promisiunea de 98, iar 77 din 80 o rupe, deși ajută mai mulți oameni.
+- Firma are voie să existe doar dacă are două strategii apropiate, cu inginerie diferită, și un caz în care e mai bine să nu îmbunătățești ceva. Codex voia s-o arunce. Am susținut să rămână înghețată până îndeplinește condiția, și a fost de acord.
+
+**Hotărârea autorului, în aceeași zi:** se construiesc toate trei acum, iar proba o facem noi. Proba de 42 de minute rămâne bună și după aceea, pentru că răspunde la o întrebare la care testele nu pot: dacă jocul te face să revii.
+
+## A treia rundă: Codex joacă (23 decembrie 2026)
+
+După ce criza, negocierea și firma au fost construite, Codex le-a jucat din textele și regulile lor și a căutat greșeli. Nu a scris cod. A găsit opt probleme reale, toate reparate:
+
+| Problema | Ce s-a schimbat |
+|---|---|
+| O pagină reîncărcată în timpul animației dădea sfertul înapoi | Mutarea se salvează înainte de animație |
+| O schimbare inutilă după ce sistemul își revenise era gratis | Costă și ea 40 |
+| Puteai anunța sfârșitul crizei în mijlocul unei reparații | Butonul apare abia după ce se termină |
+| Dovezile arătau versiunea 8 la o oră la care mergea versiunea 7 | Dovezile arată versiunea de la acea oră |
+| O lună cu răspunsuri greșite era numită liniștită | Avertismentul se uită la toți clienții |
+| La negociere, harta arăta greșeli doar când promisiunea era ruptă | Greșelile se văd oricum, promisiunea se judecă separat |
+| Camioanele firmei nu se potriveau cu factura | Harta arată numai costul modelului, cu o scară scrisă pe ecran |
+| Povestea finală număra întrebările unui singur client verificat de om | Le adună pe ale tuturor |

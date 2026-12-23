@@ -10,6 +10,9 @@ export type Route =
   | `#/frank/${Day}`
   | '#/frank/week'
   | `#/contract/${ContractId}`
+  | '#/incident'
+  | '#/deal'
+  | '#/firm'
   | '#/trace'
   | '#/city'
   | '#/codex';

@@ -6,6 +6,8 @@ A browser game about delivering AI systems to a client. You help a car garage an
 
 ![The finished city with its six districts](DOCS/images/city.jpg)
 
+The game speaks English and Romanian. AI and programming terms stay in English in both.
+
 No model is called and nothing leaves your browser. All prices, people and scores are made up, and every level report says what was simplified.
 
 ## A week at Frank's
@@ -33,6 +35,16 @@ Every contract has its own kind of problem, a few hours of work to spend and a s
 | Your own firm | Four clients, eight hours | Workflow or agent, fine-tuning, saying no |
 
 ![Maple Dental, after the assistant told one patient about another](DOCS/images/contract.jpg)
+
+## Decide step by step
+
+Three jobs have no plan for the whole of it. You decide, something happens, and you decide again.
+
+| Job | The problem | What it teaches |
+|---|---|---|
+| The phone rings | Guests of Harbor Hotel cannot book, and nobody knows why | Limiting the damage, reading evidence, testing a repair |
+| What do you promise? | Sky Travel wants everything by Friday, 98 of 100 right | Finding the need behind a request, scope, measurable promises |
+| Your firm | Three clients, three months, one bank account | Cost per answer, margins, regression tests, people who check |
 
 ## The six training levels
 

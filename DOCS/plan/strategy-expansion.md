@@ -168,8 +168,8 @@ Jocul urmărește ce dovezi am cerut, ce am schimbat și dacă sistemul a rezist
 
 - [ ] **Etapa 6: dovada.** Wireframe pentru ecranul nou, apoi cele trei zile la Frank. Șase unelte, un agent, un cartier, două resurse. Misiunile devin opționale. Nivelurile 1–6 rămân ca antrenament. *Construită pe 23 decembrie 2026, o bifez după ce o joc. Uneltele: cache, router, limită de cost, procesare peste noapte, verificare făcută de om și teste. Tracing și lansarea treptată au rămas pentru etapa 7.*
 - [ ] **Etapa 7: contractele de învățare**, câte unul pentru fiecare familie, și harta mare în nivelul 2. *Construită pe 23 decembrie 2026, la cererea autorului; o bifez după ce o joc. Primele trei familii sunt zilele la Frank, celelalte cinci sunt contracte noi: secțiunea 13.*
-- [ ] **Etapa 8: contractele combinate** și clienți noi. Aici intră [criza pe viu și negocierea](crisis-and-negotiation.md).
-- [ ] **Etapa 9: firma**, cu mai mulți clienți deodată, și verificarea competențelor. [Planul firmei](business.md), cu cifre și wireframe.
+- [ ] **Etapa 8: contractele combinate** și clienți noi. Aici intră [criza pe viu și negocierea](crisis-and-negotiation.md). *Criza și negocierea: construite pe 23 decembrie 2026, la cererea autorului; le bifez după ce le joc. Contractele combinate nu sunt începute.*
+- [ ] **Etapa 9: firma**, cu mai mulți clienți deodată, și verificarea competențelor. [Planul firmei](business.md), cu cifre și wireframe. *Firma: construită pe 23 decembrie 2026, la cererea autorului; o bifez după ce o joc. Verificarea competențelor nu e începută.*
 
 După etapa 6 mă opresc și joc. Întrebarea care hotărăște: **după ce câștig, încep din nou de bunăvoie, pentru că am o idee mai bună?** Dacă nu, schimb formula înainte să construiesc mai mult.
 

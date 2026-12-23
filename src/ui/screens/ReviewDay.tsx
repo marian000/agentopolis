@@ -126,7 +126,7 @@ export function ReviewDay() {
                     setLine(i === line ? null : i);
                   }}
                 >
-                  {text}
+                  <code>{text}</code>
                 </button>
               ))}
             </div>

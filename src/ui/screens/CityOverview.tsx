@@ -2,13 +2,27 @@ import { useState } from 'react';
 import { isOpen, isPassed, nextDay, nextLevel, starsFor } from '../../game/progress';
 import { LEVELS, newGame, updateGame, useGame, type PlayableLevel, type Progress } from '../../game/store';
 import { contracts } from '../../levels/contracts';
+import { directors } from '../../levels/deal';
+import { firmPortrait } from '../../levels/firm';
+import { incidentPlace } from '../../levels/incident';
 import { CONTRACTS } from '../../levels/contracts/contract';
 import { levelInfo } from '../../levels/level-info';
+import { currentLanguage, tr } from '../../i18n/translate';
 import { signed } from '../format';
 import districts from '../art/districts.svg?raw';
 import frank from '../art/frank.svg';
 import { Portrait } from '../contracts/Portrait';
-import { LinkButton, ScreenHead } from '../parts';
+import { LanguageSwitch, LinkButton, ScreenHead } from '../parts';
+
+/** The names of the districts are part of the drawing, so they are translated here, together with the size of their signs. */
+const districtsHere = currentLanguage() === 'en' ? districts : districts.replace(
+  /<rect x="\d+" (y="-?\d+") width="\d+" ([^>]*)><\/rect><text x="(\d+)"([^>]*)>([^<]+)</g,
+  (_, y: string, rect: string, middle: string, style: string, name: string) => {
+    const text = tr(name);
+    const width = Math.round(text.length * 7.8 + 30);
+    return `<rect x="${Number(middle) - width / 2}" ${y} width="${width}" ${rect}></rect><text x="${middle}"${style}>${text}<`;
+  },
+);
 
 const countStars = (game: Progress, level: PlayableLevel) => starsFor(game, level).filter((star) => star.earned).length;
 
@@ -22,6 +36,7 @@ export function CityOverview() {
   return (
     <div className="screen on-blue">
       <ScreenHead title="Your city" note={`${built.length} of 6 districts, ${stars} of ${LEVELS.length * starsPerLevel} stars${game.visiting ? '. You are visiting: every level is open.' : ''}`}>
+        <LanguageSwitch />
         <LinkButton to="#/client" tone="light">Client brief</LinkButton>
         <LinkButton to="#/codex" tone="light">AI Codex</LinkButton>
       </ScreenHead>
@@ -30,10 +45,11 @@ export function CityOverview() {
         role="img"
         aria-label={`City map, ${built.length} of 6 districts built`}
         // Our own drawing, bundled with the game.
-        dangerouslySetInnerHTML={{ __html: districts }}
+        dangerouslySetInnerHTML={{ __html: districtsHere }}
       />
       <FrankCard />
       <Contracts />
+      <Live />
       <h2>Training</h2>
       <ol className="levels">
         {levelInfo.map(({ id, name, problem }) => {
@@ -147,6 +163,46 @@ function Contracts() {
             </li>
           );
         })}
+      </ul>
+    </section>
+  );
+}
+
+/** Decisions that follow each other, instead of one plan. */
+function Live() {
+  const { incident, deal, firm } = useGame();
+  const deals = Object.values(deal.best).filter((one) => one !== null).length;
+  const items = [
+    {
+      to: '#/incident', name: 'Grace', look: incidentPlace.portrait, client: 'Harbor Hotel', title: 'The phone rings: a crisis, quarter by quarter',
+      state: incident.finished ? `${incident.finished} ${incident.finished === 1 ? 'call' : 'calls'} finished` : incident.first.length ? 'Started' : 'New',
+    },
+    {
+      to: '#/deal', name: directors.board.name, look: directors.board.portrait, client: 'Sky Travel', title: 'What do you promise?',
+      state: deals ? `Deals with ${deals} of 2 directors` : deal.asked.length || deal.offers.length ? 'Started' : 'New',
+    },
+    {
+      to: '#/firm', name: 'Sofia', look: firmPortrait, client: 'Your firm', title: 'Three months, three clients, one bank',
+      state: firm.best.now !== null ? `Best: ${signed(firm.best.now)} now${firm.best.later === null ? '' : `, ${signed(firm.best.later)} later`}` : firm.closed || firm.plan.signed.length ? 'Started' : 'New',
+    },
+  ];
+  return (
+    <section className="contracts" aria-label="Decide step by step">
+      <h2>Decide step by step</h2>
+      <p>No plan for the whole job here. You decide, something happens, you decide again. Best after a few clients.</p>
+      <ul>
+        {items.map(({ to, name, look, client, title, state }) => (
+          <li key={to}>
+            <a href={to}>
+              <Portrait name={name} look={look} />
+              <span>
+                <b>{client}</b>
+                <span>{title}</span>
+                <strong>{state}</strong>
+              </span>
+            </a>
+          </li>
+        ))}
       </ul>
     </section>
   );
