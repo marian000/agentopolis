@@ -12,7 +12,7 @@ import {
   type Tile,
 } from '../../game/city-design';
 import { advise, refusalText } from '../../game/hints';
-import { emptyCity, updateGame, useGame } from '../../game/store';
+import { emptyCity, passLevel, updateGame, useGame } from '../../game/store';
 import { buildingInfo } from '../../levels/buildings';
 import { level2 } from '../../levels/level-2';
 import type { CityView } from '../../map/city-view';
@@ -47,7 +47,7 @@ interface Run {
 
 export default function RouterLevel() {
   const design = useGame((game) => game.design);
-  const passed = useGame((game) => game.passedLevel2);
+  const passed = useGame((game) => game.passed.includes(2));
   const hasRun = useGame((game) => game.lastRun !== null);
   const [mode, setMode] = useState<Mode>(idle);
   const [message, setMessage] = useState<string | null>(null);
@@ -131,7 +131,8 @@ export default function RouterLevel() {
       );
     const end = () => {
       setRun((now) => now && { ...now, finished: true });
-      updateGame({ lastRun: { design, seed }, ...(advice.passes ? { passedLevel2: true } : {}) });
+      updateGame({ lastRun: { design, seed } });
+      if (advice.passes) passLevel(2);
     };
     const view = cityView.current;
     if (!view) return setRun(null);

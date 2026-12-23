@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-Levels 1 and 2 are playable (stages 1 and 2). Do not start levels 3 and 4 until the author has played both and decided to continue. The spec is `DOCS/plan/agentopolis-plan.md` (in Romanian): read the relevant section before implementing anything.
+All six levels of the prototype are playable (stages 1 to 4). Stage 5, the portfolio, is not started. The spec is `DOCS/plan/agentopolis-plan.md` (in Romanian): read the relevant section before implementing anything.
 
 ## Commands
 
@@ -43,13 +43,16 @@ src/
   game/       saved progress, map editing rules, hints
   map/        road routing, truck timing, PixiJS drawing
   ui/         screens and styles
-missions/     briefs for the real-world missions (in Romanian)
+missions/     briefs for the six real-world missions (in Romanian)
 ```
 
 The proposed look, colours and screen flow are in `DOCS/design/wireframe.md`, and the in-game glossary text is in `DOCS/design/ai-codex.md`.
 
 - `sim/` is a standalone TypeScript module that imports neither React nor Pixi. It takes the map, the requests and a seed, and returns events. The same seed must give the same result, so all randomness has to come from the seed.
 - Levels are data, not code.
+- Only level 2 uses the map. Levels 3 to 6 each have a pure module in `sim/` (`context.ts`, `retrieval.ts`, `agent.ts`, `evals.ts`), data in `levels/level-N.ts` and a screen in `ui/screens/`. They are deterministic and have no seed.
+- Each `level-N.test.ts` from 2 up tries every possible setup and checks that only the ideas the level teaches can pass. Run it after any change to level data: a small change in wording can move an embedding or a token count and open a shortcut.
+- `store.ts` keeps the player's setup for each level, so renaming an id in level data breaks saved games.
 - A run flows one way: `simulate` returns events, `buildTrips` (`map/timeline.ts`) turns them into timed truck trips along the paths from `routeRoads`, and `CityView` plays them. `CityView` only draws; the rules stay in `sim/` and `game/`.
 - `game/city-design.ts` holds every map edit as a pure function that returns a new design or a refusal. `hints.ts` turns refusals and `checkMap` problems into player text.
 - Building names on the map are HTML buttons over the canvas, so the level also works with a keyboard. Keep it that way for new buildings.
@@ -74,7 +77,7 @@ Without the clear prompt the router drops to 65.8%, so the level requires both i
 
 ## Constraints
 
-- Build in the order of section 9. Stage 1 is the simulation for levels 1 and 2 with no graphics. After stage 2 there is a deliberate go/no-go decision by the author before levels 3 and 4.
+- Build in the order of section 9. The author ticks a stage after playing it, not when the code is done.
 - Out of the prototype: 3D, multiplayer, accounts, mobile version, music, level editor, real model calls.
 - Simple shapes only until stage 5.
 - The simulation values are invented for the game. The UI must say so, and each level report must state what was simplified.

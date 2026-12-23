@@ -1,5 +1,5 @@
 import { isFinished, starsFor } from '../../game/progress';
-import { updateGame, useGame, type PlayableLevel } from '../../game/store';
+import { LEVELS, updateGame, useGame, type PlayableLevel } from '../../game/store';
 import { codex } from '../../levels/codex';
 import { level2 } from '../../levels/level-2';
 import { reports } from '../../levels/reports';
@@ -14,6 +14,7 @@ export function ReportScreen({ level }: { level: PlayableLevel }) {
   const stars = starsFor(game, level);
   const terms = codex.filter((term) => term.level === level).map((term) => term.term);
   const link = game.missions[level];
+  const next = LEVELS.find((one) => one > level);
 
   return (
     <div className="screen on-green">
@@ -31,7 +32,7 @@ export function ReportScreen({ level }: { level: PlayableLevel }) {
         </ul>
         <div>
           <h1>{report.title}</h1>
-          <p>{level === 1 ? <AnswersLine /> : <ScoreLine />}</p>
+          <p>{report.result ?? (level === 1 ? <AnswersLine /> : <ScoreLine />)}</p>
         </div>
       </header>
 
@@ -71,16 +72,14 @@ export function ReportScreen({ level }: { level: PlayableLevel }) {
             <p>
               {link.trim()
                 ? 'That is not a full link yet. It should look like https://github.com/you/project.'
-                : level === 1
-                  ? 'Level 2 opens when you add your link.'
-                  : 'Add your link to finish the level.'}
+                : next
+                  ? `Level ${next} opens when you add your link.`
+                  : 'Add your link to finish the last level.'}
             </p>
-          ) : level === 1 ? (
-            <LinkButton to="#/level/2">Open level 2</LinkButton>
           ) : (
-            <p>
-              <b>Both levels done.</b> Level 3 is not built yet.
-            </p>
+            <LinkButton to={next ? `#/level/${next}` : '#/city'}>
+              {next ? `Open level ${next}` : 'See your finished city'}
+            </LinkButton>
           )}
         </section>
       </div>

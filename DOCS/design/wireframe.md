@@ -8,7 +8,7 @@
 - Nivelul 2 nu arată „client trust”. Nu exista nicio regulă în spatele lui.
 - Panoul din dreapta ocupă toată înălțimea, ca harta și clădirile să încapă pe un laptop de 1280×720.
 - Stelele: nivel trecut, misiune reală, plus una de curiozitate (nivelul 1: tai propriul text în tokeni; nivelul 2: îi pui clientului toate întrebările).
-- Districtele 3–6 apar gri, cu „Not built yet”.
+- Un cartier apare gri până când nivelul lui e trecut, cu „Closed: finish level N”.
 
 ## Ecranele
 
@@ -57,3 +57,6 @@ Reîncercare imediată, mesajul „So close!”, stele, cartiere noi, cartonașe
 
 - În wireframe clădirile au locuri fixe și drumurile sunt gata făcute. În etapa 2 le așază jucătorul.
 - Tokenizerul și modelul din nivelul 1 sunt de jucărie, cu câteva cuvinte.
+- Numai nivelul 2 se joacă pe hartă. Nivelurile 3–6 au câte un ecran cu alegeri, un test și un loc unde vezi de ce a mers sau nu. Clădirile lor apar în oraș după ce nivelul e trecut.
+- Nivelul 3 are o fereastră de 250 de tokeni, nu 200, și trei întrebări la rând, ca să se vadă cum se umple.
+- Nivelurile 4, 5 și 6 nu au planșă. Culorile lor: `#FFE48A`, `#BFE4FF`, `#FFC2B8`.

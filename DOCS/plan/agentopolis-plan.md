@@ -60,6 +60,8 @@ Resurse: bani, tokeni, timp, încrederea clientului.
 - **Documente vechi.** Biblioteca are tarife expirate. Se tratează cu reindexare și dată pe fiecare document.
 - **Cerință schimbată.** Clientul vrea altceva la jumătatea proiectului.
 
+Unde apar în joc: documentele vechi și halucinația în nivelul 4; bucla infinită, prompt injection și furnizorul căzut în nivelul 5; cerința schimbată în nivelul 6.
+
 ## 5. Prototipul: 6 niveluri
 
 Clientul este un service auto fictiv care vrea răspunsuri automate la întrebări și programări. Traseul este Forward Deployed Engineer.
@@ -79,21 +81,25 @@ Clientul este un service auto fictiv care vrea răspunsuri automate la întrebă
 ### Nivelul 3: contextul
 - **Problema.** Conversațiile lungi umplu context window-ul, iar agentul uită ce a spus clientul.
 - **Ce învăț.** Ce păstrez, ce rezum, ce scot.
+- **Când e trecut.** Trei răspunsuri corecte la rând, într-o fereastră de 250 de tokeni care se umple cu fiecare întrebare. Povestea lungă trebuie rezumată, lista de prețuri păstrată întreagă, iar mesajele despre fotbal rezumate sau scoase.
 - **Misiunea reală.** Un chat care numără tokenii și rezumă istoricul când trece de o limită.
 
 ### Nivelul 4: RAG
 - **Problema.** Agentul inventează tarife. Clientul are un dosar cu documente dezordonate.
 - **Ce învăț.** Embeddings, cum tai documentele, cum cauți, cum verifici sursa.
+- **Când e trecut.** 6 din 6 întrebări corecte, cu cel mult 22 de tokeni de documente pe întrebare, în medie. Cere: fără lista veche de prețuri, tăiat pe secțiuni, două bucăți și voie să spună „I don’t know”. Limita de tokeni există pentru că altfel nivelul se trece cu documente netăiate.
 - **Misiunea reală.** Un RAG mic cu Supabase și pgvector, care citează sursa și spune "nu știu" când nu o găsește.
 
 ### Nivelul 5: tools și agentul
 - **Problema.** Clientul vrea programări făcute, nu doar explicate.
 - **Ce învăț.** Agentul e un LLM în buclă, cu tools. Scheme de tools, validare, permisiuni, limite de pași, aprobare umană.
+- **Când e trecut.** 6 din 6 mesaje se termină bine, iar Costel e întrebat de cel mult 4 ori. Cere: numai cele două tools necesare, format strict pentru dată, aprobare la programare, limită de 6 sau 12 pași și model de rezervă.
 - **Misiunea reală.** Un agent cu două tools: `check_availability` și `create_booking`. Al doilea cere confirmare.
 
 ### Nivelul 6: evals și livrare
 - **Problema.** O modificare de prompt repară un caz și strică altele. Clientul cere dovezi înainte de lansare.
 - **Ce învăț.** Evals, tracing, guardrails. Cum măsor calitatea și cum explic rezultatul unui om care nu e tehnic.
+- **Când e trecut.** Cel puțin 27 din 30 de teste, toate atacurile oprite și toate categoriile testate. Apoi clientul se răzgândește: jucătorul schimbă testele și promptul. La final alege raportul pe care Costel îl înțelege.
 - **Misiunea reală.** Un set de 30 de cazuri rulat automat, plus un raport de o pagină pentru client.
 
 Țintă pentru fiecare misiune: 1-3 ore. Dacă durează mai mult, o împart. Folosesc numai date inventate, fără date de la clienți reali.
@@ -150,6 +156,7 @@ Simularea este un modul TypeScript separat, fără React și fără Pixi. Prime�
 src/
   sim/        motorul, formulele, evenimentele
   levels/     nivelurile, ca date
+  game/       progresul salvat, regulile de editare a hărții, indiciile
   map/        randarea cu PixiJS
   ui/         panouri, rapoarte, dialoguri
 missions/     cerințele misiunilor reale
@@ -159,9 +166,9 @@ missions/     cerințele misiunilor reale
 
 - [x] **Etapa 1: simularea.** Motorul pentru nivelurile 1 și 2, fără grafică: tokenizer de jucărie, alegerea următorului token, formula de calitate. Gata când testele confirmă tabelul din secțiunea 7 și același seed dă același text.
 - [ ] **Etapa 2: nivelurile 1 și 2 jucabile.** Interiorul modelului, hartă, plasare, drumuri, camioane, raport. Gata când le termin fără să citesc codul. *Construită pe 23 decembrie 2026; se bifează după ce o joc eu.*
-- [ ] **Decizie.** Joc nivelurile 1 și 2 și fac misiunile lor. Continui numai dacă am învățat ceva și vreau nivelul 3.
-- [ ] **Etapa 3: nivelurile 3 și 4.** Context și RAG.
-- [ ] **Etapa 4: nivelurile 5 și 6.** Tools, evals, evenimente.
+- [x] **Decizie.** Pe 23 decembrie 2026 am cerut să fie construite toate nivelurile, fără să mai aștept după misiunile 1 și 2.
+- [ ] **Etapa 3: nivelurile 3 și 4.** Context și RAG. *Construită pe 23 decembrie 2026; se bifează după ce o joc eu.*
+- [ ] **Etapa 4: nivelurile 5 și 6.** Tools, evals, evenimente. *Construită pe 23 decembrie 2026; se bifează după ce o joc eu.*
 - [ ] **Etapa 5: portofoliu.** Joc publicat, repo-uri curate, un text scurt despre deciziile luate.
 
 ## 10. Ce nu intră în prototip

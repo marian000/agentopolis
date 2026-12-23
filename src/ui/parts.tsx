@@ -1,4 +1,7 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
+import { isPassed } from '../game/progress';
+import { useGame, type PlayableLevel } from '../game/store';
+import costel from './art/costel.svg';
 import type { Route } from './route';
 
 export function LinkButton({ to, tone = 'dark', children }: { to: Route; tone?: 'dark' | 'light' | 'yellow'; children: ReactNode }) {
@@ -52,3 +55,85 @@ export function Star({ earned }: { earned: boolean }) {
     </svg>
   );
 }
+
+/** The top of levels 3 to 6: the title, then what Costel wants and what he says if you ask. */
+export function LevelHead({ level, title, quote, questions }: {
+  level: PlayableLevel;
+  title: string;
+  quote: string;
+  questions: readonly (readonly [question: string, answer: string])[];
+}) {
+  const passed = useGame((game) => isPassed(game, level));
+  return (
+    <>
+      <ScreenHead title={title} note={`Level ${level}`}>
+        <LinkButton to="#/city" tone="light">Your city</LinkButton>
+        {passed && <LinkButton to={`#/report/${level}`}>See the report</LinkButton>}
+      </ScreenHead>
+      <section className="brief" aria-label="What Costel wants">
+        <img src={costel} alt="" />
+        <p>“{quote}”</p>
+        <div>
+          {questions.map(([question, answer]) => (
+            <details key={question}>
+              <summary>{question}</summary>
+              <p>“{answer}”</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    </>
+  );
+}
+
+export function Toggle({ checked, onChange, children }: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  children: ReactNode;
+}) {
+  return (
+    <label className="toggle">
+      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
+      <span>{children}</span>
+    </label>
+  );
+}
+
+export function Options<T extends string | number | null>({ label, value, options, onChange }: {
+  label: ReactNode;
+  value: T;
+  options: readonly (readonly [value: T, text: string])[];
+  onChange: (value: T) => void;
+}) {
+  const id = useId();
+  return (
+    <div className="options" role="group" aria-labelledby={id}>
+      <span id={id}>{label}</span>
+      <div className="choice">
+        {options.map(([option, text]) => (
+          <button key={text} type="button" aria-pressed={option === value} onClick={() => onChange(option)}>
+            {text}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function CodeBox({ title, code }: { title: string; code: string }) {
+  return (
+    <details className="code-box">
+      <summary>{title}</summary>
+      <pre tabIndex={0}>{code}</pre>
+    </details>
+  );
+}
+
+/** Green or red, and always with a word, so color is never the only sign. */
+export const Verdict = ({ good, children }: { good: boolean; children: ReactNode }) => (
+  <b className={good ? 'verdict good' : 'verdict bad'}>{children}</b>
+);
+
+/** Adds an item to a list, or takes it out. */
+export const switchItem = <T,>(list: readonly T[], item: T, on: boolean): T[] =>
+  on ? [...list.filter((one) => one !== item), item] : list.filter((one) => one !== item);

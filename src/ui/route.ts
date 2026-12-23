@@ -1,12 +1,11 @@
 import { useSyncExternalStore } from 'react';
+import type { PlayableLevel } from '../game/store';
 
 export type Route =
   | '#/client'
-  | '#/level/1'
-  | '#/level/2'
+  | `#/level/${PlayableLevel}`
+  | `#/report/${PlayableLevel}`
   | '#/trace'
-  | '#/report/1'
-  | '#/report/2'
   | '#/city'
   | '#/codex';
 

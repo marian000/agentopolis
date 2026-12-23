@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CLIENT_QUESTIONS } from '../../game/progress';
+import { CLIENT_QUESTIONS, nextLevel } from '../../game/progress';
 import { updateGame, useGame } from '../../game/store';
 import { level2 } from '../../levels/level-2';
 import costel from '../art/costel.svg';
@@ -27,6 +27,7 @@ const questions = [
 
 export function ClientScreen() {
   const facts = useGame((game) => game.facts);
+  const next = useGame(nextLevel);
   const [open, setOpen] = useState<string | null>(null);
 
   function ask(id: string) {
@@ -66,7 +67,7 @@ export function ClientScreen() {
           ))}
         </div>
         <div className="row">
-          <LinkButton to="#/level/1">Start level 1</LinkButton>
+          {next && <LinkButton to={`#/level/${next}`}>Start level {next}</LinkButton>}
           <span>
             Facts found: <b>{facts.length} of {CLIENT_QUESTIONS}</b>
           </span>

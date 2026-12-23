@@ -1,28 +1,21 @@
 import { useState } from 'react';
-import { isOpen, isPassed, starsFor } from '../../game/progress';
-import { newGame, updateGame, useGame, type Progress } from '../../game/store';
+import { isOpen, isPassed, nextLevel, starsFor } from '../../game/progress';
+import { LEVELS, newGame, updateGame, useGame, type PlayableLevel, type Progress } from '../../game/store';
+import { levelInfo } from '../../levels/level-info';
 import districts from '../art/districts.svg?raw';
 import { LinkButton, ScreenHead } from '../parts';
 
-const levels = [
-  { id: 1, name: 'Inside the LLM', problem: 'What is an AI, anyway?', to: '#/level/1' },
-  { id: 2, name: 'Model router', problem: 'Quality against cost', to: '#/level/2' },
-  { id: 3, name: 'Context window', problem: 'The AI forgets' },
-  { id: 4, name: 'RAG library', problem: 'The AI makes up prices' },
-  { id: 5, name: 'Tools and agents', problem: 'The AI books a repair' },
-  { id: 6, name: 'Evals lab', problem: 'Prove that it works' },
-] as const;
-
-const countStars = (game: Progress, level: 1 | 2) => starsFor(game, level).filter((star) => star.earned).length;
+const countStars = (game: Progress, level: PlayableLevel) => starsFor(game, level).filter((star) => star.earned).length;
 
 export function CityOverview() {
   const game = useGame();
   const [confirming, setConfirming] = useState(false);
-  const built = levels.filter(({ id }) => isPassed(game, id)).map(({ id }) => `built-${id}`);
+  const built = LEVELS.filter((level) => isPassed(game, level)).map((level) => `built-${level}`);
+  const stars = LEVELS.reduce((sum, level) => sum + countStars(game, level), 0);
 
   return (
     <div className="screen on-blue">
-      <ScreenHead title="Your city" note={`${built.length} of 6 districts, ${countStars(game, 1) + countStars(game, 2)} of 6 stars so far`}>
+      <ScreenHead title="Your city" note={`${built.length} of 6 districts, ${stars} of ${LEVELS.length * 3} stars`}>
         <LinkButton to="#/client" tone="light">Client brief</LinkButton>
         <LinkButton to="#/codex" tone="light">AI Codex</LinkButton>
       </ScreenHead>
@@ -34,34 +27,34 @@ export function CityOverview() {
         dangerouslySetInnerHTML={{ __html: districts }}
       />
       <ol className="levels">
-        {levels.map((level) => {
-          const passed = isPassed(game, level.id);
-          const content = (status: string) => (
-            <>
-              <b>
-                {level.id}. {level.name}
-              </b>
-              <span>{level.problem}</span>
-              <strong>{status}</strong>
-            </>
-          );
-          if (!('to' in level)) return <li key={level.id}><div>{content('Not built yet')}</div></li>;
-          const stars = countStars(game, level.id);
+        {levelInfo.map(({ id, name, problem }) => {
+          const passed = isPassed(game, id);
+          const open = isOpen(game, id);
+          const earned = countStars(game, id);
           return (
-            <li key={level.id}>
-              <a href={level.to} className={passed ? 'passed' : isOpen(game, level.id) ? 'open' : ''}>
-                {content(
-                  passed
-                    ? `Passed, ${stars} ${stars === 1 ? 'star' : 'stars'}`
-                    : isOpen(game, level.id)
-                      ? 'Play'
-                      : 'Closed: finish level 1',
-                )}
+            <li key={id}>
+              <a href={`#/level/${id}`} className={passed ? 'passed' : open ? 'open' : ''}>
+                <b>
+                  {id}. {name}
+                </b>
+                <span>{problem}</span>
+                <strong>
+                  {passed ? `Passed, ${earned} of 3 stars` : open ? 'Play' : `Closed: finish level ${id - 1}`}
+                </strong>
               </a>
             </li>
           );
         })}
       </ol>
+      {nextLevel(game) === null && (
+        <section className="card yellow">
+          <h2>The whole city works</h2>
+          <p>
+            You know what a token is, what fits in a context window, when to look things up and when to let an agent act.
+            You also have six small projects of your own. Show those to people, not this game.
+          </p>
+        </section>
+      )}
       <div className="row reset">
         {confirming ? (
           <>
