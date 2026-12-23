@@ -1,19 +1,27 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
-import { isOpen, isPassed } from '../game/progress';
+import { isDayOpen, isOpen, isPassed, isWeekOver } from '../game/progress';
 import { useGame, type PlayableLevel } from '../game/store';
+import { contracts } from '../levels/contracts';
+import { CONTRACTS, type ContractId } from '../levels/contracts/contract';
+import { dayInfo, DAYS, type Day } from '../levels/frank-week';
 import { levelInfo } from '../levels/level-info';
 import { useHash, type Route } from './route';
 import { AgentLevel } from './screens/AgentLevel';
+import { BillDay } from './screens/BillDay';
 import { CityOverview } from './screens/CityOverview';
 import { ClientScreen } from './screens/ClientScreen';
 import { CodexScreen } from './screens/CodexScreen';
 import { ContextLevel } from './screens/ContextLevel';
+import { ContractScreen } from './screens/ContractScreen';
+import { DeskDay } from './screens/DeskDay';
 import { EvalsLevel } from './screens/EvalsLevel';
 import { LibraryLevel } from './screens/LibraryLevel';
 import { LlmLevel } from './screens/LlmLevel';
-import { ClosedLevel, NoReport, NothingToTrace } from './screens/LockedScreen';
+import { ClosedDay, ClosedLevel, NoReport, NothingToTrace } from './screens/LockedScreen';
 import { ReportScreen } from './screens/ReportScreen';
+import { ReviewDay } from './screens/ReviewDay';
 import { TraceScreen } from './screens/TraceScreen';
+import { WeekScreen } from './screens/WeekScreen';
 
 // PixiJS is large, and only the city map needs it.
 const RouterLevel = lazy(() => import('./screens/RouterLevel'));
@@ -23,6 +31,9 @@ const titles: Readonly<Record<string, string>> = {
   '#/trace': 'Trace one request',
   '#/city': 'Your city',
   '#/codex': 'AI Codex',
+  '#/frank/week': 'Your week at Frank’s',
+  ...Object.fromEntries(DAYS.map((day) => [`#/frank/${day}`, `Day ${day}: ${dayInfo[day].title}`])),
+  ...Object.fromEntries(CONTRACTS.map((id) => [`#/contract/${id}`, contracts[id].client])),
   ...Object.fromEntries(
     levelInfo.flatMap(({ id, name }) => [
       [`#/level/${id}`, `Level ${id}: ${name}`],
@@ -39,6 +50,8 @@ const levelScreens: Readonly<Record<PlayableLevel, ComponentType>> = {
   5: AgentLevel,
   6: EvalsLevel,
 };
+
+const dayScreens: Readonly<Record<Day, ComponentType>> = { 1: DeskDay, 2: ReviewDay, 3: BillDay };
 
 export function App() {
   const hash = useHash();
@@ -70,7 +83,18 @@ export function App() {
         return <CityOverview />;
       case '#/codex':
         return <CodexScreen />;
+      case '#/frank/week':
+        return isWeekOver(game) ? <WeekScreen /> : <ClosedDay />;
+      case '#/frank/1':
+      case '#/frank/2':
+      case '#/frank/3': {
+        const day = Number(route.slice(-1)) as Day;
+        const Screen = dayScreens[day];
+        return isDayOpen(game, day) ? <Screen key={route} /> : <ClosedDay />;
+      }
     }
+    const contract = CONTRACTS.find((id): id is ContractId => route === `#/contract/${id}`);
+    if (contract) return <ContractScreen key={contract} id={contract} />;
     const level = Number(route.slice(-1)) as PlayableLevel;
     if (route === `#/report/${level}`) {
       return isPassed(game, level) ? <ReportScreen key={level} level={level} /> : <NoReport level={level} />;

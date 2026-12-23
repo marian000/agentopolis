@@ -149,10 +149,10 @@ export class CityView {
       g.moveTo(at.x - 20, at.y)
         .bezierCurveTo(at.x - 10, at.y - 9, at.x - 4, at.y + 7, at.x + 6, at.y)
         .bezierCurveTo(at.x + 12, at.y - 5, at.x + 18, at.y - 1, at.x + 22, at.y + 1)
-        .stroke({ width: 3, color: '#7F98FF' });
+        .stroke({ width: 3, color: '#A9B9EE' });
     }
 
-    g.poly(face([[-0.5, bottom, -44], [right, bottom, -44], [right, -0.5, -44], [right + 0.35, -0.15, -44], [right + 0.35, bottom + 0.35, -44], [-0.15, bottom + 0.35, -44]])).fill('#1B39C4');
+    g.poly(face([[-0.5, bottom, -44], [right, bottom, -44], [right, -0.5, -44], [right + 0.35, -0.15, -44], [right + 0.35, bottom + 0.35, -44], [-0.15, bottom + 0.35, -44]])).fill('#A3B4E6');
     g.poly(face([[-0.5, bottom, -edge], [right, bottom, -edge], [right, bottom], [-0.5, bottom]])).fill('#E9B872');
     g.poly(face([[right, -0.5, -edge], [right, bottom, -edge], [right, bottom], [right, -0.5]])).fill('#C98F4E');
     g.poly(face([[-0.5, -0.5], [right, -0.5], [right, bottom], [-0.5, bottom]])).fill('#A9E5B4');

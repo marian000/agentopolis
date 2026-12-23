@@ -1,8 +1,8 @@
 # AI Codex: glosarul din joc
 
-Cele 24 de cartonașe, cu textul exact din joc. Un termen se deblochează la nivelul lui, dar poate fi citit oricând.
+Cele 43 de cartonașe, cu textul exact din joc. Un termen se deblochează la nivelul lui la sfârșitul zilei lui la Frank sau după contractul lui, dar poate fi citit oricând.
 
-| Termen | Nivel | Explicația din joc |
+| Termen | Nivel sau zi | Explicația din joc |
 |---|---|---|
 | LLM | 1 | Large language model. A program that learned from huge amounts of text how to guess the next token. |
 | Token | 1 | A small piece of text: a word, part of a word or a symbol. Models read, write and charge in tokens. |
@@ -28,3 +28,22 @@ Cele 24 de cartonașe, cu textul exact din joc. Un termen se deblochează la niv
 | Regression | 6 | Something that used to work and broke after a change. |
 | Guardrail | 6 | A check on what goes in or comes out. It helps, but it never catches everything. |
 | Tracing | 6 | A log of every step a request took, so you can see where it went wrong. |
+| Acceptance criteria | Ziua 1 | Rules that say when the work is done. Each one can be checked with a yes or a no. |
+| Coding agent | Ziua 1 | An agent that writes and changes code. You tell it what you want, then check what it did. |
+| Diff | Ziua 2 | Only the lines that changed. Minus means taken out, plus means put in. |
+| Retry | Ziua 2 | Trying again after a failure. Dangerous when the first try worked and only the answer got lost. |
+| Idempotency | Ziua 2 | Doing the same thing twice changes nothing more. One number per booking makes a retry safe. |
+| Cache | Ziua 3 | A place that keeps an answer and gives it again. Cheap and fast, until the answer gets old. |
+| Batch | Ziua 3 | Many requests handed in together and answered later, for a lower price. |
+| Recall | Nora’s Bikes | How often the right page is among the ones the search brings back. If it is missing, no model can use it. |
+| Hybrid search | Nora’s Bikes | Searching by meaning and by exact words together. One finds “my chain jumps”, the other finds “BX-204”. |
+| Reranker | Nora’s Bikes | A small model that reads the pages a search found and puts the best ones first. |
+| Least privilege | Maple Dental | Give a program or a person only the access the job needs, and nothing more. |
+| Audit log | Maple Dental | A list of who opened what, and when. It proves what happened, without copying the private text. |
+| LLM judge | Corner Books | A model that grades the answers of another model. Fast and cheap, but check it against grades from people. |
+| Error analysis | Corner Books | Reading real mistakes one by one and sorting them into kinds, so you know what to fix first. |
+| Backoff | Harbor Hotel | Waiting a little longer before each new try, so a busy service can catch up. |
+| Fallback | Harbor Hotel | What the program does when the first way fails: another model, a waiting room or a person. |
+| Gradual release | Harbor Hotel | Giving a new version to a few people first. If it breaks, only they notice, and you go back. |
+| Workflow | Your own firm | Fixed steps written in code, with a model used inside some of them. Easier to test than an agent. |
+| Fine-tuning | Your own firm | Training a model a bit more on your own examples. Good for a style or a format, bad for facts that change. |

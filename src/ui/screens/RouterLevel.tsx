@@ -54,6 +54,7 @@ export default function RouterLevel() {
   const [hover, setHover] = useState<Tile | null>(null);
   const [run, setRun] = useState<Run | null>(null);
   const [fast, setFast] = useState(false);
+  const [showCode, setShowCode] = useState(false);
   const cityView = useRef<CityView | null>(null);
   const setCityView = useCallback((view: CityView | null) => {
     cityView.current = view;
@@ -162,70 +163,47 @@ export default function RouterLevel() {
 
   const title = running ? 'Running' : current?.finished ? (passes ? 'Level passed' : 'Try again') : 'Estimate';
 
+  const isWon = current?.finished === true && passes;
+  const story = isWon
+    ? 'Easy requests stayed cheap and hard ones reached the smarter model.'
+    : running
+      ? 'Requests are moving. Watch where the red ones go.'
+      : hint;
+
   return (
-    <div className="screen on-blue level">
-      <header className="level-head">
-        <a className="logo" href="#/city">Agentopolis</a>
-        <h1>Level 2: pick the right model for {requestCount} requests</h1>
-        <nav>
-          <span>
-            Budget <b>{goal.maxCost} credits</b>
-          </span>
+    <div className="day level">
+      <header className="day-head">
+        <h1>Level 2: one model for all?</h1>
+        <nav aria-label="Level 2">
           <a href="#/client">Client brief</a>
+          <a href="#/level/1">Inside the LLM</a>
+          {hasRun && <a href="#/trace">Trace one request</a>}
+          {passed && !isWon && <a href="#/report/2">Report</a>}
           <a href="#/codex">Codex</a>
+          <a href="#/city">Your city</a>
         </nav>
       </header>
 
-      <div className="level-body">
-        <section className="map-area" aria-label="City builder">
-          <div className="toolbar">{toolbar()}</div>
-          <CityMap
-            design={design}
-            grid={grid}
-            scene={{ paths, selectedId: mode.type === 'selected' ? mode.id : null, ghost, showTiles: placing }}
-            disabled={running}
-            onReady={setCityView}
-            onBuilding={pickBuilding}
-            onTile={pickTile}
-            onHover={setHover}
-          />
-          <ul className="palette" aria-label="Buildings">
-            {palette.map((kind) => {
-              const info = buildingInfo[kind];
-              const onMap = design.buildings.filter((b) => b.kind === kind).length >= limits[kind];
-              const active = mode.type === 'placing' && mode.kind === kind;
-              return (
-                <li key={kind}>
-                  <button
-                    type="button"
-                    className={`${kind}${onMap ? ' on-map' : ''}${active ? ' active' : ''}`}
-                    disabled={running}
-                    aria-pressed={active}
-                    onClick={() => pickCard(kind)}
-                  >
-                    <b>{info.name}</b>
-                    <span>{info.nickname}</span>
-                    <span>{info.explanation}</span>
-                    <strong>
-                      {onMap ? 'On the map' : 'Add'} · {info.price}
-                    </strong>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-          <small>Yellow trucks: easy requests. Red trucks: hard ones. All numbers are made up for the game.</small>
-        </section>
-
-        <aside className="card panel">
-          <h2>{title}</h2>
+      <section className="day-map" aria-label="City builder">
+        <CityMap
+          design={design}
+          grid={grid}
+          scene={{ paths, selectedId: mode.type === 'selected' ? mode.id : null, ghost, showTiles: placing }}
+          disabled={running}
+          onReady={setCityView}
+          onBuilding={pickBuilding}
+          onTile={pickTile}
+          onHover={setHover}
+        />
+        {!running && <div className="corner toolbar">{toolbar()}</div>}
+        <div className="corner goals">
           <Meter
             label="Average accuracy"
             value={score ? percent(score.accuracy) : '–'}
             fill={score?.accuracy ?? 0}
             goal={goal.minAccuracy}
             good={(score?.accuracy ?? 0) >= goal.minAccuracy}
-            goalText={`Goal: at least ${goal.minAccuracy * 100}% correct answers`}
+            goalText={`Goal: at least ${goal.minAccuracy * 100}% correct`}
           />
           <Meter
             label="Cost"
@@ -235,86 +213,104 @@ export default function RouterLevel() {
             good={(score?.cost ?? 0) <= goal.maxCost}
             goalText={`Limit: ${goal.maxCost} credits`}
           />
+        </div>
+        <div className={`corner story ${isWon ? 'good' : current?.finished ? 'costly' : 'plain'}`} role="status">
+          <h2>{title}</h2>
+          <p>{story}</p>
+        </div>
+      </section>
 
-          {current && (
-            <div className="this-run">
-              <div>
-                <span>{running ? 'Requests done' : 'This run'}</span>
+      <section className="tray" aria-label="Your buildings and the run">
+        <div className="tray-main">
+          <div className="tray-title">
+            <div className="tabs">
+              <button type="button" aria-pressed={!showCode} onClick={() => setShowCode(false)}>
+                Buildings
+              </button>
+              <button type="button" aria-pressed={showCode} onClick={() => setShowCode(true)}>
+                Your city as code
+              </button>
+            </div>
+            <span>Yellow trucks: easy requests. Red trucks: hard ones.</span>
+          </div>
+          {showCode ? (
+            <pre className="city-code" tabIndex={0}>{code}</pre>
+          ) : (
+            <ul className="palette" aria-label="Buildings">
+              {palette.map((kind) => {
+                const info = buildingInfo[kind];
+                const onMap = design.buildings.filter((b) => b.kind === kind).length >= limits[kind];
+                const active = mode.type === 'placing' && mode.kind === kind;
+                return (
+                  <li key={kind}>
+                    <button
+                      type="button"
+                      className={kind}
+                      disabled={running}
+                      aria-pressed={active}
+                      onClick={() => pickCard(kind)}
+                    >
+                      <b>{info.name}</b>
+                      <small>{info.explanation}</small>
+                      <strong>
+                        {onMap ? 'On the map' : 'Add'} · {info.price}
+                      </strong>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+        <div className="tray-side">
+          <div className="tray-title">
+            <h2>{current ? 'This run' : 'Try it'}</h2>
+            {current && (
+              <span>
                 <b>
-                  {running
-                    ? `${current.progress.done} of ${requestCount}`
-                    : `${current.progress.correct} of ${requestCount} correct`}
+                  {running ? `${current.progress.done} of ${requestCount} done` : `${current.progress.correct} of ${requestCount} correct`}
                 </b>
-              </div>
-              <progress max={requestCount} value={current.progress.done} aria-label="Requests done" />
-              <small>
-                {running
-                  ? `${current.progress.correct} correct, ${credits(current.progress.cost)} so far`
-                  : 'One run is partly luck. The average of many runs decides if you pass.'}
-              </small>
+              </span>
+            )}
+          </div>
+          {current && <progress max={requestCount} value={current.progress.done} aria-label="Requests done" />}
+          <p>
+            {running
+              ? `${current.progress.correct} correct, ${credits(current.progress.cost)} so far.`
+              : 'One run is partly luck. The average of many runs decides if you pass. All numbers are made up for the game.'}
+          </p>
+          {running ? (
+            <div className="row">
+              <button
+                type="button"
+                className="button light-blue"
+                aria-pressed={fast}
+                onClick={() => {
+                  setFast(!fast);
+                  if (cityView.current) cityView.current.speed = fast ? 1 : 3;
+                }}
+              >
+                {fast ? 'Normal speed' : 'Faster'}
+              </button>
+              <button type="button" className="button yellow" onClick={() => cityView.current?.finish()}>
+                Skip to the end
+              </button>
+            </div>
+          ) : (
+            <div className="row">
+              {isWon && <LinkButton to="#/report/2" tone="yellow">See report</LinkButton>}
+              <button type="button" className={isWon ? 'button light-blue' : 'button yellow'} disabled={!canRun} onClick={start}>
+                {current?.finished ? 'Run again' : 'Run simulation'}
+              </button>
             </div>
           )}
-
-          <p className={`hint ${passes ? 'good' : ''}`} role="status">
-            {current?.finished && passes
-              ? 'You did it! Easy requests stayed cheap and hard ones reached the smarter model.'
-              : running
-                ? 'Requests are moving. Watch where the red ones go.'
-                : hint}
-          </p>
-
-          <div className="code">
-            <h3>Your city as code</h3>
-            <pre tabIndex={0}>{code}</pre>
-          </div>
-
-          <div className="stack bottom">
-            {running ? (
-              <div className="row">
-                <button
-                  type="button"
-                  className="button pale"
-                  aria-pressed={fast}
-                  onClick={() => {
-                    setFast(!fast);
-                    if (cityView.current) cityView.current.speed = fast ? 1 : 3;
-                  }}
-                >
-                  {fast ? 'Normal speed' : 'Faster'}
-                </button>
-                <button type="button" className="button yellow" onClick={() => cityView.current?.finish()}>
-                  Skip to the end
-                </button>
-              </div>
-            ) : (
-              <div className="row">
-                {current?.finished && passes && <LinkButton to="#/report/2">See report</LinkButton>}
-                <button
-                  type="button"
-                  className={current?.finished && passes ? 'button pale' : 'button yellow'}
-                  disabled={!canRun}
-                  onClick={start}
-                >
-                  {current?.finished ? 'Run again' : 'Run simulation'}
-                </button>
-              </div>
-            )}
-            {!running && (
-              <div className="row links">
-                {hasRun && <a href="#/trace">Trace one request</a>}
-                {passed && !(current?.finished && passes) && <a href="#/report/2">Report</a>}
-                <a href="#/level/1">Inside the LLM</a>
-              </div>
-            )}
-          </div>
-        </aside>
-      </div>
+        </div>
+      </section>
     </div>
   );
 
   /** What the next click does, and the buttons that go with it. */
   function toolbar() {
-    if (running) return null;
     if (placing) {
       const name = ghostKind ? buildingInfo[ghostKind].name : '';
       return (

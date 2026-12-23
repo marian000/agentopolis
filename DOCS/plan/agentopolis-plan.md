@@ -106,6 +106,8 @@ Clientul este un service auto fictiv care vrea răspunsuri automate la întrebă
 
 ## 6. După prototip
 
+Direcția aleasă, care înlocuiește campaniile de mai jos: [joc de strategie pentru AI engineer](strategy-expansion.md). O săptămână la Frank și cinci contracte cu alți clienți sunt în joc.
+
 **Campania Agent Architect.** Harness, memorie, orchestrare, agenți în paralel, MCP, stare durabilă, model de rezervă, buget de latență. Final: un sistem cu mai mulți agenți și o justificare scrisă pentru care nu ajungea unul singur.
 
 **Campania AI Product Manager.** Alegerea problemelor, costul per utilizator, metrici, lansare treptată. Final: un document de produs și cel puțin un proiect refuzat cu argumente.
@@ -180,7 +182,7 @@ missions/     cerințele misiunilor reale
 | Risc | Ce fac |
 |---|---|
 | Lucrez la grafică și nu învăț | Forme simple până la etapa 5 |
-| Joc fără să fac misiunile | Nivelul următor se deschide după ce adaug linkul la repo |
+| Joc fără să fac misiunile | Din 23 decembrie 2026 misiunile sunt opționale. Linkul la repo aduce o stea, nu mai deschide nivelul |
 | Simularea mă învață ceva fals | Fiecare raport spune ce a fost simplificat |
 | Proiectul îmi ia timpul de aplicat la joburi | Pun misiunile în portofoliu pe rând, nu aștept jocul complet |
 

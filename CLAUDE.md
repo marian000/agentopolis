@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-All six levels of the prototype are playable (stages 1 to 4). Stage 5, the portfolio, is prepared: see section 9 of the plan for what is left. The spec is `DOCS/plan/agentopolis-plan.md` (in Romanian): read the relevant section before implementing anything.
+All six levels of the prototype are playable (stages 1 to 4). Stage 5, the portfolio, is prepared: see section 9 of `DOCS/plan/agentopolis-plan.md`. The game now grows into a strategy game where agents write the code and the player decides and checks: `DOCS/plan/strategy-expansion.md`. Stages 6 (a week at Frank's) and 7 (five contracts, large map in level 2) are built and wait for the author to play them. Do not start stage 8 before that. Both plans are in Romanian: read the relevant section before implementing anything.
 
 ## Commands
 
@@ -53,13 +53,18 @@ The proposed look, colours and screen flow are in `DOCS/design/wireframe.md`, an
 
 - `sim/` is a standalone TypeScript module that imports neither React nor Pixi. It takes the map, the requests and a seed, and returns events. The same seed must give the same result, so all randomness has to come from the seed.
 - Levels are data, not code.
-- Only level 2 uses the map. Levels 3 to 6 each have a pure module in `sim/` (`context.ts`, `retrieval.ts`, `agent.ts`, `evals.ts`), data in `levels/level-N.ts` and a screen in `ui/screens/`. They are deterministic and have no seed.
+- Only level 2 uses the PixiJS map. Levels 3 to 6 each have a pure module in `sim/` (`context.ts`, `retrieval.ts`, `agent.ts`, `evals.ts`), data in `levels/level-N.ts` and a screen in `ui/screens/`. They are deterministic and have no seed.
 - Each `level-N.test.ts` from 2 up tries every possible setup and checks that only the ideas the level teaches can pass. Run it after any change to level data: a small change in wording can move an embedding or a token count and open a shortcut.
+- A week at Frank's (`#/frank/1` to `3`, then `#/frank/week`) is three days with one shared plan, `WeekPlan`. The rules are in `sim/desk.ts`, `release.ts` and `bill.ts`, the data in `levels/frank-week.ts`, all texts about results in `levels/frank-stories.ts`, and credits, hours and safety in `game/week.ts`. Results are always computed from the plan, never saved.
+- `levels/frank-week.test.ts` plays every safe week. It must keep proving that each day has at least two good ideas and that no plan is best both before and after the snow.
+- The five contracts (`#/contract/<id>`) share one engine, `sim/contracts/contract.ts`: options cost hours, every kind of case goes through the contract's `visit` rule, and the same options play a season now and one later. Each contract is a rule in `sim/contracts/<id>.ts` and data in `levels/contracts/<id>.ts`, with no screen code of its own. The player's Python program is data too: lines that appear or disappear with options.
+- `levels/contracts/contracts.test.ts` plays every plan. It must keep proving that the best plan now differs from the best plan later, that traps never win, and that every outcome can be reached.
+- The maps at Frank's and in the contracts are SVG drawn by React (`ui/frank/Stage.tsx`). `map/district.ts` and `map/job.ts` decide who drives where and when, as pure functions of time. With reduced motion a scene jumps to its end.
 - `store.ts` keeps the player's setup for each level, so renaming an id in level data breaks saved games.
 - A run flows one way: `simulate` returns events, `buildTrips` (`map/timeline.ts`) turns them into timed truck trips along the paths from `routeRoads`, and `CityView` plays them. `CityView` only draws; the rules stay in `sim/` and `game/`.
 - `game/city-design.ts` holds every map edit as a pure function that returns a new design or a refusal. `hints.ts` turns refusals and `checkMap` problems into player text.
 - Building names on the map are HTML buttons over the canvas, so the level also works with a keyboard. Keep it that way for new buildings.
-- `?visit` in the address opens every level and asks for no missions. It has its own save (`agentopolis-visit`). Without it, the mission rule must keep working.
+- `?visit` in the address opens every level and hides the mission star. It has its own save (`agentopolis-visit`). Without it, levels open one after another.
 - A push to `main` on GitHub tests, builds and publishes the game (`.github/workflows/pages.yml`).
 - `desktop/main.js` is the Electron app: it serves `dist/` from its own `agentopolis://` address, so progress stays put between versions. Keep game code out of it. `release/` holds the installers and is not in git.
 - `Progress` is what localStorage keeps. When its shape changes, raise the version in `store.ts` and migrate, or players lose their save.
@@ -87,6 +92,8 @@ Without the clear prompt the router drops to 65.8%, so the level requires both i
 - Out of the prototype: 3D, multiplayer, accounts, mobile version, music, level editor, real model calls.
 - Simple shapes only until stage 5.
 - The simulation values are invented for the game. The UI must say so, and each level report must state what was simplified.
-- The next level unlocks only after the player adds the repo link for the current level's real-world mission.
+- The real-world missions are optional. Passing a level opens the next one, and a project link only earns a star. The days at Frank's are open from the start, in order.
+- The player never types code. They choose, read and check.
+- A hint or a result names the problem, never the solution. A rehearsal never says “passed”.
 - Use only invented data, never real client data.
 - In the later "real mode", the API key stays on the server and spending is capped per session.

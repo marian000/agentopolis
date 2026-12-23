@@ -1,3 +1,5 @@
+import type { ContractId } from '../levels/contracts/contract';
+import { DAYS, type Day } from '../levels/frank-week';
 import { LEVELS, type PlayableLevel, type Progress } from './store';
 
 export const CLIENT_QUESTIONS = 3;
@@ -13,16 +15,24 @@ export function isPassed(game: Progress, level: PlayableLevel): boolean {
   return level === 1 ? game.coldAnswer !== null && game.hotAnswer !== null : game.passed.includes(level);
 }
 
-/** The next level opens only after the real mission of this one has a link. Visitors have no missions. */
-export function isFinished(game: Progress, level: PlayableLevel): boolean {
-  return isPassed(game, level) && (game.visiting || isProjectLink(game.missions[level]));
-}
-
+/** Passing a level opens the next one. The real missions are extra. Visitors can go anywhere. */
 export const isOpen = (game: Progress, level: PlayableLevel) =>
-  game.visiting || LEVELS.filter((earlier) => earlier < level).every((earlier) => isFinished(game, earlier));
+  game.visiting || LEVELS.filter((earlier) => earlier < level).every((earlier) => isPassed(game, earlier));
 
-/** The first level that still needs work, or null when the whole city is done. */
-export const nextLevel = (game: Progress) => LEVELS.find((level) => !isFinished(game, level)) ?? null;
+/** The first level that is not passed, or null when the whole city is done. */
+export const nextLevel = (game: Progress) => LEVELS.find((level) => !isPassed(game, level)) ?? null;
+
+/** A day at Frank's opens when the ones before it are over. */
+export const isDayOpen = ({ frank }: Progress, day: Day) =>
+  DAYS.filter((earlier) => earlier < day).every((earlier) => frank.closed.includes(earlier));
+
+/** The first day that is not over, or null when the week is. */
+export const nextDay = ({ frank }: Progress) => DAYS.find((day) => !frank.closed.includes(day)) ?? null;
+
+export const isWeekOver = ({ frank }: Progress) => frank.closed.length === 3;
+
+/** A contract is done after its first season. The later one is for the record. */
+export const isContractDone = ({ contracts }: Progress, id: ContractId) => (contracts[id]?.best.now ?? null) !== null;
 
 export interface Star {
   readonly label: string;

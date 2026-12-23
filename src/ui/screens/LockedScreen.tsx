@@ -1,5 +1,5 @@
 import { useGame, type PlayableLevel } from '../../game/store';
-import { isPassed, nextLevel } from '../../game/progress';
+import { nextDay, nextLevel } from '../../game/progress';
 import type { Route } from '../route';
 import { LinkButton } from '../parts';
 
@@ -17,23 +17,13 @@ function Locked({ title, text, to, action }: { title: string; text: string; to: 
 }
 
 export function ClosedLevel({ level }: { level: PlayableLevel }) {
-  const game = useGame();
-  const next = nextLevel(game) ?? 1;
-  return isPassed(game, next) ? (
-    <Locked
-      title={`Level ${level} is still closed`}
-      text={`You passed level ${next}. Add the link to your real mission in its report.`}
-      to={`#/report/${next}`}
-      action={`Go to the level ${next} report`}
-    />
-  ) : (
-    <Locked
-      title={`Level ${level} is still closed`}
-      text={`Pass level ${next}, then add the link to your real mission in its report.`}
-      to={`#/level/${next}`}
-      action={`Go to level ${next}`}
-    />
-  );
+  const next = nextLevel(useGame()) ?? 1;
+  return <Locked title={`Level ${level} is still closed`} text={`Pass level ${next} first.`} to={`#/level/${next}`} action={`Go to level ${next}`} />;
+}
+
+export function ClosedDay() {
+  const next = nextDay(useGame()) ?? 1;
+  return <Locked title="Not yet" text={`Day ${next} at Frank’s comes first.`} to={`#/frank/${next}`} action={`Go to day ${next}`} />;
 }
 
 export const NoReport = ({ level }: { level: PlayableLevel }) => (

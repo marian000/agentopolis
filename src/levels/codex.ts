@@ -1,9 +1,15 @@
 import type { PlayableLevel } from '../game/store';
+import type { ContractId } from './contracts/contract';
+import type { Day } from './frank-week';
 
 export interface CodexTerm {
   readonly term: string;
   /** Collected when this level is passed. */
-  readonly level: PlayableLevel;
+  readonly level?: PlayableLevel;
+  /** Or when this day at Frank's is over. */
+  readonly day?: Day;
+  /** Or when this contract is done. */
+  readonly contract?: ContractId;
   readonly explanation: string;
 }
 
@@ -33,4 +39,23 @@ export const codex: readonly CodexTerm[] = [
   { term: 'Regression', level: 6, explanation: 'Something that used to work and broke after a change.' },
   { term: 'Guardrail', level: 6, explanation: 'A check on what goes in or comes out. It helps, but it never catches everything.' },
   { term: 'Tracing', level: 6, explanation: 'A log of every step a request took, so you can see where it went wrong.' },
+  { term: 'Acceptance criteria', day: 1, explanation: 'Rules that say when the work is done. Each one can be checked with a yes or a no.' },
+  { term: 'Coding agent', day: 1, explanation: 'An agent that writes and changes code. You tell it what you want, then check what it did.' },
+  { term: 'Diff', day: 2, explanation: 'Only the lines that changed. Minus means taken out, plus means put in.' },
+  { term: 'Retry', day: 2, explanation: 'Trying again after a failure. Dangerous when the first try worked and only the answer got lost.' },
+  { term: 'Idempotency', day: 2, explanation: 'Doing the same thing twice changes nothing more. One number per booking makes a retry safe.' },
+  { term: 'Cache', day: 3, explanation: 'A place that keeps an answer and gives it again. Cheap and fast, until the answer gets old.' },
+  { term: 'Batch', day: 3, explanation: 'Many requests handed in together and answered later, for a lower price.' },
+  { term: 'Recall', contract: 'search', explanation: 'How often the right page is among the ones the search brings back. If it is missing, no model can use it.' },
+  { term: 'Hybrid search', contract: 'search', explanation: 'Searching by meaning and by exact words together. One finds “my chain jumps”, the other finds “BX-204”.' },
+  { term: 'Reranker', contract: 'search', explanation: 'A small model that reads the pages a search found and puts the best ones first.' },
+  { term: 'Least privilege', contract: 'privacy', explanation: 'Give a program or a person only the access the job needs, and nothing more.' },
+  { term: 'Audit log', contract: 'privacy', explanation: 'A list of who opened what, and when. It proves what happened, without copying the private text.' },
+  { term: 'LLM judge', contract: 'judge', explanation: 'A model that grades the answers of another model. Fast and cheap, but check it against grades from people.' },
+  { term: 'Error analysis', contract: 'judge', explanation: 'Reading real mistakes one by one and sorting them into kinds, so you know what to fix first.' },
+  { term: 'Backoff', contract: 'capacity', explanation: 'Waiting a little longer before each new try, so a busy service can catch up.' },
+  { term: 'Fallback', contract: 'capacity', explanation: 'What the program does when the first way fails: another model, a waiting room or a person.' },
+  { term: 'Gradual release', contract: 'capacity', explanation: 'Giving a new version to a few people first. If it breaks, only they notice, and you go back.' },
+  { term: 'Workflow', contract: 'planning', explanation: 'Fixed steps written in code, with a model used inside some of them. Easier to test than an agent.' },
+  { term: 'Fine-tuning', contract: 'planning', explanation: 'Training a model a bit more on your own examples. Good for a style or a format, bad for facts that change.' },
 ];

@@ -1,4 +1,4 @@
-import { isFinished, starsFor } from '../../game/progress';
+import { isProjectLink, starsFor } from '../../game/progress';
 import { LEVELS, updateGame, useGame, type PlayableLevel } from '../../game/store';
 import { codex } from '../../levels/codex';
 import { level2 } from '../../levels/level-2';
@@ -55,7 +55,7 @@ export function ReportScreen({ level }: { level: PlayableLevel }) {
           ))}
         </section>
         <section className="card yellow">
-          <h2 className="small">Real mission</h2>
+          <h2 className="small">Real mission, if you like</h2>
           <p>{report.mission}</p>
           <p>
             <small>
@@ -77,23 +77,22 @@ export function ReportScreen({ level }: { level: PlayableLevel }) {
               />
             </>
           )}
-          {!isFinished(game, level) ? (
+          {!game.visiting && (
             <p>
-              {link.trim()
-                ? 'That is not a full link yet. It should look like https://github.com/you/project.'
-                : next
-                  ? `Level ${next} opens when you add your link.`
-                  : 'Add your link to finish the last level.'}
+              {isProjectLink(link)
+                ? 'Saved. This is a real project you can show to people.'
+                : link.trim()
+                  ? 'That is not a full link yet. It should look like https://github.com/you/project.'
+                  : 'You can do this later. It earns a star, and the next level is open anyway.'}
             </p>
-          ) : (
-            <LinkButton to={next ? `#/level/${next}` : '#/city'}>
-              {next ? `Open level ${next}` : 'See your finished city'}
-            </LinkButton>
           )}
         </section>
       </div>
 
       <nav className="row">
+        <LinkButton to={next ? `#/level/${next}` : '#/frank/1'} tone="yellow">
+          {next ? `Open level ${next}` : 'Spend a week at Frank’s'}
+        </LinkButton>
         <LinkButton to={`#/level/${level}`} tone="light">Play again</LinkButton>
         <LinkButton to="#/city" tone="light">Your city</LinkButton>
         <LinkButton to="#/codex" tone="light">Open the Codex</LinkButton>

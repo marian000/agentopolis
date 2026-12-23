@@ -1,10 +1,15 @@
 import { useSyncExternalStore } from 'react';
 import type { PlayableLevel } from '../game/store';
+import type { ContractId } from '../levels/contracts/contract';
+import type { Day } from '../levels/frank-week';
 
 export type Route =
   | '#/client'
   | `#/level/${PlayableLevel}`
   | `#/report/${PlayableLevel}`
+  | `#/frank/${Day}`
+  | '#/frank/week'
+  | `#/contract/${ContractId}`
   | '#/trace'
   | '#/city'
   | '#/codex';

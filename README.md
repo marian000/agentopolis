@@ -8,7 +8,33 @@ A browser game about delivering AI systems to a client. You help a car garage an
 
 No model is called and nothing leaves your browser. All prices, people and scores are made up, and every level report says what was simplified.
 
-## The six levels
+## A week at Frank's
+
+Your agents write the code. You decide what they should do, check their work and pay the bill.
+
+| Day | The client's problem | What it teaches |
+|---|---|---|
+| 1. The spec | One customer cancels, three bookings disappear | Writing rules an agent can follow, acceptance criteria |
+| 2. Review the change | Two cars come for one slot, and all tests pass | Reading a diff, weakened tests, retries, idempotency |
+| 3. The bill | The bill is ten times bigger | Caching, routing, spending limits, batches |
+
+Then it snows, and the same three decisions meet twice as many customers. The plan that earns most in a quiet week is not the one that survives the snow.
+
+## Five more clients
+
+Every contract has its own kind of problem, a few hours of work to spend and a second season that puts the same choices under pressure. You can read the Python the agents changed, line by line, but never have to write it.
+
+| Client | The problem | What it teaches |
+|---|---|---|
+| Nora's Bikes | The search has the right page and still sells the wrong part | Recall, hybrid search, reranking, saying "I don't know" |
+| Maple Dental | The assistant tells secrets | Access per person, private logs, audit, prompt injection |
+| Corner Books | The AI judge gives 96%, the customers one star | LLM judges, graded examples, checks in plain code |
+| Harbor Hotel | Half of Saturday's guests get no answer | Tracing, backoff, fallback models, gradual release |
+| Your own firm | Four clients, eight hours | Workflow or agent, fine-tuning, saying no |
+
+![Maple Dental, after the assistant told one patient about another](DOCS/images/contract.jpg)
+
+## The six training levels
 
 | Level | The client's problem | What it teaches |
 |---|---|---|
@@ -19,7 +45,7 @@ No model is called and nothing leaves your browser. All prices, people and score
 | 5. Tools and agents | The AI should book repairs | Tool schemas, least privilege, step limits, human approval, prompt injection |
 | 6. Evals lab | "Prove that it works" | Test sets, regressions, guardrails, reporting to a client |
 
-Each level comes with a real project to build outside the game. The next level opens once you add a link to it. The briefs are in [`missions/`](missions/), in Romanian.
+Each level comes with a real project to build outside the game, if you like. A link to yours earns a star. The briefs are in [`missions/`](missions/), in Romanian.
 
 Add `?visit` to the address to look around with every level open. A visit has its own save.
 
@@ -51,6 +77,8 @@ The installers are not signed, so macOS and Windows warn before the first start.
 **You pass on the average, not on luck.** The intended solution to level 2 is right 75.8% of the time and the goal is 75%. One run of 100 requests can easily land below that. The game animates one run, but judges the exact expected value.
 
 **Tests play every possible setup.** From level 2 on, a test tries all combinations and checks that only the ideas the level teaches can win. This found real shortcuts. In level 2, splitting requests at random without a router scored 76.5% for exactly 400 credits. In level 4, giving the model whole documents worked as well as cutting them, until reading them had a cost.
+
+**A strategy game needs more than one good answer.** Tests play every safe plan, at Frank's and in all five contracts, and check that no plan is best in both seasons. It also found that sending twelve customers home was the most profitable choice, so that now costs more.
 
 **Safety is not a prompt.** Level 5 hides an order in a customer's message. Writing "ignore such orders" is not one of the options. You win by taking tools away from the agent and asking a person before it writes anything.
 
