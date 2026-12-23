@@ -2,6 +2,7 @@ import { codex } from './codex';
 import { contracts } from './contracts';
 import { debug } from './debug';
 import { frank } from './frank';
+import { help } from './help';
 import { levels } from './levels';
 import { live } from './live';
 import { same } from './same';
@@ -16,6 +17,7 @@ const dictionary: Dictionary = {
   ...contracts,
   ...debug,
   ...frank,
+  ...help,
   ...levels,
   ...live,
   ...screens,

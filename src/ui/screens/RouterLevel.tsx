@@ -11,8 +11,9 @@ import {
   type CityDesign,
   type Tile,
 } from '../../game/city-design';
+import { cityIdea } from '../../game/help';
 import { advise, refusalText } from '../../game/hints';
-import { emptyCity, passLevel, updateGame, useGame } from '../../game/store';
+import { emptyCity, forgetHints, passLevel, updateGame, useGame } from '../../game/store';
 import { buildingInfo } from '../../levels/buildings';
 import { level2 } from '../../levels/level-2';
 import type { CityView } from '../../map/city-view';
@@ -23,6 +24,7 @@ import { createRequests, simulate } from '../../sim/simulation';
 import { newSeed, prefersReducedMotion } from '../browser';
 import { CityMap } from '../CityMap';
 import { credits, percent } from '../format';
+import { Help, HintsUsed } from '../help/Help';
 import { LinkButton, Meter } from '../parts';
 
 const { grid, goal, limits } = level2;
@@ -89,6 +91,12 @@ export default function RouterLevel() {
     setMode(idle);
     setHover(null);
     return true;
+  }
+
+  /** After a win, an empty map is a new try. */
+  function clearMap() {
+    if (passed) forgetHints('router');
+    tryChange({ design: emptyCity });
   }
 
   function pickCard(kind: BuildingKind) {
@@ -184,7 +192,7 @@ export default function RouterLevel() {
         </nav>
       </header>
 
-      <section className="day-map" aria-label="City builder">
+      <section className="day-map" data-tour="map" aria-label="City builder">
         <CityMap
           design={design}
           grid={grid}
@@ -196,7 +204,7 @@ export default function RouterLevel() {
           onHover={setHover}
         />
         {!running && <div className="corner toolbar">{toolbar()}</div>}
-        <div className="corner goals">
+        <div className="corner goals" data-tour="goals">
           <Meter
             label="Average accuracy"
             value={score ? percent(score.accuracy) : '–'}
@@ -217,7 +225,15 @@ export default function RouterLevel() {
         <div className={`corner story ${isWon ? 'good' : current?.finished ? 'costly' : 'plain'}`} role="status">
           <h2>{title}</h2>
           <p>{story}</p>
+          {isWon && <HintsUsed puzzles={['router']} />}
         </div>
+        <Help
+          tour="router"
+          puzzle="router"
+          picked={cityIdea(design)}
+          active={!running}
+          signals={{ taken: mode.type === 'placing' ? mode.kind : null, buildings: design.buildings.length, roads: design.roads.length }}
+        />
       </section>
 
       <section className="tray" aria-label="Your buildings and the run">
@@ -236,7 +252,7 @@ export default function RouterLevel() {
           {showCode ? (
             <pre className="city-code" tabIndex={0}>{code}</pre>
           ) : (
-            <ul className="palette" aria-label="Buildings">
+            <ul className="palette" data-tour="palette" aria-label="Buildings">
               {palette.map((kind) => {
                 const info = buildingInfo[kind];
                 const onMap = design.buildings.filter((b) => b.kind === kind).length >= limits[kind];
@@ -299,7 +315,7 @@ export default function RouterLevel() {
           ) : (
             <div className="row">
               {isWon && <LinkButton to="#/report/2" tone="yellow">See report</LinkButton>}
-              <button type="button" className={isWon ? 'button light-blue' : 'button yellow'} disabled={!canRun} onClick={start}>
+              <button type="button" className={isWon ? 'button light-blue' : 'button yellow'} data-tour="run" disabled={!canRun} onClick={start}>
                 {current?.finished ? 'Run again' : 'Run simulation'}
               </button>
             </div>
@@ -379,7 +395,7 @@ export default function RouterLevel() {
           {message ?? (isEmpty ? 'Pick a building below the map.' : 'Click a building to start a road from it.')}
         </p>
         {!isEmpty && (
-          <button type="button" onClick={() => tryChange({ design: emptyCity })}>
+          <button type="button" onClick={clearMap}>
             Clear the map
           </button>
         )}

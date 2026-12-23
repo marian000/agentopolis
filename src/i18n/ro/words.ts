@@ -46,4 +46,5 @@ export const words: Dictionary = {
   '{0}: {1}': '{0}: {1}',
   'none': 'încă niciunul',
   'Add · {0}': 'Adaugă · {0}',
+  'On the map · {0}': 'Pe hartă · {0}',
 };

@@ -14,11 +14,13 @@ import type { ContractId } from '../levels/contracts/contract';
 import { DAYS, type Day } from '../levels/frank-week';
 import { creditsFor, isSafe as isSafeJob, type Season } from '../sim/contracts/contract';
 import { BUGS, debugCredits, isRepaired, repair, type BugId } from '../sim/debug';
+import { TOURS, type HintId, type TourId } from '../levels/help';
 import type { Offer, Question, Director } from '../sim/deal';
 import { QUESTIONS_ASKED, dealCredits, reply } from '../sim/deal';
 import { bankAfter, bankLater, canRun, emptyPlan, type FirmPlan, type Month } from '../sim/firm';
 import type { Guard } from '../sim/incident';
 import type { CityDesign } from './city-design';
+import { nextHint, noHints, type HintWork } from './help';
 import { directorOf, isDealOver, partOf, type IncidentStep } from './live';
 import { creditsAfter, isSafe, snowMoney, type WeekPlan } from './week';
 
@@ -135,6 +137,9 @@ export interface Progress {
   readonly deal: DealWork;
   readonly firm: FirmWork;
   readonly debug: DebugWork;
+  /** Tours that the player has finished or closed. They do not start by themselves again. */
+  readonly toured: readonly TourId[];
+  readonly hints: Readonly<Partial<Record<HintId, HintWork>>>;
   /** Levels 2 to 6. Level 1 is passed by its two answers. */
   readonly passed: readonly PlayableLevel[];
   /** Levels whose curiosity star is earned, from 3 up. */
@@ -170,6 +175,8 @@ export const newGame: Progress = {
   deal: { run: 0, asked: [], offers: [], agreed: null, walked: false, best: { storm: null, board: null } },
   firm: { plan: emptyPlan, closed: 0, best: { now: null, later: null } },
   debug: { bug: BUGS[0], fixes: [], live: false, badDays: { pages: 0, date: 0, quiet: 0 }, best: { pages: null, date: null, quiet: null } },
+  toured: [],
+  hints: {},
   passed: [],
   curious: [],
   missions: { 1: '', 2: '', 3: '', 4: '', 5: '', 6: '' },
@@ -177,10 +184,27 @@ export const newGame: Progress = {
 
 /**
  * Version 1 had only two levels, version 2 did not have the days at Frank's, version 3 had no contracts,
- * version 4 had no crisis, no deal and no firm, version 5 had no broken programs.
+ * version 4 had no crisis, no deal and no firm, version 5 had no broken programs, version 6 had no help.
  */
 export function migrateGame(saved: unknown, version: number): Progress {
-  if (version >= 6) return saved as Progress;
+  if (version >= 7) return saved as Progress;
+  const game = migrateToSix(saved, version);
+  // Nobody needs a tour of a screen they have already used.
+  const known: Readonly<Record<TourId, boolean>> = {
+    llm: game.coldAnswer !== null && game.hotAnswer !== null,
+    router: game.passed.includes(2),
+    context: game.passed.includes(3),
+    library: game.passed.includes(4),
+    agent: game.passed.includes(5),
+    evals: game.passed.includes(6),
+    contract: Object.keys(game.contracts).length > 0,
+    debug: Object.values(game.debug.best).some((best) => best !== null),
+  };
+  return { ...game, toured: TOURS.filter((id) => known[id]), hints: {} };
+}
+
+function migrateToSix(saved: unknown, version: number): Progress {
+  if (version === 6) return saved as Progress;
   const { incident, deal, firm, debug } = newGame;
   if (version === 5) return { ...(saved as Progress), debug };
   if (version === 4) return { ...(saved as Progress), incident, deal, firm, debug };
@@ -197,7 +221,7 @@ export function migrateGame(saved: unknown, version: number): Progress {
 
 /** Saved in this browser only. */
 export const useGame = create<Progress>()(
-  persist(() => newGame, { name: isVisit ? 'agentopolis-visit' : 'agentopolis', version: 6, migrate: migrateGame }),
+  persist(() => newGame, { name: isVisit ? 'agentopolis-visit' : 'agentopolis', version: 7, migrate: migrateGame }),
 );
 
 export const updateGame = (change: Partial<Progress>) => useGame.setState(change);
@@ -210,6 +234,15 @@ export const passLevel = (level: PlayableLevel) =>
 
 export const earnCuriosity = (level: PlayableLevel) =>
   useGame.setState(({ curious }) => ({ curious: withLevel(curious, level) }));
+
+export const finishTour = (id: TourId) =>
+  useGame.setState(({ toured }) => (toured.includes(id) ? {} : { toured: [...toured, id] }));
+
+export const askHint = (id: HintId, picked: readonly string[]) =>
+  useGame.setState(({ hints }) => ({ hints: { ...hints, [id]: nextHint(id, hints[id] ?? noHints, picked) } }));
+
+/** A puzzle that starts again after it was solved starts without hints. */
+export const forgetHints = (id: HintId) => useGame.setState(({ hints }) => ({ hints: { ...hints, [id]: noHints } }));
 
 const updateFrank = (change: (frank: FrankWork) => Partial<FrankWork>) =>
   useGame.setState(({ frank }) => ({ frank: { ...frank, ...change(frank) } }));
@@ -275,7 +308,11 @@ const updateContract = (id: ContractId, change: (work: ContractWork) => Partial<
 
 export const pickOptions = (id: ContractId, picked: readonly string[]) => updateContract(id, () => ({ picked, played: null }));
 
-export const reopenContract = (id: ContractId) => updateContract(id, () => ({ played: null, tests: 0 }));
+export const reopenContract = (id: ContractId) => {
+  // A plan that was stopped was never played, so its hints stay.
+  if (contractWork(useGame.getState(), id).played) forgetHints(id);
+  updateContract(id, () => ({ played: null, tests: 0 }));
+};
 
 /** Remembers a rehearsal. An old one costs nothing. */
 export const watchCase = (id: ContractId, key: string) =>
@@ -373,4 +410,8 @@ const closeDebugDay = ({ bug, fixes, live, badDays }: DebugWork) => ({
 
 export const backToCode = () => updateDebug(closeDebugDay);
 
-export const openBug = (bug: BugId) => updateDebug((debug) => ({ ...closeDebugDay(debug), bug, fixes: [] }));
+export const openBug = (bug: BugId) => {
+  const { bug: last, fixes, live } = useGame.getState().debug;
+  if (live && isRepaired(last, fixes)) forgetHints(last);
+  updateDebug((debug) => ({ ...closeDebugDay(debug), bug, fixes: [] }));
+};

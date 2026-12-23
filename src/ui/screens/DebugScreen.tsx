@@ -8,6 +8,7 @@ import { JobMap } from '../contracts/JobMap';
 import { Portrait } from '../contracts/Portrait';
 import { PlayFrame, Playing, useScene } from '../frank/DayFrame';
 import { signed } from '../format';
+import { Help, useHintsUsed } from '../help/Help';
 import { Choice, LiveHead, Simplified } from '../live/LiveHead';
 import { LinkButton } from '../parts';
 
@@ -89,6 +90,16 @@ export function DebugScreen() {
       quote={phase === 'result' ? hannahSays(bug, fixes) : info.quote}
       story={story()}
       phase={phase}
+      help={
+        <Help
+          tour="debug"
+          puzzle={bug}
+          picked={fixes}
+          nameOf={(fix) => info.fixes[fix]!.name}
+          active={phase === 'code'}
+          signals={{ line, sent: arrived ? sent : null }}
+        />
+      }
       trayLabel={phase === 'code' ? 'The program' : phase === 'playing' ? 'The clinic is open' : 'How the day went'}
       forecast={
         <>
@@ -166,9 +177,9 @@ export function DebugScreen() {
                 </button>
               )}
             </div>
-            {line === null ? <Evidence bug={bug} /> : <Repairs bug={bug} fixes={fixes} line={line} onPick={pickRepair} />}
+            <div className="debug-panel" data-tour="evidence">{line === null ? <Evidence bug={bug} /> : <Repairs bug={bug} fixes={fixes} line={line} onPick={pickRepair} />}</div>
             <p id="old-messages">Send an old message again, for free:</p>
-            <div className="chips" role="group" aria-labelledby="old-messages">
+            <div className="chips" data-tour="messages" role="group" aria-labelledby="old-messages">
               {Object.entries(info.messages).filter(([, { isNew }]) => !isNew || badDays > 0).map(([message, { pet, day }]) => (
                 <button key={message} type="button" aria-pressed={sent === message} onClick={() => send(message)}>
                   {pet}
@@ -193,7 +204,7 @@ function Program({ bug, fixes, line, onLine, onOpen }: { bug: BugId; fixes: read
           Lines changed: <b>{fixes.length}</b> of {MAX_CHANGES} at most
         </span>
       </div>
-      <div className="diff program whole" role="group" aria-label="The program, line by line">
+      <div className="diff program whole" data-tour="code" role="group" aria-label="The program, line by line">
         {info.program.map(({ code }, i) => {
           const at = i + 1;
           const fix = fixes.find((one) => bugRules[bug].fixes[one] === at);
@@ -208,7 +219,7 @@ function Program({ bug, fixes, line, onLine, onOpen }: { bug: BugId; fixes: read
         })}
       </div>
       <div className="row">
-        <button type="button" className="button yellow" onClick={onOpen}>
+        <button type="button" className="button yellow" data-tour="open" onClick={onOpen}>
           Open the clinic
         </button>
         <span>This is Python. You do not write it: click a line to see what it does.</span>
@@ -248,6 +259,7 @@ function Repairs({ bug, fixes, line, onPick }: { bug: BugId; fixes: readonly str
 }
 
 function DayTable({ bug, fixes, badDays }: { bug: BugId; fixes: readonly string[]; badDays: number }) {
+  const hintsUsed = useHintsUsed(bug);
   return (
     <div className="tray-main">
       <table className="evidence tight debug-day">
@@ -287,7 +299,7 @@ function DayTable({ bug, fixes, badDays }: { bug: BugId; fixes: readonly string[
           )}
           <tr className="sum">
             <th scope="row" colSpan={3}>
-              Together
+              {hintsUsed ? `Together. Hints used: ${hintsUsed}` : 'Together'}
             </th>
             <td>{signed(debugCredits(bug, fixes, badDays))}</td>
           </tr>

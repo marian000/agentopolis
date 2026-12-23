@@ -107,7 +107,7 @@ The installers are not signed, so macOS and Windows warn before the first start.
 ```text
 src/sim/      rules and formulas
 src/levels/   levels, buildings, reports and glossary, as data
-src/game/     saved progress, map editing, hints
+src/game/     saved progress, map editing, help
 src/map/      road routing, truck timing, PixiJS drawing
 src/ui/       screens
 desktop/      the Electron window and installer settings

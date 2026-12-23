@@ -1,21 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { creditsFor, hoursLeft, isSafe, pick, runJob } from '../../sim/contracts/contract';
 import { rankOf } from '../../sim/contracts/search';
-import { CONTRACTS, programOf, questionFor, type ContractId } from './contract';
+import { CONTRACTS, everyPlan, programOf, questionFor, type ContractId } from './contract';
 import { contracts } from './index';
-
-/** Every set of options that fits in the hours, with at most one per group. */
-function everyPlan(id: ContractId): readonly (readonly string[])[] {
-  const contract = contracts[id];
-  let plans: (readonly string[])[] = [[]];
-  for (const option of Object.keys(contract.options)) {
-    plans = plans.flatMap((plan) => {
-      const more = pick(contract, plan, option);
-      return more.length > plan.length ? [plan, more] : [plan];
-    });
-  }
-  return plans.filter((plan) => hoursLeft(contract, plan) >= 0);
-}
 
 /** The plans the player is meant to find. The first is best now, the second is best later. */
 const ideas: Readonly<Record<ContractId, readonly (readonly string[])[]>> = {
@@ -37,7 +24,7 @@ const key = (plan: readonly string[]) => [...plan].sort().join('+');
 
 describe.each(CONTRACTS)('contract %s', (id) => {
   const contract = contracts[id];
-  const safe = everyPlan(id).filter((plan) => isSafe(contract, plan));
+  const safe = everyPlan(contract).filter((plan) => isSafe(contract, plan));
   const best = (season: 'now' | 'later') => {
     const top = Math.max(...safe.map((plan) => creditsFor(contract, plan)[season]));
     return safe.filter((plan) => creditsFor(contract, plan)[season] === top).map(key);
@@ -71,7 +58,7 @@ describe.each(CONTRACTS)('contract %s', (id) => {
   });
 
   it('shows every outcome and every building in some plan', () => {
-    const plans = everyPlan(id);
+    const plans = everyPlan(contract);
     const seen = new Set(plans.flatMap((plan) => (['now', 'later'] as const).flatMap((season) => Object.values(runJob(contract, plan, season).visits).map(({ outcome }) => outcome))));
     expect([...seen].sort()).toEqual(Object.keys(contract.outcomes).sort());
     for (const plan of plans) {
@@ -92,7 +79,7 @@ describe.each(CONTRACTS)('contract %s', (id) => {
       if (option !== 'more') expect(lines).not.toEqual(start);
       expect(new Set(lines.map(({ code }) => code)).size).toBe(lines.length);
     }
-    for (const plan of everyPlan(id)) {
+    for (const plan of everyPlan(contract)) {
       expect(programOf(contract, plan).length).toBeLessThanOrEqual(13);
       expect(questionFor(contract, plan)).toBeTruthy();
     }

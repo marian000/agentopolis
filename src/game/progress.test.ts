@@ -54,11 +54,14 @@ it('keeps a save from the version with two levels', () => {
   const { contracts, ...beforeContracts } = newGame;
   expect(migrateGame(beforeContracts, 3)).toEqual({ ...newGame, contracts });
   const { incident, deal, firm, debug, ...beforeLive } = newGame;
-  expect(migrateGame({ ...beforeLive, passed: [2] }, 4)).toEqual({ ...newGame, passed: [2] });
+  expect(migrateGame({ ...beforeLive, passed: [2] }, 4)).toEqual({ ...newGame, passed: [2], toured: ['router'] });
   expect(migrateGame({ ...old, passed: [2, 3] }, 2)).toMatchObject({ incident, deal, firm, debug });
   const { debug: _new, ...beforeDebug } = newGame;
-  expect(migrateGame({ ...beforeDebug, passed: [2] }, 5)).toEqual({ ...newGame, passed: [2] });
-  expect(migrateGame(newGame, 6)).toBe(newGame);
+  expect(migrateGame({ ...beforeDebug, passed: [2] }, 5)).toEqual({ ...newGame, passed: [2], toured: ['router'] });
+  const { toured, hints, ...beforeHelp } = newGame;
+  expect(migrateGame(beforeHelp, 6)).toEqual(newGame);
+  expect(migrateGame({ ...beforeHelp, passed: [2], debug: { ...debug, best: { ...debug.best, date: 260 } } }, 6)).toMatchObject({ toured: ['router', 'debug'], hints: {} });
+  expect(migrateGame(newGame, 7)).toBe(newGame);
 });
 
 it('opens every level for a visitor and never asks for a mission', () => {

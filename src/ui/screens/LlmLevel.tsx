@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { answerIdeas } from '../../game/help';
 import { isPassed } from '../../game/progress';
 import { updateGame, useGame } from '../../game/store';
 import { level1 } from '../../levels/level-1';
@@ -6,6 +7,7 @@ import { generate, pickToken, scoreNextTokens } from '../../sim/language-model';
 import { createRandom } from '../../sim/random';
 import { tokenId, tokenize } from '../../sim/tokenizer';
 import largeModel from '../art/large-model.svg';
+import { Help } from '../help/Help';
 import { LinkButton, ScreenHead } from '../parts';
 import { newSeed, prefersReducedMotion } from '../browser';
 
@@ -64,12 +66,15 @@ export function LlmLevel() {
         <LinkButton to="#/city" tone="light">Your city</LinkButton>
         {passed && <LinkButton to="#/report/1">See the report</LinkButton>}
       </ScreenHead>
-      <p className="lead">
-        A large language model does one thing: it guesses the next <b>token</b>, a small piece of text. Then it adds that
-        token and guesses again.
-      </p>
+      <div className="lead-row">
+        <p className="lead">
+          A large language model does one thing: it guesses the next <b>token</b>, a small piece of text. Then it adds that
+          token and guesses again.
+        </p>
+        <Help inPage tour="llm" puzzle="llm" picked={answerIdeas(written.map((one) => one.temperature), goal)} signals={{ written: written.length }} />
+      </div>
 
-      <ul className="goals" aria-label="Goals">
+      <ul className="goals" data-tour="goals" aria-label="Goals">
         <li className={game.coldAnswer ? 'done' : ''}>
           <b>{game.coldAnswer ? 'Done:' : 'Goal 1:'}</b> write a whole answer at temperature {goal.cold}
         </li>
@@ -78,7 +83,7 @@ export function LlmLevel() {
         </li>
       </ul>
 
-      <section className="belt" aria-label="The text so far">
+      <section className="belt" data-tour="text" aria-label="The text so far">
         <div>
           <ol>
             {promptTokens.map((token, i) => (
@@ -95,7 +100,7 @@ export function LlmLevel() {
       </section>
 
       <div className="columns">
-        <section className="card">
+        <section className="card" data-tour="scores">
           <h2>Every next token gets a score</h2>
           {isDone ? (
             <p className="big-note" role="status">
@@ -122,19 +127,21 @@ export function LlmLevel() {
 
         <section className="card">
           <h2>One token gets picked</h2>
-          <label htmlFor="temperature">Temperature: {temperature.toFixed(1)}</label>
-          <input
-            id="temperature"
-            type="range"
-            min="0"
-            max="2"
-            step="0.1"
-            value={temperature}
-            disabled={picking !== null}
-            onChange={(event) => setTemperature(Number(event.target.value))}
-          />
-          <p>{describeTemperature(temperature)}</p>
-          <div className="stack bottom">
+          <div className="stack" data-tour="temperature">
+            <label htmlFor="temperature">Temperature: {temperature.toFixed(1)}</label>
+            <input
+              id="temperature"
+              type="range"
+              min="0"
+              max="2"
+              step="0.1"
+              value={temperature}
+              disabled={picking !== null}
+              onChange={(event) => setTemperature(Number(event.target.value))}
+            />
+            <p>{describeTemperature(temperature)}</p>
+          </div>
+          <div className="stack bottom" data-tour="predict">
             {!isDone && (
               <button type="button" className="button yellow" disabled={picking !== null} onClick={predict}>
                 Predict next token

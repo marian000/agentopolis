@@ -1,4 +1,4 @@
-import type { ContractRules, Has, OptionRule, OutcomeRule, Season, Visit } from '../../sim/contracts/contract';
+import { hoursLeft, pick, type ContractRules, type Has, type OptionRule, type OutcomeRule, type Season, type Visit } from '../../sim/contracts/contract';
 import type { Look, Mark } from '../../map/district';
 import type { Tone } from '../frank-stories';
 
@@ -104,6 +104,18 @@ export const programOf = ({ program }: Contract, picked: readonly string[]) =>
 
 export const questionFor = ({ think }: Contract, picked: readonly string[]) =>
   think.find(([option]) => option === null || picked.includes(option))![1];
+
+/** Every set of options that fits in the hours, with at most one per group. */
+export function everyPlan(contract: Contract): readonly (readonly string[])[] {
+  let plans: (readonly string[])[] = [[]];
+  for (const option of Object.keys(contract.options)) {
+    plans = plans.flatMap((plan) => {
+      const more = pick(contract, plan, option);
+      return more.length > plan.length ? [plan, more] : [plan];
+    });
+  }
+  return plans.filter((plan) => hoursLeft(contract, plan) >= 0);
+}
 
 /** Rehearsals for one try. */
 export const TESTS_PER_TRY = 4;

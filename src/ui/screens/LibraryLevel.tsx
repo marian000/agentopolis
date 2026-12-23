@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { libraryIdeas } from '../../game/help';
 import { libraryAsCode } from '../../game/setup-as-code';
-import { earnCuriosity, passLevel, updateGame, useGame } from '../../game/store';
+import { earnCuriosity, forgetHints, passLevel, updateGame, useGame } from '../../game/store';
 import { level4 } from '../../levels/level-4';
 import {
   askLibrary,
@@ -10,6 +11,7 @@ import {
   type LibraryAnswer,
   type LibrarySetup,
 } from '../../sim/retrieval';
+import { Help, HintsUsed } from '../help/Help';
 import { CodeBox, LevelHead, LinkButton, Meter, Options, switchItem, Toggle, Verdict } from '../parts';
 
 const { documents, questions, goal, maxPieces, meanings } = level4;
@@ -46,6 +48,7 @@ export function LibraryLevel() {
   const open = answers?.find((answer) => answer.question.id === openId);
 
   function change(part: Partial<LibrarySetup>) {
+    if (passed) forgetHints('library');
     updateGame({ library: { ...setup, ...part } });
     setAnswers(null);
     setOpenId(null);
@@ -77,13 +80,16 @@ export function LibraryLevel() {
           ['What if the answer isn’t in there?', 'Then it should say so and ask me. Better no answer than a wrong price.'],
         ]}
       />
-      <p className="lead">
-        <b>RAG</b> means: look it up before you answer. Your code finds the pieces closest to the question, and the model
-        reads only those. Set up the library, then test it with {questions.length} real questions.
-      </p>
+      <div className="lead-row">
+        <p className="lead">
+          <b>RAG</b> means: look it up before you answer. Your code finds the pieces closest to the question, and the model
+          reads only those. Set up the library, then test it with {questions.length} real questions.
+        </p>
+        <Help inPage tour="library" puzzle="library" picked={libraryIdeas(setup)} signals={{ documents: setup.documents, answers }} />
+      </div>
 
       <div className="columns three">
-        <section className="card">
+        <section className="card" data-tour="folder">
           <h2>1. The folder</h2>
           <p>What may the AI read?</p>
           <div className="folder">
@@ -104,7 +110,7 @@ export function LibraryLevel() {
           </div>
         </section>
 
-        <section className="card">
+        <section className="card" data-tour="search">
           <h2>2. The search</h2>
           <Options label="How do you cut the documents?" value={setup.chunkSize} options={cuts} onChange={(chunkSize) => change({ chunkSize })} />
           <CutExample size={setup.chunkSize} />
@@ -113,12 +119,12 @@ export function LibraryLevel() {
             <b>May say “I don’t know”</b>
             <small>One line in the system prompt</small>
           </Toggle>
-          <button type="button" className="button yellow bottom" disabled={setup.documents.length === 0} onClick={ask}>
+          <button type="button" className="button yellow bottom" data-tour="run" disabled={setup.documents.length === 0} onClick={ask}>
             Ask the {questions.length} questions
           </button>
         </section>
 
-        <section className="card">
+        <section className="card" data-tour="result">
           <h2>3. The test</h2>
           <Meter
             label="Right answers"
@@ -145,6 +151,7 @@ export function LibraryLevel() {
                   ? 'So close! The answers are right, but the model reads too much for each question, and Frank pays for it.'
                   : `${correct === goal.correct - 1 ? 'So close! ' : ''}Press a red question below to see what the model got to read.`}
           </p>
+          {passed && <HintsUsed puzzles={['library']} />}
           {passed && <LinkButton to="#/report/4">See the report</LinkButton>}
         </section>
       </div>

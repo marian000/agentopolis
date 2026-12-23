@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type Ref } from 'react';
+import { evalIdeas } from '../../game/help';
 import { evalsAsCode } from '../../game/setup-as-code';
-import { earnCuriosity, newGame, passLevel, updateGame, useGame, type EvalWork } from '../../game/store';
+import { earnCuriosity, forgetHints, newGame, passLevel, updateGame, useGame, type EvalWork } from '../../game/store';
 import { level6, type CategoryId, type ReportOption } from '../../levels/level-6';
 import { changeSince, runEvals, type EvalConfig, type EvalResult } from '../../sim/evals';
+import { Help, HintsUsed } from '../help/Help';
 import { CodeBox, LevelHead, LinkButton, Options, switchItem, Toggle, Verdict } from '../parts';
 
 const { categories, rules, cases, casesAfterChange, reportOptions, goal } = level6;
@@ -115,12 +117,14 @@ export function EvalsLevel() {
           ref={news}
           onAgain={() => {
             updateGame({ evals: newGame.evals });
+            forgetHints('evals');
+            forgetHints('evals-wish');
             setRun(null);
           }}
         />
       ) : (
         <>
-          {stage === 'new-wish' ? (
+          {stage === 'new-wish' && (
             <section className="card yellow" ref={news} tabIndex={-1}>
               <h2>It works! And then the client changes his mind</h2>
               <p>
@@ -139,15 +143,19 @@ export function EvalsLevel() {
                 </div>
               )}
             </section>
-          ) : (
-            <p className="lead">
-              <b>Evals</b> are tests for AI: many example questions, each with the answer you want. Change the prompt, run all
-              the tests, and see what got better and what broke.
-            </p>
           )}
+          <div className="lead-row">
+            {stage === 'first-version' && (
+              <p className="lead">
+                <b>Evals</b> are tests for AI: many example questions, each with the answer you want. Change the prompt, run
+                all the tests, and see what got better and what broke.
+              </p>
+            )}
+            <Help inPage tour="evals" puzzle={stage === 'new-wish' ? 'evals-wish' : 'evals'} picked={evalIdeas(config)} signals={{ config, run }} />
+          </div>
 
           <div className="columns three">
-            <section className="card">
+            <section className="card" data-tour="prompt">
               <h2>1. The prompt</h2>
               <div className="folder">
                 {rules.map(({ id, text }) => (
@@ -172,7 +180,7 @@ export function EvalsLevel() {
               />
             </section>
 
-            <section className="card">
+            <section className="card" data-tour="tests">
               <h2>2. The tests</h2>
               <p>Six questions of each kind. What do you check?</p>
               <div className="folder">
@@ -182,12 +190,12 @@ export function EvalsLevel() {
                   </Toggle>
                 ))}
               </div>
-              <button type="button" className="button yellow bottom" disabled={tests.length === 0} onClick={test}>
+              <button type="button" className="button yellow bottom" data-tour="run" disabled={tests.length === 0} onClick={test}>
                 Run {tests.length * 6} tests
               </button>
             </section>
 
-            <section className="card">
+            <section className="card" data-tour="result">
               <h2>3. The result</h2>
               <p className="score">
                 <strong>{run ? `${passedCount} of ${run.results.length}` : '–'}</strong>
@@ -205,7 +213,7 @@ export function EvalsLevel() {
                           ? 'Press a red mark to see what went wrong. It is fine if a few stay red. Which ones can Frank live with?'
                           : 'Everything passed.')}
               </p>
-              <button type="button" className="button dark bottom" disabled={!isFresh} onClick={ship}>
+              <button type="button" className="button dark bottom" data-tour="open" disabled={!isFresh} onClick={ship}>
                 Open it for customers
               </button>
             </section>
@@ -323,6 +331,7 @@ function ClientReport({ ref, onAgain }: { ref: Ref<HTMLElement>; onAgain: () => 
           Frank: {sent.reaction}
         </p>
       )}
+      {sent?.honest && <HintsUsed puzzles={['evals', 'evals-wish']} />}
       <div className="row">
         {sent?.honest && <LinkButton to="#/report/6">See the report</LinkButton>}
         <button type="button" className="text-button" onClick={onAgain}>

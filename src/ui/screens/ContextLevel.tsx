@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { contextIdeas } from '../../game/help';
 import { contextAsCode } from '../../game/setup-as-code';
-import { earnCuriosity, passLevel, updateGame, useGame } from '../../game/store';
+import { earnCuriosity, forgetHints, passLevel, updateGame, useGame } from '../../game/store';
 import { level3 } from '../../levels/level-3';
 import { playConversation, totalTokens, type ContextBlock, type FilledWindow, type Treatment } from '../../sim/context';
+import { Help, HintsUsed } from '../help/Help';
 import { CodeBox, LevelHead, LinkButton, Options, Verdict } from '../parts';
 
 const { blocks, questions, sizes, leanTokens } = level3;
@@ -22,6 +24,7 @@ export function ContextLevel() {
   const total = totalTokens(turns);
 
   function treat(id: string, treatment: Treatment) {
+    if (passed) forgetHints('context');
     updateGame({ context: { ...chosen, [id]: treatment } });
     setAsked(0);
     setViewed(0);
@@ -46,14 +49,17 @@ export function ContextLevel() {
           ['Why not send everything?', 'It doesn’t fit. And I pay for every token, again, with every question.'],
         ]}
       />
-      <p className="lead">
-        The <b>context window</b> is everything the model can see at once, counted in tokens. If something is not in there,
-        the model doesn’t know it. Get three right answers in a row.
-      </p>
+      <div className="lead-row">
+        <p className="lead">
+          The <b>context window</b> is everything the model can see at once, counted in tokens. If something is not in
+          there, the model doesn’t know it. Get three right answers in a row.
+        </p>
+        <Help inPage tour="context" puzzle="context" picked={contextIdeas(chosen)} signals={{ chosen, asked }} />
+      </div>
 
       <div className="columns three">
         <WindowView filled={turns[viewed]!} question={viewed + 1} />
-        <section className="card">
+        <section className="card" data-tour="blocks">
           <h2>What goes in?</h2>
           <p>The numbers are tokens.</p>
           {blocks.map((block) => (
@@ -71,7 +77,7 @@ export function ContextLevel() {
           ))}
         </section>
 
-        <section className="card">
+        <section className="card" data-tour="talk">
           <h2>The conversation</h2>
           <ol className="turns" aria-live="polite">
             {turns.slice(0, asked).map((turn, i) => (
@@ -98,6 +104,7 @@ export function ContextLevel() {
                   ? 'Nothing useless in the window. That is as lean as it gets!'
                   : `There is still something in there you don’t need. Can you do it with ${leanTokens}?`}
               </p>
+              <HintsUsed puzzles={['context']} />
               <LinkButton to="#/report/3">See the report</LinkButton>
             </>
           ) : (
@@ -125,7 +132,7 @@ function WindowView({ filled: { parts, fallen, used }, question }: { filled: Fil
   ];
   const free = sizes.window - used;
   return (
-    <section className="window" aria-label={`The window at question ${question}`}>
+    <section className="window" data-tour="window" aria-label={`The window at question ${question}`}>
       <div className="row">
         <b>
           Question {question}: {used} of {sizes.window} tokens used
@@ -148,7 +155,8 @@ function WindowView({ filled: { parts, fallen, used }, question }: { filled: Fil
       <p className={fallen.length > 0 ? 'fallen' : ''}>
         {fallen.length > 0 ? (
           <>
-            <b>Fell out:</b> {fallen.map((part) => part.label).join(', ')}
+            <b>Fell out:</b> {/* One by one: a label can hold a comma of its own. */}
+            {fallen.map((part, at) => <span key={part.id}>{at > 0 && ', '}<span>{part.label}</span></span>)}
           </>
         ) : (
           'Everything you chose fits.'

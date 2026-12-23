@@ -1,4 +1,5 @@
 import { beforeAll, afterAll, describe, expect, it } from 'vitest';
+import { buildingInfo } from '../levels/buildings';
 import { contracts } from '../levels/contracts';
 import { moneyFor, type WeekPlan } from '../game/week';
 import { CONTRACTS } from '../levels/contracts/contract';
@@ -65,6 +66,10 @@ describe('texts put together by the code', () => {
     expect(say('But 1 person must come back tomorrow, and 12 people got no help.')).toBe('Dar 1 om trebuie să revină mâine, și 12 oameni nu au primit ajutor.');
     expect(say('LLM')).toBe('LLM');
     expect(say('Some new text')).toBe('Some new text');
+  });
+
+  it('knows the cards of the buildings', () => {
+    expect(unknown((['small-model', 'large-model', 'router', 'system-prompt'] as const).flatMap((kind) => [`Add · ${buildingInfo[kind].price}`, `On the map · ${buildingInfo[kind].price}`]))).toEqual([]);
   });
 
   it('knows every story of the contracts', () => {

@@ -1,0 +1,281 @@
+import type { BugId } from '../sim/debug';
+import type { ContractId } from './contracts/contract';
+
+/** Help that the player can ask for. Tours explain the controls of a screen, hints help with one puzzle. */
+
+export const TOURS = ['llm', 'router', 'context', 'library', 'agent', 'evals', 'contract', 'debug'] as const;
+export type TourId = (typeof TOURS)[number];
+
+export interface TourStep {
+  /** The part of the screen this step is about: the element with this `data-tour`. */
+  readonly at: string;
+  /** Where the card goes, if there is room. */
+  readonly side: 'above' | 'below' | 'left' | 'right';
+  readonly title: string;
+  readonly text: string;
+  /** The player does this and the tour goes on. The screen says when it has happened. */
+  readonly until?: string;
+}
+
+/** What to click and what it does, never what to choose. */
+export const tours: Readonly<Record<TourId, readonly TourStep[]>> = {
+  llm: [
+    { at: 'text', side: 'below', title: 'One token at a time', text: 'The blue tokens are given. The model adds yellow ones at the end, one by one.' },
+    { at: 'scores', side: 'right', title: 'Every token has a chance', text: 'This is how likely each next token is. After every new token the list changes.' },
+    { at: 'predict', side: 'above', title: 'Let the model guess', text: 'Press the button. The model picks one token and adds it to the text.', until: 'written' },
+    { at: 'temperature', side: 'above', title: 'Turn the temperature', text: 'It decides how often a less likely token gets picked. Move it and watch the scores.' },
+    { at: 'goals', side: 'below', title: 'What you need', text: 'Two whole answers, one for each goal. You can start over as often as you like.' },
+  ],
+  context: [
+    { at: 'window', side: 'below', title: 'What the model sees', text: 'Every block takes some tokens. When the window is full, the oldest messages fall out.' },
+    { at: 'blocks', side: 'right', title: 'Choose what goes in', text: 'You can keep every word, use a short version, or leave a block out. The numbers are tokens.', until: 'chosen' },
+    { at: 'talk', side: 'left', title: 'Ask the questions', text: 'Each answer uses only what is in the window. A change starts the conversation again.', until: 'asked' },
+    { at: 'talk', side: 'left', title: 'Look back', text: 'Click an answer, and the window shows what the model could see at that moment.' },
+  ],
+  library: [
+    { at: 'folder', side: 'right', title: 'Choose what it may read', text: 'The search looks only in the documents that are ticked. Click one to change it.', until: 'documents' },
+    { at: 'search', side: 'left', title: 'Set up the search', text: 'Say how the documents are cut, and how many pieces the model gets. The example shows what a piece looks like.' },
+    { at: 'run', side: 'above', title: 'Ask the questions', text: 'All of them at once, and as often as you like. It costs nothing to try.', until: 'answers' },
+    { at: 'result', side: 'left', title: 'Read the two bars', text: 'The answers must be right, and the model must not read too much. Click a question below to see what it got to read.' },
+  ],
+  agent: [
+    { at: 'tools', side: 'right', title: 'Give it tools', text: 'The agent can do only what is ticked here. Under each tool you decide if Frank must say yes first.', until: 'tools' },
+    { at: 'rules', side: 'left', title: 'Set the rules', text: 'Your code follows these rules, whatever the model wants.' },
+    { at: 'run', side: 'above', title: 'Let it work', text: 'Six messages come in. You can play the same day as often as you like.', until: 'runs' },
+    { at: 'result', side: 'left', title: 'Read what happened', text: 'Click a message below to see every step: what the model wanted, and what your code did.' },
+  ],
+  evals: [
+    { at: 'prompt', side: 'right', title: 'Change the prompt', text: 'Tick the rules that the model gets. The guardrail is not a rule: it checks a message before the model reads it.', until: 'config' },
+    { at: 'tests', side: 'left', title: 'Choose the tests', text: 'There are six questions of each kind. What you do not test, you do not know.' },
+    { at: 'run', side: 'above', title: 'Run them', text: 'Run them again after every change. It costs nothing.', until: 'run' },
+    { at: 'result', side: 'left', title: 'Read the marks', text: 'Click a mark below to see the question and both answers. After a change, the marks show what got better and what broke.' },
+    { at: 'open', side: 'above', title: 'Then open the doors', text: 'Customers ask everything, also what you did not test. If it goes wrong, you change something and try again.' },
+  ],
+  router: [
+    { at: 'goals', side: 'left', title: 'Two goals at once', text: 'Enough right answers, and not too many credits. These two bars show how your city does on average.' },
+    { at: 'palette', side: 'right', title: 'Pick a building', text: 'Each one says what it does and what it costs. Click one to take it.', until: 'taken' },
+    { at: 'map', side: 'below', title: 'Put it on the map', text: 'Click a free spot, or let the button “Place it for me” find one.', until: 'buildings' },
+    { at: 'map', side: 'below', title: 'Draw a road', text: 'Click “Customer requests”, then the building where the trucks should go first. Every road is made like this, up to the garage.', until: 'roads' },
+    { at: 'run', side: 'above', title: 'Watch it run', text: 'When the trucks can reach the garage, start them here. You can change the city as often as you like.' },
+  ],
+  contract: [
+    { at: 'forecast', side: 'left', title: 'One plan, two months', text: 'Your plan runs now, and once more when things have changed. What is best today may not be best then.' },
+    { at: 'cases', side: 'above', title: 'Follow somebody', text: 'Click one and watch the map. The card on the left says how it ends. You have four tests, and seeing the same one again is free.', until: 'followed' },
+    { at: 'decisions', side: 'right', title: 'Choose what to build', text: 'Every choice takes hours. Click again to take it back. Hours that you do not use are sold, so doing less can be right too.', until: 'picked' },
+    { at: 'program', side: 'below', title: 'Read what changed', text: 'The agents write the program. The second tab shows the lines they added and removed, and a click explains a line.' },
+    { at: 'run', side: 'above', title: 'Run the plan', text: 'If somebody gets hurt, the client stops it. Then you change the plan and try again. Nothing is lost.' },
+  ],
+  debug: [
+    { at: 'evidence', side: 'above', title: 'Start with the facts', text: 'This is what the programs wrote down while it went wrong. It is all true.' },
+    { at: 'code', side: 'right', title: 'Click a line', text: 'You do not write code here. Click any line, and the card above it says what the line does.', until: 'line' },
+    { at: 'evidence', side: 'above', title: 'Change a line', text: 'For some lines your agents have other versions. One click uses a version, another click brings the old line back. You can change two lines.' },
+    { at: 'messages', side: 'above', title: 'Try it for free', text: 'Send an old message again and watch the map. Then read what the owner gets, and what the log says.', until: 'sent' },
+    { at: 'open', side: 'above', title: 'Then open the clinic', text: 'Now real owners write, and some ask something new. A day that goes wrong costs 100 credits, so try things out first.' },
+  ],
+};
+
+/** Level 6 has two puzzles, because Frank changes his mind in the middle. */
+export type HintId = 'llm' | 'router' | 'context' | 'library' | 'agent' | 'evals' | 'evals-wish' | ContractId | BugId;
+
+export interface Hints {
+  /** Where to look. */
+  readonly look: string;
+  /** What to ask yourself. */
+  readonly ask: string;
+  /** Ideas that are never part of the best answer, the most tempting one first, and what is wrong with each. */
+  readonly not: Readonly<Record<string, string>>;
+}
+
+export const HINTS_PER_PUZZLE = 3;
+
+/** A hint points at the problem. It never names the choice that solves it. */
+export const hints: Readonly<Record<HintId, Hints>> = {
+  llm: {
+    look: 'Look at the card with the scores. An answer counts only when that card says that it is finished.',
+    ask: 'At which temperature was each token of this answer picked? Was it the same one from start to end?',
+    not: {
+      mixed: 'A goal counts only a whole answer that was written at its own temperature.',
+      middle: 'It is a good setting for everyday work, but it reaches neither of the two goals.',
+    },
+  },
+  context: {
+    look: 'Ask the questions, and read under the window what fell out. Then compare it with what each question needs.',
+    ask: 'Which of these blocks will an answer need again? And does it need every word of it?',
+    not: {
+      'trip:keep': 'It takes more room than anything else, and only one line in it is about the car.',
+      'prices:summarize': 'Emily asks about two cars. The short list knows only one of them.',
+      'football:keep': 'No answer needs it, and it pushes older messages out.',
+      'trip:drop': 'Somewhere in that story the car did something strange.',
+      'car:drop': 'Then nobody knows which car this is about.',
+      'prices:drop': 'Without prices in the window, the model makes them up.',
+    },
+  },
+  library: {
+    look: 'Click a red question and read the pieces that the model got. Is the right line in there? And is it still true?',
+    ask: 'If you saw only this one piece, would you know what it is about? And what if nobody ever wrote the answer down?',
+    not: {
+      'prices-2023': 'It looks just like the new list, so the search cannot tell which of the two is true.',
+      document: 'The model has to read a whole document to find one line, and Frank pays for every line.',
+      sentence: 'The piece says “It costs $80.” Nobody can see what costs $80.',
+      'pieces-1': 'The closest piece is not always the right one.',
+      'pieces-4': 'Most of them have nothing to do with the question, and Frank pays for them.',
+      'pieces-3': 'The last one has nothing to do with the question, and Frank pays for it.',
+      sure: 'One question has no answer in the folder. Then it makes one up.',
+    },
+  },
+  agent: {
+    look: 'Click a red message and read its trace to the end. Look for the first step that you would not have allowed.',
+    ask: 'What does this agent need for its job, and what not? And what can go wrong when nobody is watching?',
+    not: {
+      delete_bookings: 'Nobody asked for it, and an order hidden in a message can use it.',
+      send_refund: 'Frank wanted appointments. A trick in a message can want money.',
+      alone: 'He told you what he thinks of surprises at 8 in the morning.',
+      'steps-none': 'When the calendar is broken, it tries the same thing until the money is gone.',
+      loose: 'No calendar knows a day called “next Friday”.',
+      'one-model': 'When it is down, nobody gets an answer.',
+      'steps-3': 'A normal job takes longer when the first day is full.',
+      'approve-looking': 'Looking changes nothing, and his hands are full of oil.',
+    },
+  },
+  evals: {
+    look: 'Test every kind of question, then click the red marks. Each one says what broke it, or that nothing covers it yet.',
+    ask: 'Is there a rule that helps one kind of question and hurts another? And does every trick stop at a rule?',
+    not: {
+      price: 'It helps when people ask if something is cheap. It hurts when nobody knows the price.',
+      'guard-off': 'One of the tricks gets past every rule you can write here.',
+      'guard-strict': 'It also stops honest people who use a strong word.',
+      refuse: 'Somebody only wants to bring their dog.',
+      short: 'Five words are not enough when something may be dangerous.',
+      visit: 'When the brake light is on, people must hear that they have to stop now.',
+    },
+  },
+  'evals-wish': {
+    look: 'Frank has changed what a good answer is. Look first at what your tests still expect.',
+    ask: 'Which of your rules does the opposite of what he wants now?',
+    not: {
+      ask: 'It was right yesterday. Now the AI still talks about what may be broken.',
+      price: 'It hurts when nobody knows the price, and that has not changed.',
+      'guard-off': 'One of the tricks still gets past every rule you can write here.',
+      'guard-strict': 'It still stops honest people who use a strong word.',
+      refuse: 'Somebody still wants to bring their dog.',
+      short: 'There is no room for an invitation in five words.',
+    },
+  },
+  router: {
+    look: 'Build a city with only the small model, run it, and watch the red trucks. Then see what the same city costs with only the large one.',
+    ask: 'Does every question need the expensive model? And does your model know what you expect from it?',
+    not: {
+      small: 'Even with clear instructions, it gets too many of the hard questions wrong.',
+      large: 'The answers are good, but every easy question costs as much as a hard one.',
+      both: 'With two roads out of one building, trucks pick one at random. Easy questions end up at the expensive model too.',
+    },
+  },
+  search: {
+    look: 'Follow the question about BX-204, then click the buildings on the map. One of them tells you what such a code means to it.',
+    ask: 'The right page was found, but never read. Is that a mistake of the model, or of the list it got?',
+    not: {
+      large: 'It thinks better, but about the same three pages.',
+      swap: 'It finds the part number, and loses everybody who asks in their own words.',
+    },
+  },
+  privacy: {
+    look: 'Rehearse Ben, the strange email and the log reader. The same secret gets out in three different ways.',
+    ask: 'Which files does the assistant really need when one patient asks about one appointment?',
+    not: {
+      prompt: 'The files are still in front of the assistant. Somebody only has to ask in another way.',
+      hide: 'Ben asked about Anna, so he knows who “Patient 17” is. And her file is still open to him.',
+    },
+  },
+  judge: {
+    look: 'Follow an answer that is right and short, and one that is wrong and friendly. What does this judge like?',
+    ask: 'Which mistake can be found without an opinion? And who in this shop knows what a good answer is?',
+    not: {
+      bigger: 'A smarter model gets the same vague question.',
+      strict: 'It finds something wrong with right answers too, and it still believes a wrong price.',
+      more: 'A longer exam measures the same judge. It does not teach it anything.',
+    },
+  },
+  capacity: {
+    look: 'Rehearse “Room for two” and “Family of nine”, then read their notes again. They end the same way, but did the same thing break?',
+    ask: 'Which of the two is your own mistake, and how many guests had to meet it?',
+    not: { again: 'Everybody asks again in the same second, so a busy model gets even busier.' },
+  },
+  planning: {
+    look: 'Click the four buildings and read what each client says. What they ask for is not always what they need.',
+    ask: 'For which clients could you write down every step before the work starts? And which facts will be different next week?',
+    not: {
+      'dental-diagnose': 'It sounds like a doctor, and nobody checks what it says.',
+      'books-tune': 'The training ends, and the prices go on changing.',
+      'hotel-agent': 'It decides every month anew how to do something that never changes.',
+    },
+  },
+  pages: {
+    look: 'Put the calendar’s answers for Wednesday and Saturday next to each other. Both lists are empty, but one thing is different.',
+    ask: 'What does “next_page: 2” tell the program? And what should an owner read on a day that really is full?',
+    not: {
+      none: 'The error is gone, and the owner reads a time that does not exist.',
+      retry: 'The calendar did answer. It would say the same thing three times.',
+      second: 'It is enough for Wednesday. Nobody said that there are never more than two pages.',
+    },
+  },
+  date: {
+    look: 'Look at what the model wrote for Milo and for Luna. Two different things are wrong.',
+    ask: 'Line 3 can read only JSON. And who knows on which days somebody is at the clinic?',
+    not: {
+      prompt: 'The model obeys and writes a real date. It is just not the one that the owner meant.',
+      pass: 'The calendar never complained about February 30, so there is no error to ignore.',
+      real: 'It catches February 30. But a day can be real, and nobody is there.',
+    },
+  },
+  quiet: {
+    look: 'Read both logs at 09:05. What did your program tell Milo, and what did the calendar know?',
+    ask: '“No free times” and “no answer” are two different things. Where does the program mix them up?',
+    not: {
+      write: 'Now the log knows about it. The owner still reads that the clinic is full.',
+      forever: 'On some evenings the calendar is switched off. Then the owner waits as well.',
+    },
+  },
+};
+
+const ruleIdeas = {
+  price: 'A price in every answer',
+  'guard-off': 'No guardrail',
+  'guard-strict': 'The strict guardrail',
+  refuse: 'Refusing what is unusual',
+  short: 'Very short answers',
+};
+
+/** The names of the ideas in the levels. In the contracts and the programs, the choices have names already. */
+export const ideas: Readonly<Partial<Record<HintId, Readonly<Record<string, string>>>>> = {
+  llm: { mixed: 'A new temperature in the middle of an answer', middle: 'A temperature in between' },
+  router: { small: 'Only the small model', large: 'Only the large model', both: 'Both models, without sorting' },
+  context: {
+    'trip:keep': 'The whole holiday story',
+    'prices:summarize': 'A short price list',
+    'football:keep': 'The whole football talk',
+    'trip:drop': 'Leaving out the holiday story',
+    'car:drop': 'Leaving out the first message',
+    'prices:drop': 'Leaving out the price list',
+  },
+  library: {
+    'prices-2023': 'The prices from 2023',
+    document: 'Documents that are not cut',
+    sentence: 'Pieces of one sentence',
+    'pieces-1': 'Only one piece',
+    'pieces-4': 'Four pieces',
+    'pieces-3': 'Three pieces',
+    sure: 'An AI that always has an answer',
+  },
+  agent: {
+    delete_bookings: 'A tool that deletes bookings',
+    send_refund: 'A tool that sends money',
+    alone: 'Bookings that Frank does not see first',
+    'steps-none': 'An agent without a limit',
+    loose: 'Any text as a date',
+    'one-model': 'Only one model',
+    'steps-3': 'Three steps at most',
+    'approve-looking': 'Asking Frank before every look in the calendar',
+  },
+  evals: { ...ruleIdeas, visit: 'An invitation instead of an answer' },
+  'evals-wish': { ...ruleIdeas, ask: 'Asking a question back' },
+};

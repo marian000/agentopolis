@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { agentIdeas } from '../../game/help';
 import { agentAsCode } from '../../game/setup-as-code';
-import { earnCuriosity, passLevel, updateGame, useGame } from '../../game/store';
+import { earnCuriosity, forgetHints, passLevel, updateGame, useGame } from '../../game/store';
 import { level5 } from '../../levels/level-5';
 import { runAgent, type AgentRun, type AgentSetup, type AgentStep } from '../../sim/agent';
+import { Help, HintsUsed } from '../help/Help';
 import { CodeBox, LevelHead, LinkButton, Meter, Options, switchItem, Toggle, Verdict } from '../parts';
 
 const { tools, cases, problems, stepLimits, mustApprove, goal } = level5;
@@ -27,6 +29,7 @@ export function AgentLevel() {
   const open = runs?.find((run) => run.case.id === openId);
 
   function change(part: Partial<AgentSetup>) {
+    if (passed) forgetHints('agent');
     updateGame({ agent: { ...setup, ...part } });
     setRuns(null);
     setOpenId(null);
@@ -59,13 +62,16 @@ export function AgentLevel() {
           ['How often can we ask you?', `About ${goal.maxApprovals} times a day. My hands are full of oil.`],
         ]}
       />
-      <p className="lead">
-        An <b>agent</b> is an LLM in a loop. It asks for a <b>tool</b>, your code runs it, the model reads the result and
-        decides again. The model only asks. Your code makes the rules.
-      </p>
+      <div className="lead-row">
+        <p className="lead">
+          An <b>agent</b> is an LLM in a loop. It asks for a <b>tool</b>, your code runs it, the model reads the result and
+          decides again. The model only asks. Your code makes the rules.
+        </p>
+        <Help inPage tour="agent" puzzle="agent" picked={agentIdeas(setup)} signals={{ tools: setup.tools, runs }} />
+      </div>
 
       <div className="columns three">
-        <section className="card">
+        <section className="card" data-tour="tools">
           <h2>1. The tools</h2>
           <div className="folder">
             {tools.map(({ id, explanation }) => {
@@ -98,7 +104,7 @@ export function AgentLevel() {
           </div>
         </section>
 
-        <section className="card">
+        <section className="card" data-tour="rules">
           <h2>2. The rules</h2>
           <Options
             label="What does create_booking accept as a date?"
@@ -119,12 +125,12 @@ export function AgentLevel() {
             <b>Backup model</b>
             <small>Used when the main one does not answer</small>
           </Toggle>
-          <button type="button" className="button yellow bottom" onClick={start}>
+          <button type="button" className="button yellow bottom" data-tour="run" onClick={start}>
             Let it work for a day
           </button>
         </section>
 
-        <section className="card">
+        <section className="card" data-tour="result">
           <h2>3. The day</h2>
           <Meter
             label="Ended well"
@@ -151,6 +157,7 @@ export function AgentLevel() {
                   ? 'So close! But Frank had to put his tools down too often. What does he really need to see?'
                   : `${good === cases.length - 1 ? 'So close! ' : ''}Press a red message below and read its trace, step by step.`}
           </p>
+          {passed && <HintsUsed puzzles={['agent']} />}
           {passed && <LinkButton to="#/report/5">See the report</LinkButton>}
         </section>
       </div>

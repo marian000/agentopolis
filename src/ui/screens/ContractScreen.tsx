@@ -10,6 +10,7 @@ import { JobMap } from '../contracts/JobMap';
 import { Portrait } from '../contracts/Portrait';
 import { Hours, Money, PlanCard, PlayFrame, Playing, useScene } from '../frank/DayFrame';
 import { signed } from '../format';
+import { Help, useHintsUsed } from '../help/Help';
 import { LinkButton } from '../parts';
 
 type Phase = 'plan' | 'playing' | 'result';
@@ -89,6 +90,16 @@ export function ContractScreen({ id }: { id: ContractId }) {
       quote={phase === 'result' ? clientSays(contract, picked, season) : contract.quote}
       story={story()}
       phase={phase}
+      help={
+        <Help
+          tour="contract"
+          puzzle={id}
+          picked={picked}
+          nameOf={(option) => contract.options[option]!.name}
+          active={phase === 'plan'}
+          signals={{ followed: arrived ? followed : null, picked: picked.join() }}
+        />
+      }
       trayLabel={phase === 'plan' ? 'Your plan' : phase === 'playing' ? 'It is running' : 'How it went'}
       forecast={
         <>
@@ -127,7 +138,7 @@ export function ContractScreen({ id }: { id: ContractId }) {
                 Tests left: <b>{testsLeft}</b>
               </span>
             </div>
-            <div className="rehearse">
+            <div className="rehearse" data-tour="cases">
               {Object.entries(contract.cases).map(([one, { name, note }]) => {
                 const old = seen.includes(keyFor(one));
                 return (
@@ -138,7 +149,7 @@ export function ContractScreen({ id }: { id: ContractId }) {
                 );
               })}
             </div>
-            <button type="button" className="button yellow" onClick={() => run('now')}>
+            <button type="button" className="button yellow" data-tour="run" onClick={() => run('now')}>
               Run it
             </button>
           </div>
@@ -200,9 +211,9 @@ function Plan({ contract, picked, line, onPick, onLine }: {
   };
   const options = Object.keys(contract.options);
   return (
-    <div className="tray-main">
+    <div className="tray-main" data-tour="decisions">
       <div className="tray-title">
-        <div className="tabs">
+        <div className="tabs" data-tour="program">
           <button type="button" aria-pressed={tab === 'tools'} onClick={() => setTab('tools')}>
             Your decisions
           </button>
@@ -269,6 +280,7 @@ function Result({ contract, work: { picked, best }, season, onLater, onAgain }: 
   onLater: () => void;
   onAgain: () => void;
 }) {
+  const hintsUsed = useHintsUsed(contract.id);
   if (!isSafe(contract, picked)) {
     return (
       <div className="day-result">
@@ -287,7 +299,7 @@ function Result({ contract, work: { picked, best }, season, onLater, onAgain }: 
       <div>
         {season === 'now' ? (
           <>
-            <h2>It works today</h2>
+            <h2>{hintsUsed ? `It works today. Hints used: ${hintsUsed}` : 'It works today'}</h2>
             <p>
               <b>New word: {contract.concept}.</b> {contract.learned}
             </p>

@@ -76,7 +76,7 @@ export function FrankHead({ title, here }: { title: string; here: Day | 'week' }
 }
 
 /** The map with its corners, and the tray below it. Used by the days and by the contracts. */
-export function PlayFrame({ head, face, quote, map, forecast, story, phase, trayLabel, children }: {
+export function PlayFrame({ head, face, quote, map, forecast, story, phase, trayLabel, help, children }: {
   head: ReactNode;
   face: ReactNode;
   quote: string;
@@ -85,6 +85,7 @@ export function PlayFrame({ head, face, quote, map, forecast, story, phase, tray
   story: Story;
   phase: string;
   trayLabel: string;
+  help?: ReactNode;
   children: ReactNode;
 }) {
   const tray = useRef<HTMLElement>(null);
@@ -104,11 +105,12 @@ export function PlayFrame({ head, face, quote, map, forecast, story, phase, tray
           {face}
           <p>“{quote}”</p>
         </div>
-        <div className="corner forecast">{forecast}</div>
+        <div className="corner forecast" data-tour="forecast">{forecast}</div>
         <div className={`corner story ${story.tone}`} role="status">
           <h2>{story.title}</h2>
           <p>{story.text}</p>
         </div>
+        {help}
       </div>
       <section className="tray" ref={tray} tabIndex={-1} aria-label={trayLabel}>
         {children}
