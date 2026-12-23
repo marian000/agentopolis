@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { CLIENT_QUESTIONS, nextLevel } from '../../game/progress';
 import { updateGame, useGame } from '../../game/store';
 import { level2 } from '../../levels/level-2';
-import costel from '../art/costel.svg';
+import frank from '../art/frank.svg';
 import garage from '../art/garage.svg';
 import { LinkButton } from '../parts';
 
@@ -40,9 +40,9 @@ export function ClientScreen() {
       <img src={garage} alt="A garage with two cars in front" />
       <section className="card">
         <div className="client-intro">
-          <img src={costel} alt="" />
+          <img src={frank} alt="" />
           <div>
-            <h1>Costel needs your help</h1>
+            <h1>Frank needs your help</h1>
             <p>Car repair garage, your first client</p>
           </div>
         </div>

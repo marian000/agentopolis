@@ -14,7 +14,7 @@
 
 | Ecran | Ce face jucătorul | Ce învață |
 |---|---|---|
-| 1. The client | Îl întreabă pe Costel ce mesaje primește, ce vrea, cât plătește | Discovery |
+| 1. The client | Îl întreabă pe Frank ce mesaje primește, ce vrea, cât plătește | Discovery |
 | 2. Level 1: inside the LLM | Produce un răspuns token cu token, mută temperature, taie propriul text în tokeni | Token, predicție, temperature, halucinație |
 | 3. Level 2: the city map | Adaugă modele, router și system prompt, pornește simularea | Calitate contra cost |
 | 4. Trace one request | Urmărește o cerere pas cu pas și schimbă modelul | Tracing, probabilitate |

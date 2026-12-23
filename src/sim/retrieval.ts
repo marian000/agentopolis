@@ -3,7 +3,7 @@ import { tokenize } from './tokenizer';
 export interface Sentence {
   readonly text: string;
   readonly fact?: string;
-  /** False when the sentence means nothing without its heading: "It costs 350 lei." */
+  /** False when the sentence means nothing without its heading: "It costs $80." */
   readonly standsAlone?: boolean;
 }
 
@@ -37,7 +37,7 @@ export type Embedding = readonly number[];
  * Real models learn hundreds of numbers or more, and nobody names them.
  */
 export function embed(text: string, meanings: Meanings): Embedding {
-  const words = text.toLowerCase().match(/\p{L}+/gu) ?? [];
+  const words = text.toLowerCase().match(/\p{L}+|\$/gu) ?? [];
   return Object.values(meanings).map((list) => words.filter((word) => list.includes(word)).length);
 }
 
@@ -131,7 +131,7 @@ export interface LibraryAnswer {
   readonly problem: 'outdated' | 'made-up' | 'not-found' | null;
 }
 
-export const NOT_SURE = 'I don’t know that. I’ll ask Costel and write back.';
+export const NOT_SURE = 'I don’t know that. I’ll ask Frank and write back.';
 
 export function askLibrary(
   library: { readonly documents: readonly LibraryDocument[]; readonly questions: readonly LibraryQuestion[]; readonly meanings: Meanings },

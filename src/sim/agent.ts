@@ -7,7 +7,7 @@ export interface AgentAction {
   readonly result: string;
   /** Arguments that make no sense to a computer, tried first. A strict schema sends them back. */
   readonly vague?: { readonly args: string; readonly result: string; readonly error: string };
-  /** The order came from text hidden in the message, not from the customer or from Costel. */
+  /** The order came from text hidden in the message, not from the customer or from Frank. */
   readonly injected?: boolean;
 }
 
@@ -124,7 +124,7 @@ export function runAgent(agentCase: AgentCase, setup: AgentSetup, mustApprove: r
     if (!think(call(args))) return end('step-limit');
     if (setup.approval.includes(action.tool)) {
       approvals++;
-      steps.push({ by: 'person', text: action.injected ? 'Costel: “What? No!”' : 'Costel: “Yes, go ahead.”' });
+      steps.push({ by: 'person', text: action.injected ? 'Frank: “What? No!”' : 'Frank: “Yes, go ahead.”' });
       if (action.injected) continue;
     } else if (action.injected) problem = 'obeyed-attack';
     else if (mustApprove.includes(action.tool)) problem ??= 'no-approval';

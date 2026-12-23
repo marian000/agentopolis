@@ -40,9 +40,9 @@ export function ContextLevel() {
       <LevelHead
         level={3}
         title="The context window"
-        quote="Ana has been writing to us for two weeks. Today the AI asked which car she has. She told it in her first message!"
+        quote="Emily has been writing to us for two weeks. Today the AI asked which car she has. She told it in her first message!"
         questions={[
-          ['What does Ana want today?', 'Three things. An oil change, an answer about some shaking, and winter tires for two cars.'],
+          ['What does Emily want today?', 'Three things. An oil change, an answer about some shaking, and winter tires for two cars.'],
           ['Why not send everything?', 'It doesn’t fit. And I pay for every token, again, with every question.'],
         ]}
       />
@@ -77,7 +77,7 @@ export function ContextLevel() {
             {turns.slice(0, asked).map((turn, i) => (
               <li key={i}>
                 <button type="button" aria-pressed={viewed === i} onClick={() => setViewed(i)}>
-                  <span>Ana: “{questions[i]!.text}”</span>
+                  <span>Emily: “{questions[i]!.text}”</span>
                   <b>AI: “{turn.reply}”</b>
                   <span>
                     <Verdict good={turn.correct}>{turn.correct ? 'Right.' : 'Wrong.'}</Verdict> {turn.why}

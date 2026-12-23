@@ -23,7 +23,7 @@ const model: ToyModel = {
 export const level1 = {
   id: 1,
   title: 'Inside the LLM',
-  prompt: 'My car shakes at 90 km/h. First, check the',
+  prompt: 'My car shakes at 55 mph. First, check the',
   model,
   maxTokens: 8,
   /** Passed after writing one whole answer at the cold temperature and one at the hot one or above. */

@@ -25,8 +25,8 @@ const best: LibrarySetup = {
 
 it('finds the same meaning in different words', () => {
   const question = embed('What does it cost to put on my winter wheels?', meanings);
-  const tires = embed('Winter tires. It costs 200 lei.', meanings);
-  const oil = embed('Oil change. It costs 350 lei.', meanings);
+  const tires = embed('Winter tires. It costs $100.', meanings);
+  const oil = embed('Oil change. It costs $80.', meanings);
   expect(similarity(question, tires)).toBeGreaterThan(similarity(question, oil));
   expect(similarity(question, embed('hello', meanings))).toBe(0);
 });

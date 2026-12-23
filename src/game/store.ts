@@ -20,7 +20,7 @@ export type EvalStage = 'first-version' | 'new-wish' | 'report';
 export interface EvalWork {
   readonly config: EvalConfig;
   readonly tests: readonly CategoryId[];
-  /** Do the tests know about Costel's new wish? */
+  /** Do the tests know about Frank's new wish? */
   readonly testsUpdated: boolean;
   readonly stage: EvalStage;
 }

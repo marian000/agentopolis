@@ -89,7 +89,7 @@ export function AgentLevel() {
                       checked={setup.approval.includes(id)}
                       onChange={(on) => change({ approval: switchItem(setup.approval, id, on) })}
                     >
-                      Ask Costel first
+                      Ask Frank first
                     </Toggle>
                   )}
                 </div>
@@ -135,7 +135,7 @@ export function AgentLevel() {
             goalText={`Goal: all ${cases.length} messages`}
           />
           <Meter
-            label="Costel was asked"
+            label="Frank was asked"
             value={runs ? `${approvals} ${approvals === 1 ? 'time' : 'times'}` : '–'}
             fill={approvals / (goal.maxApprovals * 2)}
             goal={0.5}
@@ -148,7 +148,7 @@ export function AgentLevel() {
               : passed
                 ? 'Everybody got what they needed, and nothing happened without permission.'
                 : allGood
-                  ? 'So close! But Costel had to put his tools down too often. What does he really need to see?'
+                  ? 'So close! But Frank had to put his tools down too often. What does he really need to see?'
                   : `${good === cases.length - 1 ? 'So close! ' : ''}Press a red message below and read its trace, step by step.`}
           </p>
           {passed && <LinkButton to="#/report/5">See the report</LinkButton>}

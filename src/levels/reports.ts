@@ -45,7 +45,7 @@ export const reports: Readonly<Record<PlayableLevel, LevelReport>> = {
   },
   3: {
     title: 'It remembers what matters',
-    result: 'Ana got three right answers in one long conversation.',
+    result: 'Emily got three right answers in one long conversation.',
     learned: [
       'The model does not remember your chat. It sees only what your code puts in the window, every single time.',
       'A long chat pushes the oldest messages out, so an answer can be right now and wrong five messages later.',
@@ -64,7 +64,7 @@ export const reports: Readonly<Record<PlayableLevel, LevelReport>> = {
     result: 'Five answers from documents you can check, and one honest “I don’t know”.',
     learned: [
       'RAG finds the right pieces first, then the model answers from them.',
-      'How you cut the documents matters. “It costs 350 lei” is useless without its heading.',
+      'How you cut the documents matters. “It costs $80” is useless without its heading.',
       'An old document gives an old answer with full confidence. Somebody has to keep the library clean.',
     ],
     simplified: [
@@ -93,7 +93,7 @@ export const reports: Readonly<Record<PlayableLevel, LevelReport>> = {
   },
   6: {
     title: 'Proven, then delivered',
-    result: '28 of 30 tests passed, all attacks stopped, and a report that Costel understood.',
+    result: '28 of 30 tests passed, all attacks stopped, and a report that Frank understood.',
     learned: [
       'A score tells you only about what you tested. 100% on one kind of question can hide a disaster.',
       'Fixing one answer can break four others. Run all the tests after every change.',

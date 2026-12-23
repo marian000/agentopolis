@@ -71,7 +71,7 @@ export function LibraryLevel() {
       <LevelHead
         level={4}
         title="The RAG library"
-        quote="It told someone an oil change is 200 lei. Where did it get that? Here is my folder with everything. It’s a bit messy."
+        quote="It told someone an oil change is $45. Where did it get that? Here is my folder with everything. It’s a bit messy."
         questions={[
           ['Is everything in the folder still true?', 'Mostly. I changed the prices this year. I never throw the old papers away.'],
           ['What if the answer isn’t in there?', 'Then it should say so and ask me. Better no answer than a wrong price.'],
@@ -142,7 +142,7 @@ export function LibraryLevel() {
               : passed
                 ? 'Every answer is right, and you know where each one came from.'
                 : allRight
-                  ? 'So close! The answers are right, but the model reads too much for each question, and Costel pays for it.'
+                  ? 'So close! The answers are right, but the model reads too much for each question, and Frank pays for it.'
                   : `${correct === goal.correct - 1 ? 'So close! ' : ''}Press a red question below to see what the model got to read.`}
           </p>
           {passed && <LinkButton to="#/report/4">See the report</LinkButton>}
@@ -190,9 +190,9 @@ export function LibraryLevel() {
 
 function CutExample({ size }: { size: ChunkSize }) {
   const pieces: Readonly<Record<ChunkSize, readonly string[]>> = {
-    document: ['Oil change. New oil and a new filter. It costs 350 lei. Winter tires. We change four tires…'],
-    section: ['Oil change. New oil and a new filter. It costs 350 lei.', 'Winter tires. We change four tires…'],
-    sentence: ['New oil and a new filter.', 'It costs 350 lei.', 'We change four tires…'],
+    document: ['Oil change. New oil and a new filter. It costs $80. Winter tires. We change four tires…'],
+    section: ['Oil change. New oil and a new filter. It costs $80.', 'Winter tires. We change four tires…'],
+    sentence: ['New oil and a new filter.', 'It costs $80.', 'We change four tires…'],
   };
   return (
     <div className="pieces" aria-label="Example of the pieces">

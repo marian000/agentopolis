@@ -18,7 +18,7 @@ export const buildingInfo: Readonly<Record<BuildingKind, BuildingInfo>> = {
     price: '',
   },
   client: {
-    name: 'Costel’s Garage',
+    name: 'Frank’s Garage',
     nickname: 'Where trucks end',
     explanation: 'The customer gets the answer here.',
     price: '',

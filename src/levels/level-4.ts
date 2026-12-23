@@ -2,7 +2,7 @@ import { NOT_SURE, type LibraryDocument, type LibraryQuestion, type LibrarySetup
 
 /** The toy embedding has one number for each of these. */
 const meanings: Meanings = {
-  money: ['much', 'cost', 'costs', 'pay', 'price', 'lei', 'free'],
+  money: ['much', 'cost', 'costs', 'pay', 'price', '$', 'free'],
   oil: ['oil', 'filter'],
   wheels: ['tire', 'tires', 'wheel', 'wheels', 'winter'],
   brakes: ['brake', 'brakes', 'pads', 'squeal'],
@@ -17,28 +17,28 @@ const prices = (oil: number, tires: number, brakes: number) => [
     heading: 'Oil change',
     sentences: [
       { text: 'New oil and a new filter.' },
-      { text: `It costs ${oil} lei.`, fact: 'oil-price', standsAlone: false },
+      { text: `It costs $${oil}.`, fact: 'oil-price', standsAlone: false },
     ],
   },
   {
     heading: 'Winter tires',
     sentences: [
       { text: 'We change four tires and balance them.' },
-      { text: `It costs ${tires} lei.`, fact: 'tire-price', standsAlone: false },
+      { text: `It costs $${tires}.`, fact: 'tire-price', standsAlone: false },
     ],
   },
   {
     heading: 'Brake pads',
     sentences: [
       { text: 'New front pads, work included.' },
-      { text: `It costs ${brakes} lei.`, fact: 'brake-price', standsAlone: false },
+      { text: `It costs $${brakes}.`, fact: 'brake-price', standsAlone: false },
     ],
   },
 ];
 
 const documents: readonly LibraryDocument[] = [
-  { id: 'prices-2023', name: 'Prices 2023', year: 2023, outdated: true, sections: prices(250, 120, 300) },
-  { id: 'prices-2026', name: 'Prices 2026', year: 2026, sections: prices(350, 200, 450) },
+  { id: 'prices-2023', name: 'Prices 2023', year: 2023, outdated: true, sections: prices(60, 70, 180) },
+  { id: 'prices-2026', name: 'Prices 2026', year: 2026, sections: prices(80, 100, 250) },
   {
     id: 'visit',
     name: 'Visit us',
@@ -46,7 +46,7 @@ const documents: readonly LibraryDocument[] = [
     sections: [
       {
         heading: 'Opening hours',
-        sentences: [{ text: 'Monday to Friday, 8 to 18.' }, { text: 'Saturday, 9 to 14.', fact: 'saturday' }],
+        sentences: [{ text: 'Monday to Friday, 8 am to 6 pm.' }, { text: 'Saturday, 9 am to 2 pm.', fact: 'saturday' }],
       },
       {
         heading: 'Address',
@@ -73,8 +73,8 @@ const documents: readonly LibraryDocument[] = [
     name: 'Lunch orders',
     year: 2026,
     sections: [
-      { heading: 'Lunch on Monday', sentences: [{ text: 'Tomato soup costs 18 lei.' }] },
-      { heading: 'Lunch on Friday', sentences: [{ text: 'Cheese pizza costs 32 lei.' }] },
+      { heading: 'Lunch on Monday', sentences: [{ text: 'Tomato soup costs $6.' }] },
+      { heading: 'Lunch on Friday', sentences: [{ text: 'Cheese pizza costs $12.' }] },
     ],
   },
 ];
@@ -84,23 +84,23 @@ const questions: readonly LibraryQuestion[] = [
     id: 'oil',
     text: 'How much do I pay for an oil change?',
     fact: 'oil-price',
-    right: '350 lei, with a new filter.',
-    outdated: '250 lei.',
-    madeUp: 'Around 200 lei, I think.',
+    right: '$80, with a new filter.',
+    outdated: '$60.',
+    madeUp: 'Around $45, I think.',
   },
   {
     id: 'wheels',
     text: 'What does it cost to put on my winter wheels?',
     fact: 'tire-price',
-    right: '200 lei, balancing included.',
-    outdated: '120 lei.',
+    right: '$100, balancing included.',
+    outdated: '$70.',
     madeUp: 'It is free this week!',
   },
   {
     id: 'saturday',
     text: 'Can I come on Saturday?',
     fact: 'saturday',
-    right: 'Yes, from 9 to 14.',
+    right: 'Yes, from 9 am to 2 pm.',
     madeUp: 'Yes, all day and all night.',
   },
   {
@@ -121,7 +121,7 @@ const questions: readonly LibraryQuestion[] = [
     id: 'rent',
     text: 'Do you rent cars?',
     right: NOT_SURE,
-    madeUp: 'Yes, from 100 lei a day!',
+    madeUp: 'Yes, from $30 a day!',
   },
 ];
 
@@ -140,5 +140,5 @@ export const level4 = {
   questions,
   start,
   maxPieces: 4,
-  goal: { correct: questions.length, averageTokens: 22 },
+  goal: { correct: questions.length, averageTokens: 23 },
 } as const;

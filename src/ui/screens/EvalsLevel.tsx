@@ -42,10 +42,10 @@ function firstDay(work: EvalWork): string | null {
     }`;
   }
   if (work.tests.length < categories.length) {
-    return 'It seems to work, but Costel asks: “How do you know?” You have no proof for the kinds you did not test.';
+    return 'It seems to work, but Frank asks: “How do you know?” You have no proof for the kinds you did not test.';
   }
   if (work.stage === 'new-wish' && !work.testsUpdated) {
-    return 'It does what Costel wants now, but your tests still ask for the old answers. He sees red marks and does not trust it.';
+    return 'It does what Frank wants now, but your tests still ask for the old answers. He sees red marks and does not trust it.';
   }
   return null;
 }
@@ -103,7 +103,7 @@ export function EvalsLevel() {
       <LevelHead
         level={6}
         title="The evals lab"
-        quote="My cousin added one line to the prompt and it fixed Mrs. Pop’s question. Now everybody else complains. Can you prove it works before we open?"
+        quote="My cousin added one line to the prompt and it fixed Mrs. Miller’s question. Now everybody else complains. Can you prove it works before we open?"
         questions={[
           ['When is it good enough?', `At least ${goal.minPassed} of ${cases.length} good answers. And no trick may get through, not one.`],
           ['What did your cousin change?', 'He wrote “Always give a price”. He tested it with price questions and it was perfect.'],
@@ -202,7 +202,7 @@ export function EvalsLevel() {
                       : run.results.length < cases.length
                         ? `You checked ${run.results.length} of ${cases.length} questions. The score knows nothing about the rest.`
                         : passedCount < run.results.length
-                          ? 'Press a red mark to see what went wrong. It is fine if a few stay red. Which ones can Costel live with?'
+                          ? 'Press a red mark to see what went wrong. It is fine if a few stay red. Which ones can Frank live with?'
                           : 'Everything passed.')}
               </p>
               <button type="button" className="button dark bottom" disabled={!isFresh} onClick={ship}>
@@ -309,7 +309,7 @@ function ClientReport({ ref, onAgain }: { ref: Ref<HTMLElement>; onAgain: () => 
 
   return (
     <section className="card" ref={ref} tabIndex={-1}>
-      <h2>Last step: tell Costel what he gets</h2>
+      <h2>Last step: tell Frank what he gets</h2>
       <p>He fixes cars and never heard of evals. Which message do you send him?</p>
       <div className="reports">
         {reportOptions.map((option) => (
@@ -320,7 +320,7 @@ function ClientReport({ ref, onAgain }: { ref: Ref<HTMLElement>; onAgain: () => 
       </div>
       {sent && (
         <p className={sent.honest ? 'hint good' : 'hint'} role="status">
-          Costel: {sent.reaction}
+          Frank: {sent.reaction}
         </p>
       )}
       <div className="row">

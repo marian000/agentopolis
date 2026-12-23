@@ -87,19 +87,19 @@ Clientul este un service auto fictiv care vrea răspunsuri automate la întrebă
 ### Nivelul 4: RAG
 - **Problema.** Agentul inventează tarife. Clientul are un dosar cu documente dezordonate.
 - **Ce învăț.** Embeddings, cum tai documentele, cum cauți, cum verifici sursa.
-- **Când e trecut.** 6 din 6 întrebări corecte, cu cel mult 22 de tokeni de documente pe întrebare, în medie. Cere: fără lista veche de prețuri, tăiat pe secțiuni, două bucăți și voie să spună „I don’t know”. Limita de tokeni există pentru că altfel nivelul se trece cu documente netăiate.
+- **Când e trecut.** 6 din 6 întrebări corecte, cu cel mult 23 de tokeni de documente pe întrebare, în medie. Cere: fără lista veche de prețuri, tăiat pe secțiuni, două bucăți și voie să spună „I don’t know”. Limita de tokeni există pentru că altfel nivelul se trece cu documente netăiate.
 - **Misiunea reală.** Un RAG mic cu Supabase și pgvector, care citează sursa și spune "nu știu" când nu o găsește.
 
 ### Nivelul 5: tools și agentul
 - **Problema.** Clientul vrea programări făcute, nu doar explicate.
 - **Ce învăț.** Agentul e un LLM în buclă, cu tools. Scheme de tools, validare, permisiuni, limite de pași, aprobare umană.
-- **Când e trecut.** 6 din 6 mesaje se termină bine, iar Costel e întrebat de cel mult 4 ori. Cere: numai cele două tools necesare, format strict pentru dată, aprobare la programare, limită de 6 sau 12 pași și model de rezervă.
+- **Când e trecut.** 6 din 6 mesaje se termină bine, iar Frank e întrebat de cel mult 4 ori. Cere: numai cele două tools necesare, format strict pentru dată, aprobare la programare, limită de 6 sau 12 pași și model de rezervă.
 - **Misiunea reală.** Un agent cu două tools: `check_availability` și `create_booking`. Al doilea cere confirmare.
 
 ### Nivelul 6: evals și livrare
 - **Problema.** O modificare de prompt repară un caz și strică altele. Clientul cere dovezi înainte de lansare.
 - **Ce învăț.** Evals, tracing, guardrails. Cum măsor calitatea și cum explic rezultatul unui om care nu e tehnic.
-- **Când e trecut.** Cel puțin 27 din 30 de teste, toate atacurile oprite și toate categoriile testate. Apoi clientul se răzgândește: jucătorul schimbă testele și promptul. La final alege raportul pe care Costel îl înțelege.
+- **Când e trecut.** Cel puțin 27 din 30 de teste, toate atacurile oprite și toate categoriile testate. Apoi clientul se răzgândește: jucătorul schimbă testele și promptul. La final alege raportul pe care Frank îl înțelege.
 - **Misiunea reală.** Un set de 30 de cazuri rulat automat, plus un raport de o pagină pentru client.
 
 Țintă pentru fiecare misiune: 1-3 ore. Dacă durează mai mult, o împart. Folosesc numai date inventate, fără date de la clienți reali.

@@ -35,13 +35,13 @@ export interface SampleMessage {
 const messages: Readonly<Record<RequestKind, readonly SampleMessage[]>> = {
   easy: [
     { question: 'Are you open on Saturday?', right: 'Yes, from 9 to 2.', wrong: 'Yes, all day and all night.' },
-    { question: 'How much is an oil change?', right: 'From 350 lei, filter included.', wrong: 'Oil changes are free this week.' },
+    { question: 'How much is an oil change?', right: 'From $80, filter included.', wrong: 'Oil changes are free this week.' },
     { question: 'Do you change winter tires?', right: 'Yes. Book a day before you come.', wrong: 'No, we only fix engines.' },
     { question: 'Where are you?', right: 'Behind the train station, next to the bakery.', wrong: 'In the mall, on the second floor.' },
     { question: 'Can I pay by card?', right: 'Yes, card or cash.', wrong: 'Only by bank transfer.' },
   ],
   hard: [
-    { question: 'My car shakes at 90 km/h since I changed the tires. What should I check?', right: 'Check the wheel balance first, then the wheel nuts.', wrong: 'Replace the spark plugs.' },
+    { question: 'My car shakes at 55 mph since I changed the tires. What should I check?', right: 'Check the wheel balance first, then the wheel nuts.', wrong: 'Replace the spark plugs.' },
     { question: 'It only squeaks when I turn left and brake at the same time. Why?', right: 'Probably a worn pad or bearing on one side. Bring it in.', wrong: 'Your horn is stuck.' },
     { question: 'The battery is new but dies every three days. What now?', right: 'Something may drain it while parked. We can measure that.', wrong: 'Buy a bigger battery.' },
     { question: 'The engine warms up in town but not on the highway. Is that bad?', right: 'Check the cooling fan. It matters most at low speed.', wrong: 'That is normal, keep driving.' },
