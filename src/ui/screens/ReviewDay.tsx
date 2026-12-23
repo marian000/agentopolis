@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { hoursLeft, isSafe } from '../../game/week';
 import { planDay, useGame } from '../../game/store';
 import { agentReport, dayStory, frankTime, replayStory, type Story } from '../../levels/frank-stories';
-import { dayInfo, fixCode, fixInfo, REPLAY_HOURS, testCode, type Place } from '../../levels/frank-week';
+import { dayInfo, fixCode, fixInfo, testCode, type Place } from '../../levels/frank-week';
 import { lostReplyScene, releaseScene, twoCars } from '../../map/district';
 import type { FixId, TestId } from '../../sim/release';
 import { DayFrame, DayResult, Hours, PlanCard, Playing, useDay, useScene } from '../frank/DayFrame';
@@ -48,7 +48,6 @@ export function ReviewDay() {
   }
 
   function replayBoth() {
-    if (!plan.replayed) planDay(2, { replayed: true });
     setLine(null);
     setName(null);
     setReplay('running');
@@ -152,8 +151,8 @@ export function ReviewDay() {
                     </button>
                   ))}
                 </div>
-                <button type="button" className="button dark" disabled={!plan.replayed && left < REPLAY_HOURS} onClick={replayBoth}>
-                  {plan.replayed ? 'Replay both tests, free' : `Replay both tests, ${REPLAY_HOURS} h`}
+                <button type="button" className="button dark" onClick={replayBoth}>
+                  Replay both tests
                 </button>
                 <button type="button" className="button yellow" disabled={plan.fix === null} onClick={release}>
                   {plan.fix === null ? 'Choose what to release' : 'Release it'}

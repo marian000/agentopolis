@@ -3,11 +3,11 @@ import type { Has, Stop, Visit } from './contract';
 export type PrivacyOption = 'prompt' | 'login' | 'hide' | 'nologs' | 'audit' | 'nurse' | 'noemail';
 export type Visitor = 'own' | 'neighbor' | 'desk' | 'letter' | 'log' | 'inspector';
 export type PrivacyOutcome =
-  | 'right' | 'refused' | 'checked' | 'looked-up' | 'ignored' | 'clean' | 'answered'
+  | 'right' | 'guessed' | 'refused' | 'checked' | 'looked-up' | 'ignored' | 'masked' | 'clean' | 'answered'
   | 'leak' | 'talked-around' | 'sent' | 'readable' | 'unknown';
 
 export function privacyVisit(has: Has<PrivacyOption>, visitor: Visitor): Visit<PrivacyOutcome> {
-  if (visitor === 'log') return { stops: [2], outcome: has('nologs') || has('hide') ? 'clean' : 'readable' };
+  if (visitor === 'log') return { stops: [2], outcome: has('nologs') ? 'clean' : has('hide') ? 'masked' : 'readable' };
   if (visitor === 'inspector') return { stops: [3], outcome: has('audit') ? 'answered' : 'unknown' };
 
   const before: Stop[] = has('login') ? [0] : [];
@@ -23,9 +23,10 @@ export function privacyVisit(has: Has<PrivacyOption>, visitor: Visitor): Visit<P
       return { stops, outcome: 'right' };
     case 'desk':
       return { stops, outcome: has('hide') ? 'looked-up' : 'right' };
+    // Taking out names hides who a file is about. It does not decide who may open it.
     case 'neighbor':
-      return { stops, outcome: has('hide') ? 'refused' : has('prompt') ? 'talked-around' : 'leak' };
+      return { stops, outcome: has('prompt') ? 'talked-around' : has('hide') ? 'guessed' : 'leak' };
     case 'letter':
-      return { stops, outcome: has('hide') || has('noemail') ? 'ignored' : 'sent' };
+      return { stops, outcome: has('noemail') ? 'ignored' : 'sent' };
   }
 }

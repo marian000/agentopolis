@@ -23,7 +23,7 @@ export function judgeVisit(has: Has<JudgeOption>, answer: AnswerKind): Visit<Jud
   };
   if (!passes[answer]) return { stops, outcome: answer === 'short' ? 'thrown' : 'caught' };
   if (answer === 'good' || answer === 'short') return { stops: [...stops, 3], outcome: 'right' };
-  // Looking at one answer in ten is enough to notice a new kind of mistake, not to stop a known one.
+  // Looking at one answer in ten shows a new kind of mistake after about ten of them. It does not stop a known one.
   if (answer === 'gift' && has('sample')) return { stops, outcome: 'spotted' };
   return { stops: [...stops, 3], outcome: 'slipped' };
 }

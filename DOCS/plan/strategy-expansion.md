@@ -16,7 +16,7 @@ Prima variantă a planului avea 18 niveluri făcute din trei ecrane de ales răs
 
 1. **Nu scrii cod nicăieri.** Îl citești, în bucăți de 6–12 linii, și hotărăști.
 2. **Orașul e jocul.** Orice hotărâre se vede pe hartă. Excepție fac discuțiile cu clientul, care au ecranul lor.
-3. **Gândești gratis, dovezile costă.** Poți muta și plănui oricât. Un experiment nou costă o oră de lucru. Reluarea unuia deja făcut e gratis.
+3. **Gândești gratis, dovezile costă.** Poți muta și plănui oricât. Un experiment nou costă o oră de lucru. Reluarea unuia deja făcut e gratis. *Schimbat pe 23 decembrie 2026: verificarea nu costă niciodată bani, altfel jocul te plătește să nu verifici.*
 4. **Repetiția nu spune „ai trecut”.** Arată doar ce s-a întâmplat în situația aleasă de tine. Așa nu merge să încerci tot până se face verde.
 5. **Fără pedepse din senin.** Orice problemă se putea vedea dinainte: o coadă care crește, un test lipsă, o prognoză.
 6. **Cel puțin două strategii bune**, fiecare mai potrivită în altă săptămână. Să lansezi repede ceva mic și ușor de dat înapoi poate fi alegerea corectă.
@@ -87,11 +87,11 @@ Alegi linia în Review desk și apeși „Replay both”. Același caz trece pri
 
 | | A. Protecție la dubluri | B. Verificare înainte și om la nevoie |
 |---|---:|---:|
-| Ore de lucru, din 6 (una e reluarea testelor) | 6 | 4 |
-| Venit din orele rămase | 0 | 200 |
+| Ore de lucru, din 6 (reluarea testelor e gratis) | 5 | 3 |
+| Venit din orele rămase | 100 | 300 |
 | Cost pe caz nesigur | 0 | 5 credite |
-| Săptămâna liniștită, 10 cazuri | 0 | +150 |
-| Plus săptămâna anvelopelor, 60 de cazuri | 0 | −150 |
+| Săptămâna liniștită, 10 cazuri | +100 | +250 |
+| Plus săptămâna anvelopelor, 60 de cazuri | +100 | −50 |
 
 B câștigă pe termen scurt, A când vine valul. Prognoza anunță valul, dar nu mărimea exactă.
 
@@ -195,8 +195,8 @@ Fiecare are alt client și două sezoane jucate cu aceleași hotărâri: acum ș
 | Client | Familia | Cel mai bun plan acum | Cel mai bun plan mai târziu |
 |---|---|---|---|
 | Nora's Bikes | Căutare care ratează | 10 pagini în loc de 3, fără prețuri vechi: 600 | Căutare hibridă, reranker, fără prețuri vechi: 325 |
-| Maple Dental | Permisiuni greșite | Fără nume: 650 | Login, log gol, audit: 500 |
-| Corner Books | Teste care mint | 20 de exemple notate, prețuri verificate cu cod: 600 | La fel, plus Ruth citește 1 din 10: 420 |
+| Maple Dental | Permisiuni greșite | O asistentă aprobă tot, log gol: 643 | Login, log gol, audit: 500 |
+| Corner Books | Teste care mint | 20 de exemple notate, prețuri verificate cu cod: 600 | La fel, plus Ruth citește 1 din 10: 220 |
 | Harbor Hotel | Capacitate | Așteaptă și reîncearcă, versiunea nouă la 1 din 10: 630 | Model de rezervă, versiunea nouă la 1 din 10: 230 |
 | Your own firm | Clienți care se bat pe timp | Două fluxuri fixe și o programare la dentist: 1.050 | Două fluxuri fixe și un agent pentru zborurile anulate: 2.600 |
 

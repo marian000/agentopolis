@@ -68,19 +68,19 @@ it('plays the days at Frank’s in order, and keeps the records', () => {
   closeDay(1);
   expect(isDayOpen(useGame.getState(), 2)).toBe(true);
   expect(isDayOpen(useGame.getState(), 3)).toBe(false);
-  planDay(2, { fix: 'look', test: 'old', replayed: true });
+  planDay(2, { fix: 'look', test: 'old' });
   closeDay(2);
   planDay(3, { tools: ['cache', 'fresh'] });
   closeDay(3);
   expect(isWeekOver(useGame.getState())).toBe(true);
-  expect(frank().best).toEqual({ week: 700, snow: null });
+  expect(frank().best).toEqual({ week: 800, snow: null });
   playSnow();
-  expect(frank().best).toEqual({ week: 700, snow: 200 });
+  expect(frank().best).toEqual({ week: 800, snow: 300 });
 
   planDay(1, { rules: ['number', 'frank'] });
   expect(frank()).toMatchObject({ closed: [2, 3], snow: false });
   restartWeek();
-  expect(frank()).toMatchObject({ closed: [], best: { week: 700, snow: 200 } });
+  expect(frank()).toMatchObject({ closed: [], best: { week: 800, snow: 300 } });
 });
 
 it('charges a rehearsal only the first time', () => {

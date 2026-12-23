@@ -107,7 +107,7 @@ export const newGame: Progress = {
   agent: level5.start,
   evals: { config: level6.start, tests: level6.startTests, testsUpdated: false, stage: 'first-version' },
   frank: {
-    plan: { rules: [], fix: null, test: 'new', replayed: false, tools: [] },
+    plan: { rules: [], fix: null, test: 'new', tools: [] },
     closed: [],
     seen: ['emily:'],
     tests: { 1: 0, 2: 0, 3: 0 },

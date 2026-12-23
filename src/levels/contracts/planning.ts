@@ -45,7 +45,7 @@ export const planningContract = defineContract<PlanningOption, Client, PlanningO
     price: { mark: 'good', tone: 'good', title: 'This morning’s price', text: 'It read the list a second ago.', line: 'right prices', amount: 30 },
     'old-price': { mark: 'bad', tone: 'bad', title: 'Last week’s price, said with confidence', text: 'The training is over, and the prices went on changing.', harm: true, line: 'old prices', amount: -20 },
     half: { mark: 'wait', tone: 'costly', title: 'The next flight is full too', text: 'There is no step for that, so half of the people call a person.', line: 'travelers, half of them helped', amount: 15 },
-    home: { mark: 'good', tone: 'good', title: 'Home by train, at 23:40', text: 'It tried two flights, then found a train. Nobody could have written down those steps before.', line: 'travelers brought home', amount: 35 },
+    home: { mark: 'good', tone: 'good', title: 'Home by train, at 23:40', text: 'He had a wheelchair and a dog. You could write down the steps for him, but not for everybody who comes next.', line: 'travelers brought home', amount: 35 },
     diagnosis: { mark: 'bad', tone: 'bad', title: '“Probably nothing serious.” It was serious.', text: 'It sounds like a doctor, and nobody checks it. A patient waited two weeks too long.', harm: true, line: 'patients told by an AI', amount: -50 },
     doctor: { mark: 'good', tone: 'good', title: 'Seen by a dentist at 16:00', text: 'The clinic asked for a diagnosis. The patient needed an appointment.', line: 'patients seen by a dentist', amount: 25 },
   },
@@ -69,7 +69,7 @@ export const planningContract = defineContract<PlanningOption, Client, PlanningO
     { code: 'model.ask("Which illness is this?", photo)', means: 'Asks the model for a diagnosis and shows it to the patient.', on: 'dental-diagnose' },
   ],
   concept: 'Workflow or agent',
-  learned: 'If you can write the steps down, build a workflow. Use an agent when the next step depends on what it finds. Fine-tuning teaches a style, not facts that change. And you may say no.',
+  learned: 'If you can write the steps down, even with a few “ifs”, build a workflow. Use an agent when you cannot list the cases in advance. Fine-tuning teaches a style, not facts that change. And you may say no.',
   think: [
     ['travel-agent', 'The agent looked expensive in the first week. What would have to change to make it a bad idea?'],
     ['travel-flow', 'Half of the travelers still called a person. What did those cases have in common?'],

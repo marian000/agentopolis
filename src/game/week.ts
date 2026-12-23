@@ -1,5 +1,5 @@
 import {
-  adDay, customers, dayInfo, fixInfo, goal, money, quietWeek, REPLAY_HOURS, ruleInfo, snowDay, snowWeek, toolInfo, type Day,
+  adDay, customers, dayInfo, fixInfo, goal, money, quietWeek, ruleInfo, snowDay, snowWeek, toolInfo, type Day,
 } from '../levels/frank-week';
 import { runBill, type Bill, type ToolId } from '../sim/bill';
 import { FRANK_PER_DAY, openDesk, type DeskDay, type RuleId } from '../sim/desk';
@@ -10,7 +10,6 @@ export interface WeekPlan {
   readonly rules: readonly RuleId[];
   readonly fix: FixId | null;
   readonly test: TestId;
-  readonly replayed: boolean;
   readonly tools: readonly ToolId[];
 }
 
@@ -28,7 +27,7 @@ export function hoursUsed(plan: WeekPlan, day: Day): number {
     case 1:
       return sum(plan.rules.map((rule) => ruleInfo[rule].hours));
     case 2:
-      return (plan.replayed ? REPLAY_HOURS : 0) + (plan.fix ? fixInfo[plan.fix].hours : 0);
+      return plan.fix ? fixInfo[plan.fix].hours : 0;
     case 3:
       return sum(plan.tools.map((tool) => toolInfo[tool].hours));
   }

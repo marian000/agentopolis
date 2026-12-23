@@ -8,11 +8,11 @@ import { customers, DAYS, fixInfo, ruleInfo, toolInfo } from './frank-week';
 const subsets = <T,>(all: readonly T[]): T[][] =>
   all.reduce<T[][]>((found, one) => [...found, ...found.map((set) => [...set, one])], [[]]);
 
-const empty: WeekPlan = { rules: [], fix: null, test: 'new', replayed: false, tools: [] };
+const empty: WeekPlan = { rules: [], fix: null, test: 'new', tools: [] };
 const rules = subsets(Object.keys(ruleInfo) as RuleId[]).map((one) => ({ ...empty, rules: one }));
 const tools = subsets(Object.keys(toolInfo) as ToolId[]).map((one) => ({ ...empty, tools: one }));
 const changes = (Object.keys(fixInfo) as FixId[]).flatMap((fix) =>
-  (['new', 'old'] as TestId[]).flatMap((test) => [true, false].map((replayed) => ({ ...empty, fix, test, replayed }))),
+  (['new', 'old'] as TestId[]).map((test) => ({ ...empty, fix, test })),
 );
 const name = (list: readonly string[]) => [...list].sort().join('+');
 
@@ -58,12 +58,12 @@ describe('day 2, the review', () => {
 
   it('matches the table in the plan', () => {
     const result = (fix: FixId) => {
-      const plan: WeekPlan = { ...empty, rules: ['own', 'ask', 'fleet'], fix, test: 'old', replayed: true };
+      const plan: WeekPlan = { ...empty, rules: ['own', 'ask', 'fleet'], fix, test: 'old' };
       const quiet = creditsAfter(plan, [2]) - creditsAfter(plan, []);
       return [hoursLeft(plan, 2), quiet, quiet - 5 * releaseOf(plan, 'snow').checks];
     };
-    expect(result('number')).toEqual([0, 0, 0]);
-    expect(result('look')).toEqual([2, 150, -150]);
+    expect(result('number')).toEqual([1, 100, 100]);
+    expect(result('look')).toEqual([3, 250, -50]);
   });
 
   it('leaves cases waiting when the cancel desk already fills Frank’s day', () => {

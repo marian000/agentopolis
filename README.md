@@ -28,7 +28,7 @@ Every contract has its own kind of problem, a few hours of work to spend and a s
 |---|---|---|
 | Nora's Bikes | The search has the right page and still sells the wrong part | Recall, hybrid search, reranking, saying "I don't know" |
 | Maple Dental | The assistant tells secrets | Access per person, private logs, audit, prompt injection |
-| Corner Books | The AI judge gives 96%, the customers one star | LLM judges, graded examples, checks in plain code |
+| Corner Books | The AI judge says “good”, the customers give one star | LLM judges, graded examples, checks in plain code |
 | Harbor Hotel | Half of Saturday's guests get no answer | Tracing, backoff, fallback models, gradual release |
 | Your own firm | Four clients, eight hours | Workflow or agent, fine-tuning, saying no |
 

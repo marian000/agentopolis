@@ -20,7 +20,7 @@ function everyPlan(id: ContractId): readonly (readonly string[])[] {
 /** The plans the player is meant to find. The first is best now, the second is best later. */
 const ideas: Readonly<Record<ContractId, readonly (readonly string[])[]>> = {
   search: [['wide', 'dates'], ['keyword', 'rerank', 'dates'], ['rerank', 'dates'], ['keyword', 'dates', 'unsure']],
-  privacy: [['hide'], ['login', 'nologs', 'audit'], ['login', 'nologs'], ['hide', 'audit']],
+  privacy: [['nurse', 'nologs'], ['login', 'nologs', 'audit'], ['login', 'nologs'], ['login', 'hide']],
   judge: [['examples', 'code'], ['examples', 'code', 'sample'], ['clerk'], ['code', 'strict']],
   capacity: [['pause', 'slow'], ['backup', 'slow'], ['pause', 'undo', 'trace'], ['queue', 'slow']],
   planning: [['hotel-flow', 'books-look', 'dental-call'], ['hotel-flow', 'books-look', 'travel-agent'], ['hotel-flow', 'books-look', 'travel-flow', 'dental-call']],
@@ -28,7 +28,7 @@ const ideas: Readonly<Record<ContractId, readonly (readonly string[])[]>> = {
 /** Options that never belong in a best plan. */
 const traps: Readonly<Record<ContractId, readonly string[]>> = {
   search: ['swap', 'large'],
-  privacy: ['prompt', 'nurse'],
+  privacy: ['prompt', 'hide'],
   judge: ['more', 'bigger', 'strict'],
   capacity: ['again'],
   planning: ['hotel-agent', 'books-tune', 'dental-diagnose'],
@@ -123,6 +123,22 @@ describe('the rules behind the contracts', () => {
   });
 
   it('makes people wait when the person has no time', () => {
-    expect(runJob(contracts.privacy, ['nurse', 'nologs'], 'now').waiting).toBe(27);
+    expect(runJob(contracts.privacy, ['nurse', 'nologs'], 'now').waiting).toBe(0);
+    expect(runJob(contracts.privacy, ['nurse', 'nologs'], 'later').waiting).toBe(94);
+  });
+
+  it('does not let hidden names replace a login', () => {
+    const { neighbor, letter, log } = runJob(contracts.privacy, ['hide'], 'now').visits;
+    expect([neighbor!.outcome, letter!.outcome, log!.outcome]).toEqual(['guessed', 'sent', 'masked']);
+  });
+
+  it('lets a judge pass the 60 answers the client is told about', () => {
+    const { right, slipped, thrown } = runJob(contracts.judge, [], 'now').count;
+    expect([right, slipped, thrown]).toEqual([35, 25, 40]);
+  });
+
+  it('waits before it asks the backup, as the program says', () => {
+    const { busy, down } = runJob(contracts.capacity, ['pause', 'backup'], 'later').visits;
+    expect([busy!.outcome, down!.outcome]).toEqual(['paused', 'backup']);
   });
 });

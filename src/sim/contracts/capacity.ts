@@ -16,9 +16,10 @@ export function capacityVisit(has: Has<CapacityOption>, moment: Moment): Visit<C
     if (has('slow')) return { stops, outcome: 'few' };
     return { stops, outcome: has('trace') ? 'broken' : 'silent' };
   }
-  if (has('backup')) return { stops: [...stops, 3], outcome: 'backup' };
+  // The program tries again first, and only then goes somewhere else.
   // A busy model has room again after a few seconds. One that is down does not.
   if (moment === 'busy' && has('pause')) return { stops, outcome: 'paused' };
+  if (has('backup')) return { stops: [...stops, 3], outcome: 'backup' };
   if (has('queue')) return { stops: [...stops, 2], outcome: 'queued' };
   if (has('again')) return { stops, outcome: 'stampede' };
   if (has('pause')) return { stops, outcome: 'gave-up' };

@@ -88,7 +88,6 @@ export const TESTS_PER_DAY = 3;
 
 /* Day 2 */
 
-export const REPLAY_HOURS = 1;
 export const quietWeek = { lostReplies: 10, days: 5 } as const;
 export const snowWeek = { lostReplies: 60, days: 5 } as const;
 
