@@ -2,6 +2,8 @@ import type { PlayableLevel } from '../game/store';
 import type { ContractId } from './contracts/contract';
 import type { Day } from './frank-week';
 
+export type LiveJob = 'incident' | 'deal' | 'firm' | 'debug';
+
 export interface CodexTerm {
   readonly term: string;
   /** Collected when this level is passed. */
@@ -10,6 +12,8 @@ export interface CodexTerm {
   readonly day?: Day;
   /** Or when this contract is done. */
   readonly contract?: ContractId;
+  /** Or when this step-by-step job was finished once. */
+  readonly live?: LiveJob;
   readonly explanation: string;
 }
 
@@ -58,4 +62,11 @@ export const codex: readonly CodexTerm[] = [
   { term: 'Gradual release', contract: 'capacity', explanation: 'Giving a new version to a few people first. If it breaks, only they notice, and you go back.' },
   { term: 'Workflow', contract: 'planning', explanation: 'Fixed steps written in code, with a model used inside some of them. Easier to test than an agent.' },
   { term: 'Fine-tuning', contract: 'planning', explanation: 'Training a model a bit more on your own examples. Good for a style or a format, bad for facts that change.' },
+  { term: 'Incident response', live: 'incident', explanation: 'What you do when a running system fails: limit the damage, look at the evidence, change one thing, test it, tell people.' },
+  { term: 'Scope', live: 'deal', explanation: 'What is in your project, and what is not. Write it down before you start, or it grows every week.' },
+  { term: 'Margin', live: 'firm', explanation: 'What is left of a client’s money after the costs of that client. All margins together pay the team.' },
+  { term: 'Root cause', live: 'debug', explanation: 'The place where a problem starts. The program often stops somewhere else, a few lines later.' },
+  { term: 'Validation', live: 'debug', explanation: 'Checking an answer before you use it: first the form, then whether it can be true.' },
+  { term: 'Silent failure', live: 'debug', explanation: 'Something goes wrong and nobody gets told. The log looks fine and the answers are wrong.' },
+  { term: 'Timeout', live: 'debug', explanation: 'How long a program waits for an answer before it gives up. Too short loses good answers, too long makes everybody wait.' },
 ];

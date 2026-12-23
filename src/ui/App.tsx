@@ -15,6 +15,7 @@ import { CodexScreen } from './screens/CodexScreen';
 import { ContextLevel } from './screens/ContextLevel';
 import { ContractScreen } from './screens/ContractScreen';
 import { DealScreen } from './screens/DealScreen';
+import { DebugScreen } from './screens/DebugScreen';
 import { DeskDay } from './screens/DeskDay';
 import { EvalsLevel } from './screens/EvalsLevel';
 import { FirmScreen } from './screens/FirmScreen';
@@ -35,6 +36,7 @@ const titles: Readonly<Record<string, string>> = {
   '#/incident': 'The phone rings',
   '#/deal': 'What do you promise?',
   '#/firm': 'Your firm',
+  '#/debug': 'Find the line',
   '#/trace': 'Trace one request',
   '#/city': 'Your city',
   '#/codex': 'AI Codex',
@@ -94,6 +96,8 @@ export function App() {
         return <DealScreen />;
       case '#/firm':
         return <FirmScreen />;
+      case '#/debug':
+        return <DebugScreen />;
       case '#/codex':
         return <CodexScreen />;
       case '#/frank/week':

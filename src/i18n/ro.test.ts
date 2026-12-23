@@ -3,6 +3,7 @@ import { contracts } from '../levels/contracts';
 import { moneyFor, type WeekPlan } from '../game/week';
 import { CONTRACTS } from '../levels/contracts/contract';
 import { clientSays, seasonStory } from '../levels/contracts/story';
+import { bugInfo, dayStory as clinicStory, endOf, everyRepair, hannahSays, messageStory } from '../levels/debug';
 import { dealStory, offerText } from '../levels/deal';
 import { firmWarning, laterStory, monthStory } from '../levels/firm';
 import { agentReport, dayStory, frankTime, questionStory, replayStory, visitStory, weekRow } from '../levels/frank-stories';
@@ -10,6 +11,7 @@ import { customers, DAYS, fixInfo, questionInfo, ruleInfo, toolInfo } from '../l
 import { quarterStory } from '../levels/incident';
 import type { QuestionId, ToolId } from '../sim/bill';
 import { hoursLeft, runJob } from '../sim/contracts/contract';
+import { BUGS, bugRules, runMessage } from '../sim/debug';
 import type { Offer } from '../sim/deal';
 import type { CustomerId, RuleId } from '../sim/desk';
 import { emptyPlan, FIRM_CLIENTS, MONTHS, MOVES, nextBill, type FirmPlan } from '../sim/firm';
@@ -93,6 +95,14 @@ describe('texts put together by the code', () => {
         ...(['week', 'snow'] as const).flatMap((season) => [...Object.values(weekRow(plan, day, season)), ...moneyFor(plan, day, season).map(({ label }) => label)]),
       ]),
     ]);
+    expect(unknown(texts)).toEqual([]);
+  });
+
+  it('knows every story of the broken programs', () => {
+    const texts = BUGS.flatMap((bug) => everyRepair(bug).flatMap((fixes) => [
+      ...told(clinicStory(bug, fixes)), hannahSays(bug, fixes), bugInfo[bug].concept.toLowerCase(),
+      ...Object.keys(bugRules[bug].messages).flatMap((message) => [`2 × ${bugInfo[bug].messages[message]!.pet}, ${bugInfo[bug].messages[message]!.day}`, `${bugInfo[bug].messages[message]!.pet}, ${bugInfo[bug].messages[message]!.day}`, endOf(runMessage(bug, fixes, message)), ...told(messageStory(bug, fixes, message))]),
+    ]));
     expect(unknown(texts)).toEqual([]);
   });
 

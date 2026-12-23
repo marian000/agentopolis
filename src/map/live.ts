@@ -1,11 +1,13 @@
 import { DESK, type Cause, type HotelMove } from '../sim/incident';
 import { KINDS, rightAnswers, requests, type Kind, type Offer } from '../sim/deal';
+import { bugRules, runMessage, type BugId, type Outcome } from '../sim/debug';
 import { FIRM_CLIENTS, type ClientBill } from '../sim/firm';
+import { bugInfo } from '../levels/debug';
 import { MODEL_SLOT, slotOf } from '../levels/firm';
 import type { Drive, Look, Mark } from './district';
 import { pathBetween, pathOf } from './job';
 
-/** Who drives where in the crisis, in the deal and in the firm. */
+/** Who drives where in the crisis, in the deal, in the firm and at the vet clinic. */
 
 const LOOKS: readonly Look[] = ['car-blue', 'car-green', 'car-red', 'car-violet'];
 const [PROGRAM, MODEL, CALENDAR, BACKUP] = [0, 1, 2, 3] as const;
@@ -55,5 +57,25 @@ export function firmScene(bills: readonly ClientBill[], credits = 70): readonly 
       const mark: Mark = i < wrong ? 'bad' : 'good';
       return { id: `${id}-${i}`, look: id === 'nora' ? 'truck-easy' : id === 'hotel' ? 'truck-hard' : 'car-green', path: pathBetween(slotOf[id], MODEL_SLOT), start: slotOf[id] * 0.35 + i * 1.05, mark };
     });
+  });
+}
+
+const outcomeMark: Readonly<Record<Outcome, Mark>> = { right: 'good', later: 'wait', crash: 'bad', stuck: 'lost', silent: 'lost' };
+
+/** One old message. Only a crash gets a mark: whether an answer is true is for the player to find out. */
+export function messageScene(bug: BugId, fixes: readonly string[], message: string, parked = false): readonly Drive[] {
+  const { stops, outcome } = runMessage(bug, fixes, message);
+  const path = pathOf(stops);
+  const drive = { id: message, look: bugInfo[bug].messages[message]!.look, stays: true };
+  return [parked ? { ...drive, path: path.slice(-2), start: -10 } : { ...drive, path, start: 0, ...(outcome === 'crash' ? { mark: 'bad' as const } : {}) }];
+}
+
+/** A day at the clinic, one vehicle for each message. The kinds are mixed. */
+export function clinicScene(bug: BugId, fixes: readonly string[]): readonly Drive[] {
+  const all = Object.entries(bugRules[bug].messages).flatMap(([message, many]) => Array.from({ length: many }, () => message));
+  return all.map((_, i): Drive => {
+    const message = all[(i * 3) % all.length]!;
+    const { stops, outcome } = runMessage(bug, fixes, message);
+    return { id: `message-${i}`, look: bugInfo[bug].messages[message]!.look, start: i * 0.8, path: pathOf(stops), mark: outcomeMark[outcome] };
   });
 }

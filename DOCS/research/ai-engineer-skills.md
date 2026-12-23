@@ -39,4 +39,4 @@ După etapa 7. „Baza” înseamnă o situație sau două, nu stăpânire.
 | Securitate și date personale | Nivelurile 5 și 6, Maple Dental: acces, loguri, audit | Reguli reale, pe țări |
 | Produs și client | Your own firm: ce construiești și ce refuzi | Discuția în care afli problema |
 | Fine-tuning | Your own firm: când nu merită | Când merită |
-| Python, cloud | Doar citit: diff-ul din fiecare contract | Scris, reparat, pus în producție |
+| Python, cloud | Citit: diff-ul din fiecare contract. Reparat, prin alegere: [trei programe stricate](../plan/broken-code.md) | Scris de mână, pus în producție |

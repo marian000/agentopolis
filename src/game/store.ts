@@ -13,6 +13,7 @@ import { contracts } from '../levels/contracts';
 import type { ContractId } from '../levels/contracts/contract';
 import { DAYS, type Day } from '../levels/frank-week';
 import { creditsFor, isSafe as isSafeJob, type Season } from '../sim/contracts/contract';
+import { BUGS, debugCredits, isRepaired, repair, type BugId } from '../sim/debug';
 import type { Offer, Question, Director } from '../sim/deal';
 import { QUESTIONS_ASKED, dealCredits, reply } from '../sim/deal';
 import { bankAfter, bankLater, canRun, emptyPlan, type FirmPlan, type Month } from '../sim/firm';
@@ -96,6 +97,17 @@ export interface FirmWork {
   readonly best: { readonly now: number | null; readonly later: number | null };
 }
 
+/** The broken programs at the vet clinic. */
+export interface DebugWork {
+  readonly bug: BugId;
+  readonly fixes: readonly string[];
+  /** Has the clinic worked a day with these repairs? */
+  readonly live: boolean;
+  /** Earlier days on which owners met a program that was still broken. */
+  readonly badDays: Readonly<Record<BugId, number>>;
+  readonly best: Readonly<Record<BugId, number | null>>;
+}
+
 /**
  * Opened with "?visit" in the address, as in the link on a CV. Every level is open and no mission is asked for.
  * A visit has its own save, so it never mixes with the player's real progress.
@@ -122,6 +134,7 @@ export interface Progress {
   readonly incident: IncidentWork;
   readonly deal: DealWork;
   readonly firm: FirmWork;
+  readonly debug: DebugWork;
   /** Levels 2 to 6. Level 1 is passed by its two answers. */
   readonly passed: readonly PlayableLevel[];
   /** Levels whose curiosity star is earned, from 3 up. */
@@ -156,6 +169,7 @@ export const newGame: Progress = {
   incident: { run: 0, first: [], guards: null, second: [], finished: 0 },
   deal: { run: 0, asked: [], offers: [], agreed: null, walked: false, best: { storm: null, board: null } },
   firm: { plan: emptyPlan, closed: 0, best: { now: null, later: null } },
+  debug: { bug: BUGS[0], fixes: [], live: false, badDays: { pages: 0, date: 0, quiet: 0 }, best: { pages: null, date: null, quiet: null } },
   passed: [],
   curious: [],
   missions: { 1: '', 2: '', 3: '', 4: '', 5: '', 6: '' },
@@ -163,14 +177,15 @@ export const newGame: Progress = {
 
 /**
  * Version 1 had only two levels, version 2 did not have the days at Frank's, version 3 had no contracts,
- * version 4 had no crisis, no deal and no firm.
+ * version 4 had no crisis, no deal and no firm, version 5 had no broken programs.
  */
 export function migrateGame(saved: unknown, version: number): Progress {
-  if (version >= 5) return saved as Progress;
-  const { incident, deal, firm } = newGame;
-  if (version === 4) return { ...(saved as Progress), incident, deal, firm };
-  if (version === 3) return { ...(saved as Progress), contracts: {}, incident, deal, firm };
-  if (version === 2) return { ...(saved as Progress), frank: newGame.frank, contracts: {}, incident, deal, firm };
+  if (version >= 6) return saved as Progress;
+  const { incident, deal, firm, debug } = newGame;
+  if (version === 5) return { ...(saved as Progress), debug };
+  if (version === 4) return { ...(saved as Progress), incident, deal, firm, debug };
+  if (version === 3) return { ...(saved as Progress), contracts: {}, incident, deal, firm, debug };
+  if (version === 2) return { ...(saved as Progress), frank: newGame.frank, contracts: {}, incident, deal, firm, debug };
   const { passedLevel2, missions, ...rest } = saved as Partial<Progress> & { passedLevel2?: boolean };
   return {
     ...newGame,
@@ -182,7 +197,7 @@ export function migrateGame(saved: unknown, version: number): Progress {
 
 /** Saved in this browser only. */
 export const useGame = create<Progress>()(
-  persist(() => newGame, { name: isVisit ? 'agentopolis-visit' : 'agentopolis', version: 5, migrate: migrateGame }),
+  persist(() => newGame, { name: isVisit ? 'agentopolis-visit' : 'agentopolis', version: 6, migrate: migrateGame }),
 );
 
 export const updateGame = (change: Partial<Progress>) => useGame.setState(change);
@@ -338,3 +353,24 @@ export const playLater = () =>
   );
 
 export const restartFirm = () => useGame.setState(({ firm }) => ({ firm: { ...newGame.firm, best: firm.best } }));
+
+const updateDebug = (change: (debug: DebugWork) => Partial<DebugWork>) => useGame.setState(({ debug }) => ({ debug: { ...debug, ...change(debug) } }));
+
+export const chooseRepair = (fix: string) => updateDebug(({ bug, fixes, live }) => (live ? {} : { fixes: repair(bug, fixes, fix) }));
+
+/** The clinic works a day with the program as it is now. */
+export const openClinic = () =>
+  updateDebug(({ bug, fixes, live, badDays, best }) => {
+    if (live) return {};
+    return { live: true, best: isRepaired(bug, fixes) ? { ...best, [bug]: higher(best[bug], debugCredits(bug, fixes, badDays[bug])) } : best };
+  });
+
+/** A day that went wrong stays on the bill until the program is repaired, also when the player looks at another one. */
+const closeDebugDay = ({ bug, fixes, live, badDays }: DebugWork) => ({
+  live: false,
+  badDays: live ? { ...badDays, [bug]: isRepaired(bug, fixes) ? 0 : badDays[bug] + 1 } : badDays,
+});
+
+export const backToCode = () => updateDebug(closeDebugDay);
+
+export const openBug = (bug: BugId) => updateDebug((debug) => ({ ...closeDebugDay(debug), bug, fixes: [] }));

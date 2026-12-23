@@ -62,7 +62,7 @@ export function FirmScreen() {
   return (
     <PlayFrame
       head={
-        <LiveHead title={shown === 'later' ? 'Your firm: three months later' : `Your firm, month ${month}: ${monthInfo[month].title.toLowerCase().replace('nora', 'Nora')}`} here="#/firm">
+        <LiveHead title={shown === 'later' ? 'Your firm: three months later' : `Month ${month}: ${monthInfo[month].title.toLowerCase().replace('nora', 'Nora')}`} here="#/firm">
           <span>
             Bank <b>{signed(phase === 'result' ? after : before)}</b>
           </span>

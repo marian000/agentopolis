@@ -1,5 +1,6 @@
 import { codex } from './codex';
 import { contracts } from './contracts';
+import { debug } from './debug';
 import { frank } from './frank';
 import { levels } from './levels';
 import { live } from './live';
@@ -13,6 +14,7 @@ const dictionary: Dictionary = {
   ...Object.fromEntries(same.map((text) => [text, text])),
   ...codex,
   ...contracts,
+  ...debug,
   ...frank,
   ...levels,
   ...live,

@@ -4,9 +4,10 @@ const screens = [
   ['#/incident', 'Crisis'],
   ['#/deal', 'Promise'],
   ['#/firm', 'Firm'],
+  ['#/debug', 'Code'],
 ] as const;
 
-/** The top of the three screens where decisions follow each other: the crisis, the deal and the firm. */
+/** The top of the screens where decisions follow each other: the crisis, the deal, the firm and the broken programs. */
 export function LiveHead({ title, here, children }: { title: string; here: (typeof screens)[number][0]; children?: ReactNode }) {
   return (
     <header className="day-head">

@@ -1958,12 +1958,89 @@ details[open] > summary {
   font-weight: 700;
 }
 
+/* The broken programs. */
+.diff.program.whole {
+  max-height: none;
+}
+.debug-side .tabs {
+  margin-bottom: -2px;
+}
+.debug-evidence {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  font-size: 14px;
+}
+.debug-evidence dt {
+  font-weight: 600;
+}
+.debug-evidence dd {
+  margin: 2px 0 0;
+  padding: 4px 10px;
+  overflow-x: auto;
+  border-radius: 10px;
+  background: #f4f5fb;
+}
+.debug-evidence code {
+  padding: 0;
+  background: none;
+  font-size: 13px;
+  white-space: pre;
+}
+.debug-side .chips small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+}
+.tray-main > .row > span {
+  flex: 1 1 240px;
+  font-size: 15px;
+}
+.bug-list {
+  margin-top: 6px;
+  display: flex;
+  gap: 6px;
+}
+.bug-list button {
+  width: 40px;
+  min-height: 36px;
+  border-radius: 12px;
+  background: #eef2ff;
+  font-weight: 700;
+}
+.debug-day td:last-child,
+.debug-day th:last-child {
+  text-align: right;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.debug-day td > b {
+  display: block;
+}
+.debug-day td > span {
+  overflow-wrap: anywhere;
+}
+.debug-day .crash td > b,
+.debug-day .stuck td > b,
+.debug-day .silent td > b {
+  color: #a92c1f;
+}
+.debug-day .sum {
+  border-top: 2px solid var(--ink);
+}
+
 /* A full tray takes some height from the map, so that both fit on a small laptop. */
 @media (min-width: 1181px) {
   :has(> .tray .firm-clients) > .day-map,
   :has(> .tray .counter) > .day-map {
     flex-basis: 280px;
     min-height: 280px;
+  }
+  :has(> .tray .debug-day) > .day-map,
+  :has(> .tray .debug-side) > .day-map {
+    flex-basis: 256px;
+    min-height: 256px;
   }
 }
 @media (max-width: 1180px) {

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { isOpen, isPassed, nextDay, nextLevel, starsFor } from '../../game/progress';
 import { LEVELS, newGame, updateGame, useGame, type PlayableLevel, type Progress } from '../../game/store';
 import { contracts } from '../../levels/contracts';
+import { debugPerson, debugPlace } from '../../levels/debug';
 import { directors } from '../../levels/deal';
 import { firmPortrait } from '../../levels/firm';
 import { incidentPlace } from '../../levels/incident';
@@ -170,7 +171,8 @@ function Contracts() {
 
 /** Decisions that follow each other, instead of one plan. */
 function Live() {
-  const { incident, deal, firm } = useGame();
+  const { incident, deal, firm, debug } = useGame();
+  const repaired = Object.values(debug.best).filter((one) => one !== null).length;
   const deals = Object.values(deal.best).filter((one) => one !== null).length;
   const items = [
     {
@@ -184,6 +186,10 @@ function Live() {
     {
       to: '#/firm', name: 'Sofia', look: firmPortrait, client: 'Your firm', title: 'Three months, three clients, one bank',
       state: firm.best.now !== null ? `Best: ${signed(firm.best.now)} now${firm.best.later === null ? '' : `, ${signed(firm.best.later)} later`}` : firm.closed || firm.plan.signed.length ? 'Started' : 'New',
+    },
+    {
+      to: '#/debug', name: debugPerson, look: debugPlace.portrait, client: 'Willow Vet', title: 'Find the line: three broken programs',
+      state: repaired ? `Repaired: ${repaired} of 3` : debug.fixes.length || Object.values(debug.badDays).some(Boolean) ? 'Started' : 'New',
     },
   ];
   return (

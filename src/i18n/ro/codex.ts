@@ -45,4 +45,11 @@ export const codex: Dictionary = {
   'Giving a new version to a few people first. If it breaks, only they notice, and you go back.': 'Dai versiunea nouă întâi câtorva oameni. Dacă se strică, observă doar ei, iar tu te întorci la cea veche.',
   'Fixed steps written in code, with a model used inside some of them. Easier to test than an agent.': 'Pași ficși scriși în cod, cu un model folosit la unii dintre ei. Se testează mai ușor decât un agent.',
   'Training a model a bit more on your own examples. Good for a style or a format, bad for facts that change.': 'Antrenezi un model încă puțin, pe exemplele tale. Bun pentru un stil sau un format, prost pentru date care se schimbă.',
+  'What you do when a running system fails: limit the damage, look at the evidence, change one thing, test it, tell people.': 'Ce faci când cade un sistem care rulează: limitezi pagubele, te uiți la dovezi, schimbi un singur lucru, testezi, anunți oamenii.',
+  'What is in your project, and what is not. Write it down before you start, or it grows every week.': 'Ce intră în proiectul tău și ce nu. Scrie-l înainte să începi, altfel crește în fiecare săptămână.',
+  'What is left of a client’s money after the costs of that client. All margins together pay the team.': 'Ce rămâne din banii unui client după costurile lui. Toate marjele la un loc plătesc echipa.',
+  'The place where a problem starts. The program often stops somewhere else, a few lines later.': 'Locul de unde pornește o problemă. Programul se oprește adesea în altă parte, câteva linii mai jos.',
+  'Checking an answer before you use it: first the form, then whether it can be true.': 'Verifici un răspuns înainte să-l folosești: întâi forma, apoi dacă poate fi adevărat.',
+  'Something goes wrong and nobody gets told. The log looks fine and the answers are wrong.': 'Ceva merge prost și nu află nimeni. Jurnalul arată bine, iar răspunsurile sunt greșite.',
+  'How long a program waits for an answer before it gives up. Too short loses good answers, too long makes everybody wait.': 'Cât așteaptă un program un răspuns înainte să renunțe. Prea puțin pierde răspunsuri bune, prea mult îi ține pe toți în loc.',
 };

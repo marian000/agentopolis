@@ -13,6 +13,7 @@ export type Route =
   | '#/incident'
   | '#/deal'
   | '#/firm'
+  | '#/debug'
   | '#/trace'
   | '#/city'
   | '#/codex';

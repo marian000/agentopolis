@@ -133,7 +133,7 @@ export const screens: Dictionary = {
   'Facts found: {0}': 'Informații aflate: {0}',
   '{0} of {1} collected': '{0} din {1} adunate',
   'Find a term': 'Caută un termen',
-  'White cards are yours: you finished their level, day or contract. You can read the others ahead.': 'Cardurile albe sunt ale tale: le-ai terminat nivelul, ziua sau contractul. Pe celelalte le poți citi dinainte.',
+  'White cards are yours: you finished their level, day or job. You can read the others ahead.': 'Cardurile albe sunt ale tale: le-ai terminat nivelul, ziua sau lucrarea. Pe celelalte le poți citi dinainte.',
   'No term matches. Try “token” or “agent”.': 'Niciun termen nu se potrivește. Încearcă „token” sau „agent”.',
   'Keep: {0}': 'Păstrează: {0}',
   'Summarize: {0}': 'Rezumă: {0}',

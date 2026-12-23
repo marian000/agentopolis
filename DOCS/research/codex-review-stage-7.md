@@ -55,7 +55,7 @@ Codex a citit codul și capturile, dar nu a jucat. Afirmațiile din primele dou�
 | Nr. | Ce face jucătorul | Ce învață | Mărime |
 |---:|---|---|---|
 | 1 | Compară două planuri, prezice ce se schimbă, cheltuie o repetiție pe luna viitoare | Experimente și regresii | M |
-| 2 | Găsește presupunerea greșită într-o integrare stricată: codul, răspunsul API-ului, eroarea | Citit Python, validare, depanare | M |
+| 2 | Găsește presupunerea greșită într-o integrare stricată: codul, răspunsul API-ului, eroarea ([construit](../plan/broken-code.md)) | Citit Python, validare, depanare | M |
 | 3 | Cercetează [incidentul de la hotel](../plan/crisis-and-negotiation.md), rezervare cu rezervare | Trace-uri, diagnostic, revenire la versiunea veche | M |
 | 4 | Notează răspunsuri reale înregistrate, înainte să vadă nota judecătorului | Evaluare, analiza erorilor | M |
 | 5 | Se întoarce la clienți vechi, cu planul lui de atunci și condiții noi | Dacă arhitectura rezistă | L |

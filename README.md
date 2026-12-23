@@ -38,13 +38,14 @@ Every contract has its own kind of problem, a few hours of work to spend and a s
 
 ## Decide step by step
 
-Three jobs have no plan for the whole of it. You decide, something happens, and you decide again.
+Four jobs have no plan for the whole of it. You decide, something happens, and you decide again.
 
 | Job | The problem | What it teaches |
 |---|---|---|
 | The phone rings | Guests of Harbor Hotel cannot book, and nobody knows why | Limiting the damage, reading evidence, testing a repair |
 | What do you promise? | Sky Travel wants everything by Friday, 98 of 100 right | Finding the need behind a request, scope, measurable promises |
 | Your firm | Three clients, three months, one bank account | Cost per answer, margins, regression tests, people who check |
+| Find the line | Three small Python programs at Willow Vet give wrong answers, or none | Reading code and API replies, root cause, validation, silent failures |
 
 ## The six training levels
 

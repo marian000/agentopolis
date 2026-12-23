@@ -1,4 +1,5 @@
 import type { ContractId } from '../levels/contracts/contract';
+import type { LiveJob } from '../levels/codex';
 import { DAYS, type Day } from '../levels/frank-week';
 import { LEVELS, type PlayableLevel, type Progress } from './store';
 
@@ -33,6 +34,21 @@ export const isWeekOver = ({ frank }: Progress) => frank.closed.length === 3;
 
 /** A contract is done after its first season. The later one is for the record. */
 export const isContractDone = ({ contracts }: Progress, id: ContractId) => (contracts[id]?.best.now ?? null) !== null;
+
+const isPlayed = (best: object) => Object.values(best).some((one) => one !== null);
+
+export function isLiveDone({ incident, deal, firm, debug }: Progress, job: LiveJob): boolean {
+  switch (job) {
+    case 'incident':
+      return incident.finished > 0;
+    case 'deal':
+      return isPlayed(deal.best);
+    case 'firm':
+      return firm.best.now !== null;
+    case 'debug':
+      return isPlayed(debug.best);
+  }
+}
 
 export interface Star {
   readonly label: string;

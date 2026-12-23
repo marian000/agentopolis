@@ -1,6 +1,6 @@
 # AI Codex: glosarul din joc
 
-Cele 43 de cartonașe, cu textul exact din joc. Un termen se deblochează la nivelul lui la sfârșitul zilei lui la Frank sau după contractul lui, dar poate fi citit oricând.
+Cele 50 de cartonașe, cu textul exact din joc. Un termen se deblochează la nivelul lui la sfârșitul zilei lui la Frank, după contractul lui sau după lucrarea lui pas cu pas, dar poate fi citit oricând.
 
 | Termen | Nivel sau zi | Explicația din joc |
 |---|---|---|
@@ -47,3 +47,10 @@ Cele 43 de cartonașe, cu textul exact din joc. Un termen se deblochează la niv
 | Gradual release | Harbor Hotel | Giving a new version to a few people first. If it breaks, only they notice, and you go back. |
 | Workflow | Your own firm | Fixed steps written in code, with a model used inside some of them. Easier to test than an agent. |
 | Fine-tuning | Your own firm | Training a model a bit more on your own examples. Good for a style or a format, bad for facts that change. |
+| Incident response | Harbor Hotel, criza | What you do when a running system fails: limit the damage, look at the evidence, change one thing, test it, tell people. |
+| Scope | Sky Travel | What is in your project, and what is not. Write it down before you start, or it grows every week. |
+| Margin | Your firm | What is left of a client’s money after the costs of that client. All margins together pay the team. |
+| Root cause | Willow Vet | The place where a problem starts. The program often stops somewhere else, a few lines later. |
+| Validation | Willow Vet | Checking an answer before you use it: first the form, then whether it can be true. |
+| Silent failure | Willow Vet | Something goes wrong and nobody gets told. The log looks fine and the answers are wrong. |
+| Timeout | Willow Vet | How long a program waits for an answer before it gives up. Too short loses good answers, too long makes everybody wait. |

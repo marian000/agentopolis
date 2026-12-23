@@ -1,8 +1,8 @@
-import { expect, it } from 'vitest';
-import { isDayOpen, isOpen, isProjectLink, isWeekOver, nextLevel, starsFor } from './progress';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { isDayOpen, isLiveDone, isOpen, isProjectLink, isWeekOver, nextLevel, starsFor } from './progress';
 import { lossOf, partOf } from './live';
 import {
-  acceptCounter, ask, callAgain, closeDay, closeMonth, decide, LEVELS, meetAgain, migrateGame, newGame, planDay, planFirm, playLater, playSnow, prepare, propose, reopenDay, restartFirm,
+  acceptCounter, ask, backToCode, callAgain, chooseRepair, closeDay, closeMonth, decide, LEVELS, meetAgain, migrateGame, newGame, openBug, openClinic, planDay, planFirm, playLater, playSnow, prepare, propose, reopenDay, restartFirm,
   restartWeek, useGame, walkAway, watchRehearsal, type Progress,
 } from './store';
 
@@ -44,7 +44,7 @@ it('opens the levels one by one', () => {
 });
 
 it('keeps a save from the version with two levels', () => {
-  const { passed, curious, context, library, agent, evals, frank, contracts: _, incident: _i, deal: _d, firm: _f, ...old } = newGame;
+  const { passed, curious, context, library, agent, evals, frank, contracts: _, incident: _i, deal: _d, firm: _f, debug: _b, ...old } = newGame;
   const saved = { ...old, coldAnswer: 'x', passedLevel2: true, missions: { 1: 'https://github.com/a/b', 2: '' } };
   const game = migrateGame(saved, 1);
   expect(game).toMatchObject({ coldAnswer: 'x', passed: [2], context, missions: { 1: 'https://github.com/a/b', 6: '' } });
@@ -53,10 +53,12 @@ it('keeps a save from the version with two levels', () => {
   expect(migrateGame({ ...old, passed: [2, 3] }, 2)).toMatchObject({ passed: [2, 3], frank });
   const { contracts, ...beforeContracts } = newGame;
   expect(migrateGame(beforeContracts, 3)).toEqual({ ...newGame, contracts });
-  const { incident, deal, firm, ...beforeLive } = newGame;
+  const { incident, deal, firm, debug, ...beforeLive } = newGame;
   expect(migrateGame({ ...beforeLive, passed: [2] }, 4)).toEqual({ ...newGame, passed: [2] });
-  expect(migrateGame({ ...old, passed: [2, 3] }, 2)).toMatchObject({ incident, deal, firm });
-  expect(migrateGame(newGame, 5)).toBe(newGame);
+  expect(migrateGame({ ...old, passed: [2, 3] }, 2)).toMatchObject({ incident, deal, firm, debug });
+  const { debug: _new, ...beforeDebug } = newGame;
+  expect(migrateGame({ ...beforeDebug, passed: [2] }, 5)).toEqual({ ...newGame, passed: [2] });
+  expect(migrateGame(newGame, 6)).toBe(newGame);
 });
 
 it('opens every level for a visitor and never asks for a mission', () => {
@@ -160,4 +162,30 @@ it('ends a month only when the team can be paid', () => {
   expect(firm()).toMatchObject({ closed: 4, best: { now: 320, later: 1040 } });
   restartFirm();
   expect(firm()).toMatchObject({ closed: 0, plan: { signed: [] }, best: { later: 1040 } });
+});
+
+describe('the broken programs', () => {
+  const work = () => useGame.getState().debug;
+  beforeEach(() => useGame.setState({ debug: newGame.debug }));
+
+  it('keeps a bad day on the bill until the program is repaired', () => {
+    chooseRepair('full');
+    openClinic();
+    chooseRepair('every');
+    expect(work()).toMatchObject({ fixes: ['full'], live: true, badDays: { pages: 0 }, best: { pages: null } });
+    backToCode();
+    expect(work()).toMatchObject({ fixes: ['full'], live: false, badDays: { pages: 1 } });
+    // Looking at another program does not pay the bill.
+    openBug('quiet');
+    openClinic();
+    openBug('pages');
+    expect(work()).toMatchObject({ bug: 'pages', fixes: [], live: false, badDays: { pages: 1, quiet: 1 } });
+    chooseRepair('full');
+    chooseRepair('every');
+    openClinic();
+    expect(work().best.pages).toBe(220);
+    expect(isLiveDone(useGame.getState(), 'debug')).toBe(true);
+    openBug('pages');
+    expect(work()).toMatchObject({ fixes: [], badDays: { pages: 0, quiet: 1 }, best: { pages: 220 } });
+  });
 });

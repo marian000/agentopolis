@@ -1,14 +1,17 @@
 import { useState } from 'react';
-import { isContractDone, isPassed } from '../../game/progress';
+import { isContractDone, isLiveDone, isPassed } from '../../game/progress';
 import { useGame, type Progress } from '../../game/store';
 import { contracts } from '../../levels/contracts';
-import { codex, type CodexTerm } from '../../levels/codex';
+import { codex, type CodexTerm, type LiveJob } from '../../levels/codex';
 import { tr } from '../../i18n/translate';
 import { LinkButton, ScreenHead } from '../parts';
 
-const isMine = (game: Progress, { level, day, contract }: CodexTerm) =>
+const jobs: Readonly<Record<LiveJob, string>> = { incident: 'Harbor Hotel', deal: 'Sky Travel', firm: 'Your firm', debug: 'Willow Vet' };
+
+const isMine = (game: Progress, { level, day, contract, live }: CodexTerm) =>
   (level !== undefined && isPassed(game, level)) || (day !== undefined && game.frank.closed.includes(day)) ||
-  (contract !== undefined && isContractDone(game, contract));
+  (contract !== undefined && isContractDone(game, contract)) ||
+  (live !== undefined && isLiveDone(game, live));
 
 /** Romanian is often typed without its marks: “masina” must find “mașina”. */
 const plain = (text: string) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
@@ -28,14 +31,14 @@ export function CodexScreen() {
       <div className="row">
         <label htmlFor="find-term">Find a term</label>
         <input id="find-term" type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
-        <span>White cards are yours: you finished their level, day or contract. You can read the others ahead.</span>
+        <span>White cards are yours: you finished their level, day or job. You can read the others ahead.</span>
       </div>
       <ul className="terms">
         {found.map((one) => (
           <li key={one.term} className={isMine(game, one) ? 'mine' : ''}>
             <div>
               <b>{one.term}</b>
-              <span>{one.level ? `Level ${one.level}` : one.day ? `Day ${one.day}` : contracts[one.contract!].client}</span>
+              <span>{one.level ? `Level ${one.level}` : one.day ? `Day ${one.day}` : one.contract ? contracts[one.contract].client : jobs[one.live!]}</span>
             </div>
             <p>{one.explanation}</p>
           </li>

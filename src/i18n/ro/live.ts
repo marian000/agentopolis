@@ -294,7 +294,7 @@ export const live: Dictionary = {
   'loses {0}': 'pierde {0}',
   'brings {0}': 'aduce {0}',
   'Your firm: three months later': 'Firma ta: trei luni mai târziu',
-  'Your firm, month {0}: {1}': 'Firma ta, luna {0}: {1}',
+  'Month {0}: {1}': 'Luna {0}: {1}',
   'Bank {0}': 'Banca {0}',
   'So this is what our decisions cost. Or what they earned!': 'Deci atât costă deciziile noastre. Sau atât au câștigat!',
   'Your month': 'Luna ta',

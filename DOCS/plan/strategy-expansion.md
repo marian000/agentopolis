@@ -208,11 +208,11 @@ Cifrele sunt creditele după sezonul respectiv, inventate pentru joc.
 
 ## 14. Ce se mai poate muta în joc
 
-Propuneri, neconstruite. Pornesc de la secțiunea 12.
+Propuneri. Pornesc de la secțiunea 12. Prima este construită, celelalte nu.
 
 | Lipsă | Ce poate face jocul | Ce rămâne în afara lui |
 |---|---|---|
-| Python | O probă de reparat: programul e stricat, alegi linia vinovată și înlocuitorul ei, apoi vezi pe hartă dacă merge | Scrisul de mână |
+| Python | O probă de reparat: programul e stricat, alegi linia vinovată și înlocuitorul ei, apoi vezi pe hartă dacă merge. *[Construită](broken-code.md) pe 23 decembrie 2026.* | Scrisul de mână |
 | Greșelile unui model adevărat | „Real mode”: aceleași cazuri trimise unui model real, cu cheia pe server și o limită de cheltuială pe sesiune | Un sistem folosit de oameni adevărați |
 | Cloud | Ideile: unde rulează programul, unde stau cheile, ce se vede în loguri, cât costă | AWS însuși |
 | Proiectul pentru interviu | Misiunea ca ghid pas cu pas, cu specificația și testele cerute la fiecare pas | Proiectul |
