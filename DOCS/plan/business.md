@@ -102,7 +102,7 @@ Codex mai cere ca fiecare client să se strice altfel la schimbarea modelului: p
 
 ## 8. Ce nu intră
 
-Negociere, credite de la bancă, angajări, chirie, taxe, clienți noi pe parcurs, întâmplări la noroc, sisteme aduse din contracte. „Firma cu sistemele mele” poate veni mai târziu, ca provocare.
+Negocierea prețului, credite de la bancă, angajări, chirie, taxe, clienți noi pe parcurs, întâmplări la noroc, sisteme aduse din contracte. „Firma cu sistemele mele” poate veni mai târziu, ca provocare. Negocierea promisiunilor și criza pe viu sunt planificate separat, la [etapa 8](crisis-and-negotiation.md).
 
 ## 9. Cum s-ar construi
 
