@@ -12,10 +12,11 @@ export function CityOverview() {
   const [confirming, setConfirming] = useState(false);
   const built = LEVELS.filter((level) => isPassed(game, level)).map((level) => `built-${level}`);
   const stars = LEVELS.reduce((sum, level) => sum + countStars(game, level), 0);
+  const starsPerLevel = starsFor(game, 1).length;
 
   return (
     <div className="screen on-blue">
-      <ScreenHead title="Your city" note={`${built.length} of 6 districts, ${stars} of ${LEVELS.length * 3} stars`}>
+      <ScreenHead title="Your city" note={`${built.length} of 6 districts, ${stars} of ${LEVELS.length * starsPerLevel} stars${game.visiting ? '. You are visiting: every level is open.' : ''}`}>
         <LinkButton to="#/client" tone="light">Client brief</LinkButton>
         <LinkButton to="#/codex" tone="light">AI Codex</LinkButton>
       </ScreenHead>
@@ -39,7 +40,7 @@ export function CityOverview() {
                 </b>
                 <span>{problem}</span>
                 <strong>
-                  {passed ? `Passed, ${earned} of 3 stars` : open ? 'Play' : `Closed: finish level ${id - 1}`}
+                  {passed ? `Passed, ${earned} of ${starsPerLevel} stars` : open ? 'Play' : `Closed: finish level ${id - 1}`}
                 </strong>
               </a>
             </li>
@@ -51,7 +52,7 @@ export function CityOverview() {
           <h2>The whole city works</h2>
           <p>
             You know what a token is, what fits in a context window, when to look things up and when to let an agent act.
-            You also have six small projects of your own. Show those to people, not this game.
+            {!game.visiting && ' You also have six small projects of your own. Show those to people, not this game.'}
           </p>
         </section>
       )}

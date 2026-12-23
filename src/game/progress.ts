@@ -13,13 +13,13 @@ export function isPassed(game: Progress, level: PlayableLevel): boolean {
   return level === 1 ? game.coldAnswer !== null && game.hotAnswer !== null : game.passed.includes(level);
 }
 
-/** The next level opens only after the real mission of this one has a link. */
+/** The next level opens only after the real mission of this one has a link. Visitors have no missions. */
 export function isFinished(game: Progress, level: PlayableLevel): boolean {
-  return isPassed(game, level) && isProjectLink(game.missions[level]);
+  return isPassed(game, level) && (game.visiting || isProjectLink(game.missions[level]));
 }
 
 export const isOpen = (game: Progress, level: PlayableLevel) =>
-  LEVELS.filter((earlier) => earlier < level).every((earlier) => isFinished(game, earlier));
+  game.visiting || LEVELS.filter((earlier) => earlier < level).every((earlier) => isFinished(game, earlier));
 
 /** The first level that still needs work, or null when the whole city is done. */
 export const nextLevel = (game: Progress) => LEVELS.find((level) => !isFinished(game, level)) ?? null;
@@ -51,6 +51,6 @@ export function starsFor(game: Progress, level: PlayableLevel): readonly Star[] 
   return [
     { label: 'Level passed', earned: isPassed(game, level) },
     curiosityStar(game, level),
-    { label: 'Real mission done', earned: isProjectLink(game.missions[level]) },
+    ...(game.visiting ? [] : [{ label: 'Real mission done', earned: isProjectLink(game.missions[level]) }]),
   ];
 }

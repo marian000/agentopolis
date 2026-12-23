@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-All six levels of the prototype are playable (stages 1 to 4). Stage 5, the portfolio, is not started. The spec is `DOCS/plan/agentopolis-plan.md` (in Romanian): read the relevant section before implementing anything.
+All six levels of the prototype are playable (stages 1 to 4). Stage 5, the portfolio, is prepared: see section 9 of the plan for what is left. The spec is `DOCS/plan/agentopolis-plan.md` (in Romanian): read the relevant section before implementing anything.
 
 ## Commands
 
@@ -56,6 +56,8 @@ The proposed look, colours and screen flow are in `DOCS/design/wireframe.md`, an
 - A run flows one way: `simulate` returns events, `buildTrips` (`map/timeline.ts`) turns them into timed truck trips along the paths from `routeRoads`, and `CityView` plays them. `CityView` only draws; the rules stay in `sim/` and `game/`.
 - `game/city-design.ts` holds every map edit as a pure function that returns a new design or a refusal. `hints.ts` turns refusals and `checkMap` problems into player text.
 - Building names on the map are HTML buttons over the canvas, so the level also works with a keyboard. Keep it that way for new buildings.
+- `?visit` in the address opens every level and asks for no missions. It has its own save (`agentopolis-visit`). Without it, the mission rule must keep working.
+- A push to `main` on GitHub tests, builds and publishes the game (`.github/workflows/pages.yml`). `VITE_REPO_URL` turns the mission file names in the reports into links.
 - `Progress` is what localStorage keeps. When its shape changes, raise the version in `store.ts` and migrate, or players lose their save.
 - `simulate` plays one seeded run and returns events, for animating the map. `expectedScore` computes the exact average, and is the only thing `meetsGoal` should judge. Both follow roads through `planCity`, so a new building rule belongs in `city.ts`, and a rule that changes answers must be added to both.
 - A building with several outgoing roads splits requests at random; only a router sorts them.

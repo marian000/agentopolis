@@ -8,6 +8,9 @@ import { expectedScore, meetsGoal } from '../../sim/simulation';
 import { credits, percent } from '../format';
 import { LinkButton, Star } from '../parts';
 
+/** Set when the game is built for publishing. */
+const repoUrl: string | undefined = import.meta.env.VITE_REPO_URL;
+
 export function ReportScreen({ level }: { level: PlayableLevel }) {
   const game = useGame();
   const report = reports[level];
@@ -57,17 +60,26 @@ export function ReportScreen({ level }: { level: PlayableLevel }) {
           <p>{report.mission}</p>
           <p>
             <small>
-              Full brief in the project folder: <code>{report.missionFile}</code>
+              Full brief, in Romanian:{' '}
+              {repoUrl ? (
+                <a href={`${repoUrl}/blob/main/${report.missionFile}`}>{report.missionFile}</a>
+              ) : (
+                <code>{report.missionFile}</code>
+              )}
             </small>
           </p>
-          <label htmlFor="mission-link">Link to your project</label>
-          <input
-            id="mission-link"
-            type="url"
-            placeholder="https://github.com/…"
-            value={link}
-            onChange={(event) => updateGame({ missions: { ...game.missions, [level]: event.target.value } })}
-          />
+          {!game.visiting && (
+            <>
+              <label htmlFor="mission-link">Link to your project</label>
+              <input
+                id="mission-link"
+                type="url"
+                placeholder="https://github.com/…"
+                value={link}
+                onChange={(event) => updateGame({ missions: { ...game.missions, [level]: event.target.value } })}
+              />
+            </>
+          )}
           {!isFinished(game, level) ? (
             <p>
               {link.trim()

@@ -31,7 +31,14 @@ export interface SavedRun {
   readonly seed: number;
 }
 
+/**
+ * Opened with "?visit" in the address, as in the link on a CV. Every level is open and no mission is asked for.
+ * A visit has its own save, so it never mixes with the player's real progress.
+ */
+const isVisit = new URLSearchParams(globalThis.location?.search).has('visit');
+
 export interface Progress {
+  readonly visiting: boolean;
   /** Questions already asked to the client. */
   readonly facts: readonly string[];
   /** Whole answers written in level 1, at temperature 0 and at a high one. */
@@ -55,6 +62,7 @@ export interface Progress {
 export const emptyCity: CityDesign = { buildings: level2.fixed, roads: [] };
 
 export const newGame: Progress = {
+  visiting: isVisit,
   facts: [],
   coldAnswer: null,
   hotAnswer: null,
@@ -84,7 +92,7 @@ export function migrateGame(saved: unknown, version: number): Progress {
 
 /** Saved in this browser only. */
 export const useGame = create<Progress>()(
-  persist(() => newGame, { name: 'agentopolis', version: 2, migrate: migrateGame }),
+  persist(() => newGame, { name: isVisit ? 'agentopolis-visit' : 'agentopolis', version: 2, migrate: migrateGame }),
 );
 
 export const updateGame = (change: Partial<Progress>) => useGame.setState(change);

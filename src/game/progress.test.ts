@@ -53,3 +53,12 @@ it('keeps a save from the version with two levels', () => {
   expect(game).not.toHaveProperty('passedLevel2');
   expect(migrateGame(newGame, 2)).toBe(newGame);
 });
+
+it('opens every level for a visitor and never asks for a mission', () => {
+  const visit: Progress = { ...newGame, visiting: true };
+  expect(LEVELS.every((level) => isOpen(visit, level))).toBe(true);
+  expect(isFinished(visit, 2)).toBe(false);
+  expect(isFinished({ ...visit, passed: [2] }, 2)).toBe(true);
+  expect(starsFor(visit, 2)).toHaveLength(2);
+  expect(newGame.visiting).toBe(false);
+});
