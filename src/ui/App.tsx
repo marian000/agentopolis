@@ -28,6 +28,7 @@ import { ReportScreen } from './screens/ReportScreen';
 import { ReviewDay } from './screens/ReviewDay';
 import { TraceScreen } from './screens/TraceScreen';
 import { WeekScreen } from './screens/WeekScreen';
+import { WeeksScreen } from './screens/WeeksScreen';
 
 // PixiJS is large, and only the city map needs it.
 const RouterLevel = lazy(() => import('./screens/RouterLevel'));
@@ -39,6 +40,7 @@ const titles: Readonly<Record<string, string>> = {
   '#/firm': 'Your firm',
   '#/debug': 'Find the line',
   '#/morning': 'A morning at Frank’s',
+  '#/weeks': 'Your first four weeks',
   '#/trace': 'Trace one request',
   '#/city': 'Your city',
   '#/codex': 'AI Codex',
@@ -102,6 +104,8 @@ export function App() {
         return <DebugScreen />;
       case '#/morning':
         return <MorningScreen />;
+      case '#/weeks':
+        return <WeeksScreen />;
       case '#/codex':
         return <CodexScreen />;
       case '#/frank/week':

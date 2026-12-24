@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { isDayOpen, isLiveDone, isOpen, isProjectLink, isWeekOver, nextLevel, starsFor } from './progress';
 import { lossOf, partOf } from './live';
 import {
-  acceptCounter, anotherMorning, ask, backToCode, callAgain, chooseBuild, chooseRepair, closeDay, closeMonth, decide, goLive, LEVELS, meetAgain, migrateGame, newGame, noteSurprise, openBug, openClinic, planDay, planFirm, playLater, playSnow, prepare, propose, reopenDay, restartFirm,
-  restartWeek, shakeHands, sortQuestion, tellFrank, tryAgain, useGame, walkAway, watchedPerson, watchRehearsal, type Progress,
+  acceptCounter, anotherMorning, ask, backToCode, callAgain, chooseBuild, chooseRepair, closeDay, closeMonth, decide, decideWeek, goLive, LEVELS, meetAgain, migrateGame, newGame, newWeeks, noteSurprise, openBug, openClinic, planDay, planFirm, playLater, playSnow, prepare, propose, reopenDay, restartFirm,
+  restartWeek, shakeHands, sortCase, sortQuestion, tellFrank, tryAgain, useGame, walkAway, watchedPerson, watchRehearsal, type Progress,
 } from './store';
 
 it.each([
@@ -63,7 +63,9 @@ it('keeps a save from the version with two levels', () => {
   expect(migrateGame({ ...beforeHelp, passed: [2], debug: { ...debug, best: { ...debug.best, date: 260 } } }, 6)).toMatchObject({ toured: ['router', 'debug'], hints: {} });
   const { morning, ...beforeMorning } = newGame;
   expect(migrateGame({ ...beforeMorning, toured: ['debug'] }, 7)).toEqual({ ...newGame, morning, toured: ['debug'] });
-  expect(migrateGame(newGame, 8)).toBe(newGame);
+  const { weeks, ...beforeWeeks } = newGame;
+  expect(migrateGame({ ...beforeWeeks, toured: ['morning'] }, 8)).toEqual({ ...newGame, weeks, toured: ['morning'] });
+  expect(migrateGame(newGame, 9)).toBe(newGame);
 });
 
 it('opens every level for a visitor and never asks for a mission', () => {
@@ -254,5 +256,33 @@ describe('a morning at Frank’s', () => {
     expect(work().signed).toBe(false);
     sell('ready', 'most');
     expect(work().signed).toBe(true);
+  });
+});
+
+describe('the first four weeks', () => {
+  const work = () => useGame.getState().weeks;
+  beforeEach(() => useGame.setState({ weeks: newGame.weeks, hints: { weeks: { open: 2, not: null } } }));
+
+  it('saves only decisions that are possible, and writes down the records once', () => {
+    decideWeek({ do: 'meet', shop: 'nora' });
+    expect(work().moves).toEqual([]);
+    decideWeek({ do: 'visit', shop: 'nora' });
+    sortCase('codes-1', 'stock');
+    sortCase('codes-1', 'codes');
+    expect(work()).toMatchObject({ moves: [{ do: 'visit', shop: 'nora' }], piles: { 'codes-1': 'codes' }, finished: 0 });
+    for (const _ of [1, 2, 3, 4, 5]) decideWeek({ do: 'end' });
+    expect(work().moves).toHaveLength(5);
+    expect(work()).toMatchObject({ finished: 1, best: { now: 116 * 7 } });
+    expect(isLiveDone(useGame.getState(), 'weeks')).toBe(true);
+  });
+
+  it('starts again with the same problems or with other ones', () => {
+    decideWeek({ do: 'visit', shop: 'nora' });
+    newWeeks(true);
+    expect(work()).toEqual(newGame.weeks);
+    expect(useGame.getState().hints.weeks?.open).toBe(2);
+    newWeeks(false);
+    expect(work()).toEqual({ ...newGame.weeks, run: 1 });
+    expect(useGame.getState().hints.weeks?.open).toBe(0);
   });
 });

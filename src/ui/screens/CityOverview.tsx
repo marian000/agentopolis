@@ -8,6 +8,7 @@ import { firmPortrait } from '../../levels/firm';
 import { incidentPlace } from '../../levels/incident';
 import { CONTRACTS } from '../../levels/contracts/contract';
 import { levelInfo } from '../../levels/level-info';
+import { noraLook } from '../../levels/weeks';
 import { currentLanguage, tr } from '../../i18n/translate';
 import { signed } from '../format';
 import districts from '../art/districts.svg?raw';
@@ -49,6 +50,7 @@ export function CityOverview() {
         dangerouslySetInnerHTML={{ __html: districtsHere }}
       />
       <MorningCard />
+      <WeeksCard />
       <FrankCard />
       <Contracts />
       <Live />
@@ -126,6 +128,26 @@ function MorningCard() {
         )}
       </div>
       <LinkButton to="#/morning">{signed || watched.length || run > 0 ? 'Go on' : 'Walk in'}</LinkButton>
+    </section>
+  );
+}
+
+/** Two clients, four weeks and a rent. */
+function WeeksCard() {
+  const { moves, finished, best } = useGame((game) => game.weeks);
+  return (
+    <section className="card mint frank-card">
+      <Portrait name="Nora" look={noraLook} />
+      <div>
+        <h2>Your first four weeks</h2>
+        <p>Two shops, 30 hours a week and no money. Choose whom to visit, what to sell and what to refuse. Then see if your firm still stands in week 12.</p>
+        {best.now !== null && best.later !== null && (
+          <p>
+            Your records: <b>{best.now < 0 ? `−$${-best.now}` : `$${best.now}`}</b> after week 4, <b>{best.later < 0 ? `−$${-best.later}` : `$${best.later}`}</b> after week 12.
+          </p>
+        )}
+      </div>
+      <LinkButton to="#/weeks">{moves.length || finished > 0 ? 'Go on' : 'Open your firm'}</LinkButton>
     </section>
   );
 }

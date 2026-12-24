@@ -8,6 +8,7 @@ import { live } from './live';
 import { morning } from './morning';
 import { same } from './same';
 import { screens } from './screens';
+import { weeks } from './weeks';
 import { words } from './words';
 import type { Dictionary } from '../translate';
 
@@ -23,6 +24,7 @@ const dictionary: Dictionary = {
   ...live,
   ...morning,
   ...screens,
+  ...weeks,
   ...words,
 };
 export default dictionary;

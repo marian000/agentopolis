@@ -21,11 +21,13 @@ import { bankAfter, bankLater, canRun, emptyPlan, type FirmPlan, type Month } fr
 import type { Guard } from '../sim/incident';
 import type { Claim, Note } from '../levels/morning';
 import { afterWeeks, type Build, type Person, type Pile, type Pledge, type Problem } from '../sim/morning';
+import { apply, isOver, resultOf, type Move } from '../sim/weeks';
 import type { CityDesign } from './city-design';
 import { nextHint, noHints, type HintWork } from './help';
 import { directorOf, isDealOver, partOf, type IncidentStep } from './live';
 import { canSign, finished } from './morning';
 import { creditsAfter, isSafe, snowMoney, type WeekPlan } from './week';
+import { firmOf } from './weeks';
 
 export const LEVELS = [1, 2, 3, 4, 5, 6] as const;
 export type PlayableLevel = (typeof LEVELS)[number];
@@ -135,6 +137,18 @@ export interface MorningWork {
   readonly best: { readonly money: number | null; readonly hourly: number | null };
 }
 
+/** The first four weeks of the player's own firm: every decision in order. The weeks are played again from them. */
+export interface WeeksWork {
+  /** Which four weeks these are. The next ones have other problems. */
+  readonly run: number;
+  readonly moves: readonly Move[];
+  /** The pile of every case that was sorted, at Frank's and at Nora's. */
+  readonly piles: Readonly<Partial<Record<string, string>>>;
+  /** Times played to the end. */
+  readonly finished: number;
+  readonly best: { readonly now: number | null; readonly later: number | null };
+}
+
 /**
  * Opened with "?visit" in the address, as in the link on a CV. Every level is open and no mission is asked for.
  * A visit has its own save, so it never mixes with the player's real progress.
@@ -163,6 +177,7 @@ export interface Progress {
   readonly firm: FirmWork;
   readonly debug: DebugWork;
   readonly morning: MorningWork;
+  readonly weeks: WeeksWork;
   /** Tours that the player has finished or closed. They do not start by themselves again. */
   readonly toured: readonly TourId[];
   readonly hints: Readonly<Partial<Record<HintId, HintWork>>>;
@@ -205,6 +220,7 @@ export const newGame: Progress = {
     run: 0, watched: [], piles: {}, surprise: null, claim: null, proof: [], pledge: null, signed: false,
     build: { reader: null, unsure: null, safety: null }, live: false, bad: 0, solved: [], best: { money: null, hourly: null },
   },
+  weeks: { run: 0, moves: [], piles: {}, finished: 0, best: { now: null, later: null } },
   toured: [],
   hints: {},
   passed: [],
@@ -215,12 +231,14 @@ export const newGame: Progress = {
 /**
  * Version 1 had only two levels, version 2 did not have the days at Frank's, version 3 had no contracts,
  * version 4 had no crisis, no deal and no firm, version 5 had no broken programs, version 6 had no help,
- * version 7 had no morning at Frank's.
+ * version 7 had no morning at Frank's, version 8 had no first four weeks.
  */
 export function migrateGame(saved: unknown, version: number): Progress {
-  if (version >= 8) return saved as Progress;
-  if (version === 7) return { ...(saved as Progress), morning: newGame.morning };
-  const game = { ...migrateToSix(saved, version), morning: newGame.morning };
+  const { morning, weeks } = newGame;
+  if (version >= 9) return saved as Progress;
+  if (version === 8) return { ...(saved as Progress), weeks };
+  if (version === 7) return { ...(saved as Progress), morning, weeks };
+  const game = { ...migrateToSix(saved, version), morning, weeks };
   // Nobody needs a tour of a screen they have already used.
   const known: Readonly<Record<TourId, boolean>> = {
     llm: game.coldAnswer !== null && game.hotAnswer !== null,
@@ -232,6 +250,7 @@ export function migrateGame(saved: unknown, version: number): Progress {
     contract: Object.keys(game.contracts).length > 0,
     debug: Object.values(game.debug.best).some((best) => best !== null),
     morning: false,
+    weeks: false,
   };
   return { ...game, toured: TOURS.filter((id) => known[id]), hints: {} };
 }
@@ -254,7 +273,7 @@ function migrateToSix(saved: unknown, version: number): Progress {
 
 /** Saved in this browser only. */
 export const useGame = create<Progress>()(
-  persist(() => newGame, { name: isVisit ? 'agentopolis-visit' : 'agentopolis', version: 8, migrate: migrateGame }),
+  persist(() => newGame, { name: isVisit ? 'agentopolis-visit' : 'agentopolis', version: 9, migrate: migrateGame }),
 );
 
 export const updateGame = (change: Partial<Progress>) => useGame.setState(change);
@@ -493,4 +512,22 @@ export const anotherMorning = (same: boolean) => {
   const end = finished(useGame.getState().morning);
   if (!same || end?.proof.kept) forgetHints('morning');
   updateMorning(({ run, solved, best }) => ({ ...newGame.morning, run: run + (same ? 0 : 1), solved, best }));
+};
+
+/** One more decision in the first four weeks. The last Friday writes down the records. */
+export const decideWeek = (move: Move) =>
+  useGame.setState(({ weeks }) => {
+    const next = apply(firmOf(weeks), move);
+    if (!next) return {};
+    const { now, later } = weeks.best;
+    const end = isOver(next) ? resultOf(next) : null;
+    return { weeks: { ...weeks, moves: [...weeks.moves, move], ...(end ? { finished: weeks.finished + 1, best: { now: higher(now, end.now), later: higher(later, end.later) } } : {}) } };
+  });
+
+export const sortCase = (id: string, pile: string) => useGame.setState(({ weeks }) => ({ weeks: { ...weeks, piles: { ...weeks.piles, [id]: pile } } }));
+
+/** The same four weeks from the start, or the next ones with other problems. */
+export const newWeeks = (same: boolean) => {
+  if (!same) forgetHints('weeks');
+  useGame.setState(({ weeks: { run, finished, best } }) => ({ weeks: { ...newGame.weeks, run: run + (same ? 0 : 1), finished, best } }));
 };

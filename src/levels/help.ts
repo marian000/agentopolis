@@ -3,7 +3,7 @@ import type { ContractId } from './contracts/contract';
 
 /** Help that the player can ask for. Tours explain the controls of a screen, hints help with one puzzle. */
 
-export const TOURS = ['llm', 'router', 'context', 'library', 'agent', 'evals', 'contract', 'debug', 'morning'] as const;
+export const TOURS = ['llm', 'router', 'context', 'library', 'agent', 'evals', 'contract', 'debug', 'morning', 'weeks'] as const;
 export type TourId = (typeof TOURS)[number];
 
 export interface TourStep {
@@ -79,10 +79,16 @@ export const tours: Readonly<Record<TourId, readonly TourStep[]>> = {
     { at: 'notes', side: 'left', title: 'Notes write themselves', text: 'Follow somebody until 10:00 and you get a note. Later, Frank believes only what is in your notes.' },
     { at: 'open', side: 'above', title: 'Then look closer', text: 'Five times somebody had a question. Here you read all five. You can come back at any time.' },
   ],
+  weeks: [
+    { at: 'money', side: 'below', title: 'Money and hours', text: 'You start with $0 and 30 hours a week. Watching, meeting, building and testing all take hours.' },
+    { at: 'coming', side: 'left', title: 'What is coming', text: 'The next four weeks, as far as they are agreed today. The first rent is due in week 5.' },
+    { at: 'jobs', side: 'above', title: 'Two possible clients', text: 'Each card says what comes next and how many hours it takes. You can also click a name on the map.' },
+    { at: 'end', side: 'above', title: 'End the week', text: 'Hours that you did not use go to odd jobs, $7 each. After four weeks you see where your promises lead.' },
+  ],
 };
 
 /** Level 6 has two puzzles, because Frank changes his mind in the middle. */
-export type HintId = 'llm' | 'router' | 'context' | 'library' | 'agent' | 'evals' | 'evals-wish' | 'morning' | ContractId | BugId;
+export type HintId = 'llm' | 'router' | 'context' | 'library' | 'agent' | 'evals' | 'evals-wish' | 'morning' | 'weeks' | ContractId | BugId;
 
 export interface Hints {
   /** Where to look. */
@@ -189,6 +195,17 @@ export const hints: Readonly<Record<HintId, Hints>> = {
       alone: 'It has never seen the car, and somebody will drive off with it.',
     },
   },
+  weeks: {
+    look: 'Open the cases of a visit and see where the minutes went. Most of them have the same reason, and the owner does not know it.',
+    ask: 'What does an hour for this client bring you, next to an hour of odd jobs? Count the weeks after the start too.',
+    not: {
+      search: 'Nora would buy it today, without a question. But what took her the most time?',
+      robot: 'Frank would buy it today, without a question. What does it say to somebody whose brakes feel soft?',
+      open: 'It sounds kind, and it sells well. Then the phone rings, and every week it rings more.',
+      untested: 'Agents work fast and leave something in. Either you find it, or a customer does.',
+      free: 'It is done in one day. After that, somebody has to look after it every week.',
+    },
+  },
   search: {
     look: 'Follow the question about BX-204, then click the buildings on the map. One of them tells you what such a code means to it.',
     ask: 'The right page was found, but never read. Is that a mistake of the model, or of the list it got?',
@@ -273,6 +290,13 @@ export const ideas: Readonly<Partial<Record<HintId, Readonly<Record<string, stri
     vague: 'A promise without a number',
     guess: 'Taking the more likely meaning',
     alone: 'A model that answers questions about safety',
+  },
+  weeks: {
+    search: 'A big new AI search',
+    robot: 'An AI receptionist',
+    open: 'A promise to come at any time',
+    untested: 'A start without a test',
+    free: 'Extra work for free',
   },
   llm: { mixed: 'A new temperature in the middle of an answer', middle: 'A temperature in between' },
   router: { small: 'Only the small model', large: 'Only the large model', both: 'Both models, without sorting' },

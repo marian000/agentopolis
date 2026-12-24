@@ -1220,8 +1220,10 @@ details[open] > summary {
   align-items: center;
   gap: 16px 24px;
 }
-.frank-card img {
+.frank-card img,
+.frank-card .portrait {
   width: 84px;
+  height: auto;
   border-radius: 22px;
 }
 .frank-card > div {
@@ -2650,4 +2652,145 @@ details[open] > summary {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* The first four weeks of your own firm */
+.weeks-money {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+.weeks-last {
+  left: 24px;
+  top: 16px;
+  width: 270px;
+}
+.weeks-coming {
+  right: 24px;
+  top: 16px;
+  width: 300px;
+}
+.weeks-coming th small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+}
+.weeks-lines {
+  margin: 0;
+  font-size: 15px;
+}
+.weeks-lines > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.weeks-lines dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.weeks-job .row {
+  flex-wrap: nowrap;
+  gap: 8px 14px;
+}
+.weeks-job .row > div {
+  min-width: 0;
+}
+.weeks-job img,
+.weeks-job .portrait,
+.weeks .frank-says .portrait {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+}
+.weeks-job.chosen h2 {
+  text-decoration: underline;
+  text-decoration-color: var(--yellow);
+  text-decoration-thickness: 4px;
+}
+.weeks-scene .garage {
+  position: static;
+  display: block;
+  container-type: normal;
+}
+.weeks-scene .garage-stage {
+  width: 100%;
+}
+.weeks-cases li > button span {
+  min-width: 128px;
+}
+.weeks-cases .pile-0 {
+  background: #bfe4ff;
+}
+.weeks-cases .pile-1 {
+  background: #c4f0d3;
+}
+.weeks-cases .pile-2 {
+  background: #e3d3ff;
+}
+.weeks-contract {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.weeks-contract dt {
+  font-weight: 700;
+}
+.weeks-contract dd {
+  margin: 0;
+}
+.weeks progress {
+  width: 100%;
+  height: 18px;
+  accent-color: #17805a;
+}
+.weeks-bills {
+  font-variant-numeric: tabular-nums;
+}
+.weeks .firm-clients {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+}
+.weeks-scene .morning-controls {
+  flex: none;
+}
+.weeks-scene .garage-label {
+  padding: 2px 8px;
+  font-size: 12px;
+}
+.weeks-cases {
+  gap: 6px;
+}
+.weeks-cases li > button {
+  min-height: 42px;
+  padding: 3px 14px;
+}
+.weeks-cases li > div {
+  gap: 3px;
+  padding-bottom: 8px;
+}
+.weeks .day-head h1 {
+  font-size: 22px;
+}
+.weeks .foot {
+  flex-flow: row wrap;
+  align-items: center;
+}
+.weeks .foot p {
+  flex: 1 1 240px;
+}
+.weeks .card > .frank-says {
+  flex: none;
+}
+.weeks-lines dd,
+.weeks-coming td {
+  white-space: nowrap;
+}
+.weeks-coming .evidence :is(th, td) {
+  padding-left: 0;
+}
+.weeks-bills .sum > * {
+  border-top: 3px solid var(--ink);
 }

@@ -74,4 +74,4 @@ Modelul mic aduce cei mai mulți bani, lista cei mai mulți bani pe oră. `src/l
 
 - Problema de luni (elevatorul mai rapid, mașina nebifată) e doar întrebată la final. Se joacă abia în versiunea 3.
 - Cele două dimineți vin mereu în aceeași ordine.
-- Banii nu merg încă la o firmă a jucătorului. Legătura vine în versiunea 2.
+- Banii din dimineața asta nu trec mai departe. Versiunea 2, [primele patru săptămâni](../plan/simulator.md#cum-a-ieșit-versiunea-2), pornește din nou de la 0 $.

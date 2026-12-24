@@ -11,14 +11,14 @@ const DEEP = 5.6;
 const DESK = { left: 1.2, right: 2.9 };
 
 /** A rectangle on the back wall, or on the left one. */
-const Back = ({ x, z, fill }: { x: readonly [number, number]; z: readonly [number, number]; fill: string }) => (
+export const Back = ({ x, z, fill }: { x: readonly [number, number]; z: readonly [number, number]; fill: string }) => (
   <Face at={[[x[0], 0, z[0]], [x[1], 0, z[0]], [x[1], 0, z[1]], [x[0], 0, z[1]]]} fill={fill} />
 );
-const Left = ({ y, z, fill }: { y: readonly [number, number]; z: readonly [number, number]; fill: string }) => (
+export const Left = ({ y, z, fill }: { y: readonly [number, number]; z: readonly [number, number]; fill: string }) => (
   <Face at={[[0, y[0], z[0]], [0, y[1], z[0]], [0, y[1], z[1]], [0, y[0], z[1]]]} fill={fill} />
 );
 
-const at = (x: number, y: number, z = 0) => {
+export const at = (x: number, y: number, z = 0) => {
   const spot = place(x, y, z);
   return `translate(${spot.x.toFixed(1)} ${spot.y.toFixed(1)})`;
 };
@@ -39,7 +39,7 @@ function Car({ x, y, z, colors }: { x: number; y: number; z: number; colors: typ
 }
 
 /** Seen from the front, standing at 0, 0. */
-function Figure({ shirt, skin = '#F0B88A', children }: { shirt: string; skin?: string; children: ReactNode }) {
+export function Figure({ shirt, skin = '#F0B88A', children }: { shirt: string; skin?: string; children: ReactNode }) {
   return (
     <>
       <ellipse cy="2" rx="17" ry="7" fill={INK} opacity=".16" />

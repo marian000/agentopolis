@@ -290,12 +290,40 @@ O tură e o săptămână în oraș. Când vizitezi pe cineva sau se strică cev
 Fiecare se joacă singură și merită jucată singură.
 
 - [ ] **1. Întreruperea.** Doar Frank. Privești, găsești cauza, legi cele două foi, adaugi modelul mic pentru mesajele libere, arăți diferența, iei banii. *Construită pe 24 decembrie 2026, cu cifrele în [wireframe-ul dimineții](../design/wireframe-morning.md#cum-a-ieșit-în-joc).*
-- [ ] **2. Clientul nepotrivit.** Frank și Nora, patru săptămâni, de la 0 $. Alegi pe cine vizitezi, vinzi, negociezi sau refuzi.
+- [ ] **2. Clientul nepotrivit.** Frank și Nora, patru săptămâni, de la 0 $. Alegi pe cine vizitezi, vinzi, negociezi sau refuzi. *Construită pe 24 decembrie 2026, cu cifrele [mai jos](#cum-a-ieșit-versiunea-2).*
 - [ ] **3. Ieri mergea.** Afacerile se schimbă. Cercetezi, dai înapoi, repari. Contractele vechi te ajung.
 - [ ] **4. Concediul.** Angajezi, delegi, refolosești instalări. Capitolul 1 complet.
 - [ ] **5. Ce fel de firmă?** Un an întreg, cei opt clienți, cele trei drumuri și propriul model.
 
 **Semnul de oprire:** intri în garaj, ignori ce se întâmplă și cauți direct meniul de automatizări. Dacă privitul nu schimbă ce vinzi, ideea nu merge și nu se construiește versiunea 2.
+
+### Cum a ieșit versiunea 2
+
+„Primele tale patru săptămâni” (`#/weeks`). Toate cifrele sunt inventate.
+
+**Săptămâna are 30 de ore.** Vizita ia 4, întâlnirea 4, testul 3, repararea greșelii 2. Construitul ia între 12 și 26 de ore și se poate împărți pe două săptămâni. Orele rămase merg la munci mărunte, cu 7 $ ora. Chiria de 250 $ vine din săptămâna 5. După săptămâna 4 nu mai hotărăști nimic, iar aceleași promisiuni merg până în săptămâna 12.
+
+**Ce vinzi se schimbă după ce vezi.** Patronii cumpără fără întrebări ce au cerut ei: Frank un recepționer AI, Nora o căutare AI nouă. Pentru orice altceva cer dovada, adică toate cazurile de la vizită sortate corect. Cauza se schimbă la fiecare joc:
+
+| Jocul | La Frank | La Nora | Ce o ajută pe Nora |
+|---|---|---|---|
+| 1 | Încape? | Codul e scris altfel în fiecare catalog | Cod obișnuit, fără AI |
+| 2 | E gata? | Piesa e găsită, dar nu scrie dacă e pe stoc | O listă gratis: „nu ai nevoie de mine” |
+| 3 | Încape? | Clientul nu are cod, doar cuvinte | Căutare după sens, cu un model mic |
+
+**Clientul nepotrivit** iese din prețul orei. La „sună-mă oricând”, telefonul ia 2, 4, apoi 6 ore pe săptămână, iar ora pentru acel client ajunge cam cât o muncă măruntă.
+
+| Jocul | Cea mai bună firmă la săptămâna 4 | Ajunge la săptămâna 12 | Cea mai bună la săptămâna 12 |
+|---|---|---|---|
+| 1 | 1.182 $, preț mare și „sună-mă oricând” | 523 $, pierde 56 $ pe săptămână | 1.341 $ (1.125 $ la săptămâna 4) |
+| 2 | 1.182 $, la fel | 523 $, pierde 56 $ pe săptămână | 1.140 $ (1.044 $ la săptămâna 4) |
+| 3 | 1.185 $, la fel | 719 $, pierde 60 $ pe săptămână | 1.357 $ (1.117 $ la săptămâna 4) |
+
+Fără niciun client: 840 $ la săptămâna 4, 520 $ la săptămâna 12, iar banii ajung până în săptămâna 25.
+
+**Ce se strică are un semn înainte.** Testul arată greșeala lăsată de agenți și răspunsul periculos al recepționerului. Contractul spune că patronul numără din nou după trei săptămâni.
+
+**Simplificat:** ambii patroni au mereu timp, un test găsește mereu greșeala, un refuz nu costă nimic, iar cele trei jocuri vin mereu în aceeași ordine. `src/levels/weeks.test.ts` joacă toate planurile, 14.504 pentru fiecare joc.
 
 ## 16. Unde ne-am contrazis
 

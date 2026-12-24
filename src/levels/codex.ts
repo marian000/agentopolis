@@ -2,7 +2,7 @@ import type { PlayableLevel } from '../game/store';
 import type { ContractId } from './contracts/contract';
 import type { Day } from './frank-week';
 
-export type LiveJob = 'incident' | 'deal' | 'firm' | 'debug' | 'morning';
+export type LiveJob = 'incident' | 'deal' | 'firm' | 'debug' | 'morning' | 'weeks';
 
 export interface CodexTerm {
   readonly term: string;
@@ -71,4 +71,7 @@ export const codex: readonly CodexTerm[] = [
   { term: 'Timeout', live: 'debug', explanation: 'How long a program waits for an answer before it gives up. Too short loses good answers, too long makes everybody wait.' },
   { term: 'Baseline', live: 'morning', explanation: 'What you counted before you changed anything. Without it, nobody can prove that you helped.' },
   { term: 'Structured output', live: 'morning', explanation: 'An answer in a fixed form, such as one name from a list, so that ordinary code can use it.' },
+  { term: 'Normalization', live: 'weeks', explanation: 'Writing the same thing in one way before you compare it, such as every code without spaces and in capitals.' },
+  { term: 'Scope creep', live: 'weeks', explanation: 'Small extra wishes that nobody pays for. Each one looks tiny, and each one has to be looked after.' },
+  { term: 'Opportunity cost', live: 'weeks', explanation: 'What the same hour could have brought somewhere else. A client that pays can still be too expensive.' },
 ];

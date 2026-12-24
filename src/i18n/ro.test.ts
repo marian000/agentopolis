@@ -11,6 +11,7 @@ import { agentReport, dayStory, frankTime, questionStory, replayStory, visitStor
 import { customers, DAYS, fixInfo, questionInfo, ruleInfo, toolInfo } from '../levels/frank-week';
 import { quarterStory } from '../levels/incident';
 import { CLAIMS, frankSays, gusSays, NOTES, noteText, pledgeNote, proofStory, readText, sayText, sheetInfo, sheetStory, pileStory, tripInfo } from '../levels/morning';
+import { contractOf, endStory, lineText, noraPiles, ownerSays, proofText, searchInfo, slipText, startStory, stopNames, stopSays, testRows, wishNames, wishNote } from '../levels/weeks';
 import type { QuestionId, ToolId } from '../sim/bill';
 import { hoursLeft, runJob } from '../sim/contracts/contract';
 import { BUGS, bugRules, runMessage } from '../sim/debug';
@@ -20,6 +21,7 @@ import { emptyPlan, FIRM_CLIENTS, MONTHS, MOVES, nextBill, type FirmPlan } from 
 import { CAUSES, HOTEL_MOVES, playQuarter, startIncident, TEAM_MOVES } from '../sim/incident';
 import { isSurprise, mornings, PILES, PLEDGES, PROBLEMS, playMorning, tryOut, type FullBuild } from '../sim/morning';
 import type { FixId } from '../sim/release';
+import { castOf, check, play, PRICES, reply, resultOf, searchesOf, SHOPS, SUPPORTS, testsOf, waresOf, ways, WISHES, type Move } from '../sim/weeks';
 import { allTexts } from './extract';
 import dictionary from './ro';
 import { find, setDictionary } from './translate';
@@ -154,5 +156,46 @@ describe('texts put together by the code', () => {
     });
     expect(unknown(texts)).toEqual([]);
     expect(say('Oil change: 1 hour on the lift. It fits.')).toBe('Schimb de ulei: 1 oră pe elevator. Încape.');
+  });
+
+  it('knows every story of the first four weeks', () => {
+    const texts = [0, 1, 2].flatMap((run) => {
+      const cast = castOf(run);
+      const searches = [...searchesOf(cast.nora), ...testsOf(cast.nora)];
+      const right = Object.fromEntries(searchesOf(cast.nora).map(({ id, kind }) => [id, kind]));
+      return [
+        ...searches.flatMap(({ id, kind }) => [searchInfo[id]!.text, searchInfo[id]!.typed, ...ways[kind].map(({ stop, minutes }) => `${stopNames[stop]}, ${minutes} min: ${stopSays(id, stop)}`)]),
+        noraPiles(cast, {}), noraPiles(cast, right), ...searchesOf(cast.nora).map(({ id }) => noraPiles(cast, { ...right, [id]: 'else' })),
+        ...SHOPS.flatMap((shop) => [
+          proofText(shop, cast),
+          ...(['first', 'second', 'advice', 'weekly', 'wish', 'slip', 'back', 'refund', 'odd', 'rent'] as const).map((id) => lineText(id, shop)),
+          ...waresOf[shop].flatMap((ware) => [
+            slipText(cast, ware).seen, slipText(cast, ware).met,
+            ...testRows(shop, cast, ware, check(cast, ware, 'new').solved).flatMap(({ text, said }) => [text, said]),
+            ...PRICES.flatMap((price) => SUPPORTS.flatMap((support) => {
+              const offer = { ware, price, support };
+              const act = (...todo: ('visit' | 'meet' | 'build' | 'test' | 'fix' | 'launch' | 'end')[]): Move[] => todo.map((one) => (one === 'end' ? { do: one } : { do: one, shop }));
+              const sign: Move = { do: 'sign', shop, offer, proof: true };
+              const hasty = [...act('visit', 'meet'), sign, ...act('build', 'end', 'build', 'launch')];
+              const careful = [...act('visit', 'meet'), sign, ...act('build', 'end', 'build', 'test', 'fix', 'launch')];
+              const firms = [hasty, careful, [...careful, ...act('end')], [...careful, ...act('end', 'end')], [...careful, ...act('end', 'end', 'end')], [...hasty, ...act('end', 'end', 'end')], act('end', 'end', 'end', 'end')].map((moves) => play(run, moves));
+              return [
+                ...contractOf(shop, cast, offer).flat(),
+                ...[true, false].map((proof) => ownerSays(shop, cast, offer, reply(cast, shop, offer, proof))),
+                ...firms.flatMap((firm) => {
+                  const story = startStory(shop, firm);
+                  const end = endStory(firm, resultOf(firm));
+                  return [...(story ? told(story) : []), ...told(end), end.think];
+                }),
+              ];
+            })),
+          ]),
+        ]),
+      ];
+    });
+    expect(unknown([...texts, ...WISHES.flatMap((one) => [wishNames[one], wishNote(one)])])).toEqual([]);
+    expect(say('$300? For that money I want to call you whenever I like. Or we say $240.')).toBe('300 $? La banii ăștia vreau să te sun când vreau eu. Sau zicem 240 $.');
+    expect(say('Nothing found. The page writes it bx 204.')).toBe('Nimic găsit. Pagina îl scrie bx 204.');
+    expect(say('City Parts, 2 min: Nothing found.')).toBe('City Parts, 2 min: Nimic găsit.');
   });
 });

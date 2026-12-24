@@ -56,3 +56,6 @@ Cele 50 de cartonașe, cu textul exact din joc. Un termen se deblochează la niv
 | Timeout | Willow Vet | How long a program waits for an answer before it gives up. Too short loses good answers, too long makes everybody wait. |
 | Baseline | A morning at Frank's | What you counted before you changed anything. Without it, nobody can prove that you helped. |
 | Structured output | A morning at Frank's | An answer in a fixed form, such as one name from a list, so that ordinary code can use it. |
+| Normalization | Your first four weeks | Writing the same thing in one way before you compare it, such as every code without spaces and in capitals. |
+| Scope creep | Your first four weeks | Small extra wishes that nobody pays for. Each one looks tiny, and each one has to be looked after. |
+| Opportunity cost | Your first four weeks | What the same hour could have brought somewhere else. A client that pays can still be too expensive. |

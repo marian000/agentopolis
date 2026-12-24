@@ -55,7 +55,8 @@ export function useMorningClock(start: number, onTime?: (time: number) => void) 
 
 export type MorningClock = ReturnType<typeof useMorningClock>;
 
-export function Controls({ clock: { time, isPlaying, move, toggle }, trips }: { clock: MorningClock; trips: readonly Trip[] }) {
+/** `trips`: when something starts, and how long it takes until there is something to see. */
+export function Controls({ clock: { time, isPlaying, move, toggle }, trips, next: nextName = 'Jump to the next question' }: { clock: MorningClock; trips: readonly Pick<Trip, 'at' | 'wait'>[]; next?: string }) {
   const next = trips.find(({ at }) => at > time);
   return (
     <div className="morning-controls" data-tour="clock">
@@ -68,7 +69,7 @@ export function Controls({ clock: { time, isPlaying, move, toggle }, trips }: { 
         <b>{clockText(time)}</b>
       </label>
       <button type="button" className="button pale" onClick={() => move(next ? next.at + 1.5 + next.wait : END)}>
-        {next ? 'Jump to the next question' : 'Jump to 10:00'}
+        {next ? nextName : 'Jump to 10:00'}
       </button>
     </div>
   );
