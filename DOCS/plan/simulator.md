@@ -293,7 +293,7 @@ Fiecare se joacă singură și merită jucată singură.
 - [ ] **2. Clientul nepotrivit.** Frank și Nora, patru săptămâni, de la 0 $. Alegi pe cine vizitezi, vinzi, negociezi sau refuzi. *Construită pe 24 decembrie 2026, cu cifrele [mai jos](#cum-a-ieșit-versiunea-2).*
 - [ ] **3. Ieri mergea.** Afacerile se schimbă. Cercetezi, dai înapoi, repari. Contractele vechi te ajung. *Construită pe 24 decembrie 2026 după [wireframe](../design/wireframe-yesterday.md), cu cifrele [mai jos](#cum-a-ieșit-versiunea-3).*
 - [ ] **4. Concediul.** Angajezi, predai munca și pleci cinci zile. Capitolul 1 complet. *Construită pe 24 decembrie 2026 după [plan](../design/wireframe-holiday.md), cu cifrele [mai jos](#cum-a-ieșit-versiunea-4). Refolosirea unei instalări a trecut la versiunea 5.*
-- [ ] **5. Ce fel de firmă?** Un an întreg, cei opt clienți, cele trei drumuri și propriul model.
+- [ ] **5. Ce fel de firmă?** Un an întreg, cei opt clienți, cele trei drumuri și propriul model. *Prea mult deodată. Propunerea nouă o împarte în versiunile 5–10: [capitolul 2](chapter-2.md).*
 
 **Semnul de oprire:** intri în garaj, ignori ce se întâmplă și cauți direct meniul de automatizări. Dacă privitul nu schimbă ce vinzi, ideea nu merge și nu se construiește versiunea 2.
 
