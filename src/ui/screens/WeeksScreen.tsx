@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { canDo, casesIn, firmOf, hasProof, hoursOf, nextFor, roomsOf, weeksIdeas, type Next, type Room } from '../../game/weeks';
-import { decideWeek, newWeeks, sortCase, useGame, type MorningWork, type WeeksWork } from '../../game/store';
+import { answerPhone, decideWeek, newWeeks, sortCase, useGame, type MorningWork, type WeeksWork } from '../../game/store';
 import { gusSays, people, pileNames, pileStory, tripInfo } from '../../levels/morning';
 import {
   contractOf, endStory, kindNames, lineText, noraLook, noraPiles, openings, ownerSays, priceInfo, proofText, searchInfo, shopInfo, slipText, startStory, stopNames, stopSays, supportInfo,
@@ -12,6 +12,7 @@ import {
   buildLeft, careOf, casesOf, check, coming, countWeek, feeOf, goalOf, hasWish, isOver, isRunning, KINDS, minutesFor, ODD_PAY, PRICES, priceOf, reply, resultOf, searchesOf, SHOPS, SUPPORTS, wares, waresOf, ways, weeklyOf, WEEKS, WISHES,
   type Firm, type Line, type Offer, type Reply, type Shop,
 } from '../../sim/weeks';
+import { callers } from '../../sim/yesterday';
 import frank from '../art/frank.svg';
 import { Portrait } from '../contracts/Portrait';
 import { useScene } from '../frank/DayFrame';
@@ -612,6 +613,16 @@ function End({ work, firm, onNew }: { work: WeeksWork; firm: Firm; onNew: () => 
           </table>
         </div>
         <p>You decided until week {WEEKS}. After that, the same promises went on.</p>
+        <div className="foot">
+          {callers(firm).length > 0 ? (
+            <>
+              <p><b>And if something changes?</b> It is Monday of week {WEEKS + 1}, and your phone rings.</p>
+              <a className="button yellow" href="#/yesterday" onClick={answerPhone}>Answer the phone</a>
+            </>
+          ) : (
+            <p>In week {WEEKS + 1} nobody calls you. That takes a client who pays every week, and a system that keeps its promise.</p>
+          )}
+        </div>
       </section>
       <section className={`card story ${story.tone}`} role="status">
         <h2>{story.title}</h2>

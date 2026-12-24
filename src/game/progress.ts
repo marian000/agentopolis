@@ -37,7 +37,7 @@ export const isContractDone = ({ contracts }: Progress, id: ContractId) => (cont
 
 const isPlayed = (best: object) => Object.values(best).some((one) => one !== null);
 
-export function isLiveDone({ incident, deal, firm, debug, morning, weeks }: Progress, job: LiveJob): boolean {
+export function isLiveDone({ incident, deal, firm, debug, morning, weeks, yesterday }: Progress, job: LiveJob): boolean {
   switch (job) {
     case 'incident':
       return incident.finished > 0;
@@ -51,6 +51,8 @@ export function isLiveDone({ incident, deal, firm, debug, morning, weeks }: Prog
       return morning.solved.length > 0;
     case 'weeks':
       return weeks.finished > 0;
+    case 'yesterday':
+      return yesterday.finished > 0;
   }
 }
 

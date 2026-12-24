@@ -10,6 +10,7 @@ import { same } from './same';
 import { screens } from './screens';
 import { weeks } from './weeks';
 import { words } from './words';
+import { yesterday } from './yesterday';
 import type { Dictionary } from '../translate';
 
 /** Romanian. Terms from AI and programming stay in English. */
@@ -26,5 +27,6 @@ const dictionary: Dictionary = {
   ...screens,
   ...weeks,
   ...words,
+  ...yesterday,
 };
 export default dictionary;

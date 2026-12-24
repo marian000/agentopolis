@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { isDayOpen, isLiveDone, isOpen, isProjectLink, isWeekOver, nextLevel, starsFor } from './progress';
 import { lossOf, partOf } from './live';
+import { exampleMoves } from './yesterday';
 import {
-  acceptCounter, anotherMorning, ask, backToCode, callAgain, chooseBuild, chooseRepair, closeDay, closeMonth, decide, decideWeek, goLive, LEVELS, meetAgain, migrateGame, newGame, newWeeks, noteSurprise, openBug, openClinic, planDay, planFirm, playLater, playSnow, prepare, propose, reopenDay, restartFirm,
+  acceptCounter, anotherMorning, answerPhone, ask, backToCode, callAgain, chooseBuild, chooseRepair, closeDay, closeMonth, decide, decideCall, decideWeek, goLive, LEVELS, meetAgain, migrateGame, newGame, newWeeks, nextCall, noteSurprise, openBug, openClinic, planDay, planFirm, playLater, playSnow, prepare, propose, reopenDay, restartFirm,
   restartWeek, shakeHands, sortCase, sortQuestion, tellFrank, tryAgain, useGame, walkAway, watchedPerson, watchRehearsal, type Progress,
 } from './store';
 
@@ -65,7 +66,9 @@ it('keeps a save from the version with two levels', () => {
   expect(migrateGame({ ...beforeMorning, toured: ['debug'] }, 7)).toEqual({ ...newGame, morning, toured: ['debug'] });
   const { weeks, ...beforeWeeks } = newGame;
   expect(migrateGame({ ...beforeWeeks, toured: ['morning'] }, 8)).toEqual({ ...newGame, weeks, toured: ['morning'] });
-  expect(migrateGame(newGame, 9)).toBe(newGame);
+  const { yesterday, ...beforeYesterday } = newGame;
+  expect(migrateGame({ ...beforeYesterday, toured: ['weeks'] }, 9)).toEqual({ ...newGame, yesterday, toured: ['weeks'] });
+  expect(migrateGame(newGame, 10)).toBe(newGame);
 });
 
 it('opens every level for a visitor and never asks for a mission', () => {
@@ -285,4 +288,39 @@ describe('the first four weeks', () => {
     expect(work()).toEqual({ ...newGame.weeks, run: 1 });
     expect(useGame.getState().hints.weeks?.open).toBe(0);
   });
+});
+
+it('takes the four weeks of the player into the call, and keeps what was found', () => {
+  useGame.setState(newGame);
+  const state = () => useGame.getState().yesterday;
+  answerPhone();
+  expect(state().firm).toBeNull();
+  for (const move of exampleMoves) decideWeek(move);
+  answerPhone();
+  expect(state().firm).toEqual({ run: 0, moves: exampleMoves });
+
+  decideCall({ do: 'start' });
+  expect(state().steps).toEqual([]);
+  decideCall({ do: 'take', fix: 'move' });
+  // The same phone call goes on, also when the player comes back from the end of the four weeks.
+  answerPhone();
+  expect(state().steps).toHaveLength(1);
+  decideCall({ do: 'pilot', rule: { quick: 8, wrong: 0, checking: 20 } });
+  decideCall({ do: 'start' });
+  expect(state()).toMatchObject({ finished: 1, solved: ['screen'] });
+  decideCall({ do: 'off' });
+  expect(state().finished).toBe(1);
+  expect(isLiveDone(useGame.getState(), 'yesterday')).toBe(true);
+
+  nextCall(true);
+  expect(state()).toMatchObject({ run: 0, steps: [], solved: ['screen'] });
+  nextCall(false);
+  decideCall({ do: 'off' });
+  expect(state()).toMatchObject({ run: 1, finished: 2, solved: ['screen'] });
+  expect(state().firm).toEqual({ run: 0, moves: exampleMoves });
+
+  // Four other weeks are another firm, so another call.
+  newWeeks(false);
+  answerPhone();
+  expect(state().firm).toEqual({ run: 0, moves: exampleMoves });
 });

@@ -4,7 +4,7 @@ import { BENCH, catalogs, noraAt, stopSpots } from '../../map/weeks';
 import type { Search } from '../../sim/weeks';
 import { noraLook, stopNames, stopShort } from '../../levels/weeks';
 import { Box, Face, Flat, palette, Shadow } from '../frank/shapes';
-import { at, Back, Figure, Left } from '../morning/Garage';
+import { at, Back, Figure, Left, Phone } from '../morning/Garage';
 
 const INK = '#12163A';
 const HIGH = 112;
@@ -21,7 +21,7 @@ const Bike = ({ color }: { color: string }) => (
   </g>
 );
 
-const nora = (
+export const nora = (
   <Figure shirt={noraLook.shirt} skin={noraLook.skin}>
     <circle cy="-75" r="6" fill={noraLook.hair} />
     <path d="M-12 -59q2 -13 12 -13t12 13z" fill={noraLook.hair} />
@@ -30,7 +30,7 @@ const nora = (
 
 const headers = { city: '#FFD02E', nordic: '#7CC6F5', velo: '#A97BFF' } as const;
 
-const room = (
+export const bikeRoom = (
   <>
     <Face at={[[0, DEEP], [10, DEEP], [10, DEEP, -22], [0, DEEP, -22]]} fill="#9FB2E4" />
     <Face at={[[10, 0], [10, DEEP], [10, DEEP, -22], [10, 0, -22]]} fill="#8BA0D8" />
@@ -64,17 +64,15 @@ const room = (
   </>
 );
 
-const phoneAt = place(1.75, 2.75, 32);
-const counter = (
+export const counter = (
   <>
     <Shadow area={[0.95, 2.35, 2.7, 3.1]} />
     <Box area={[0.95, 2.35, 2.7, 3.1]} height={32} colors={['#fff', '#59CF9C', '#17805A']} />
-    <rect x={phoneAt.x - 13} y={phoneAt.y - 10} width="26" height="11" rx="4" fill="#FF5D47" />
-    <rect x={phoneAt.x - 15} y={phoneAt.y - 16} width="30" height="7" rx="3.5" fill="#C93A2B" />
+    <Phone x={1.75} y={2.75} z={32} />
   </>
 );
 
-const bikes = (
+export const bikes = (
   <>
     <Box area={[7.45, 3.75, 7.6, 3.9]} height={40} colors={palette.navy} />
     <g transform={at(7.55, 4.25)}>
@@ -98,7 +96,7 @@ export function BikeShop({ searches, time }: { searches: readonly Search[]; time
     <div className="garage">
      <div className="garage-stage">
       <svg viewBox={`${GARAGE.x} ${GARAGE.y} ${GARAGE.width} ${GARAGE.height}`} role="img" aria-label="Inside the bike shop. Nora repairs a bike. Three screens hang on the wall, one for each catalog, and a phone stands on the counter.">
-        {room}
+        {bikeRoom}
         {!isInFront && walker}
         {counter}
         {bikes}

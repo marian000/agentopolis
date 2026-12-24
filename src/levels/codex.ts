@@ -2,7 +2,7 @@ import type { PlayableLevel } from '../game/store';
 import type { ContractId } from './contracts/contract';
 import type { Day } from './frank-week';
 
-export type LiveJob = 'incident' | 'deal' | 'firm' | 'debug' | 'morning' | 'weeks';
+export type LiveJob = 'incident' | 'deal' | 'firm' | 'debug' | 'morning' | 'weeks' | 'yesterday';
 
 export interface CodexTerm {
   readonly term: string;
@@ -74,4 +74,7 @@ export const codex: readonly CodexTerm[] = [
   { term: 'Normalization', live: 'weeks', explanation: 'Writing the same thing in one way before you compare it, such as every code without spaces and in capitals.' },
   { term: 'Scope creep', live: 'weeks', explanation: 'Small extra wishes that nobody pays for. Each one looks tiny, and each one has to be looked after.' },
   { term: 'Opportunity cost', live: 'weeks', explanation: 'What the same hour could have brought somewhere else. A client that pays can still be too expensive.' },
+  { term: 'Adoption', live: 'yesterday', explanation: 'How much people really use what you built. A good system that nobody opens helps nobody.' },
+  { term: 'Shadow mode', live: 'yesterday', explanation: 'The new system answers next to the old way of working, and nobody acts on its answers yet. Then you compare.' },
+  { term: 'Acceptance criteria', live: 'yesterday', explanation: 'What has to be true before something may start. Write it down before you see the results.' },
 ];

@@ -204,12 +204,14 @@ export interface Job {
   readonly stopped: number | null;
   /** The owner counted again and stopped paying. */
   readonly over: boolean;
+  /** The last week the owner pays, after a call that ended badly. */
+  readonly leaves: number | null;
   /** Everything this client brought and took, for the price of an hour. */
   readonly earned: number;
   readonly spent: number;
 }
 
-export type LineId = 'first' | 'second' | 'advice' | 'weekly' | 'wish' | 'slip' | 'back' | 'refund' | 'odd' | 'rent';
+export type LineId = 'first' | 'second' | 'advice' | 'weekly' | 'wish' | 'slip' | 'back' | 'refund' | 'odd' | 'rent' | 'wrong' | 'friend';
 export interface Line {
   readonly id: LineId;
   readonly shop: Shop | null;
@@ -234,7 +236,7 @@ export interface Firm {
 }
 
 const newJob: Job = {
-  visited: false, meeting: false, deal: null, paid: 0, built: 0, slip: 'hidden', tested: false, live: null, wish: null, trouble: null, stopped: null, over: false, earned: 0, spent: 0,
+  visited: false, meeting: false, deal: null, paid: 0, built: 0, slip: 'hidden', tested: false, live: null, wish: null, trouble: null, stopped: null, over: false, leaves: null, earned: 0, spent: 0,
 };
 
 export const start = (cast: Cast): Firm => ({ cast, week: 1, hours: WEEK_HOURS, bank: 0, jobs: { frank: newJob, nora: newJob }, lines: [], bills: [] });
@@ -336,6 +338,7 @@ function endWeek(firm: Firm): Firm {
   const lines = [...next.lines, ...own.filter(({ amount }) => amount !== 0)];
   const bank = next.bank + own.reduce((sum, { amount }) => sum + amount, 0);
   next = { ...next, week: week + 1, hours: WEEK_HOURS, bank, lines: [], bills: [...next.bills, { week, lines, odd, bank }] };
+  for (const shop of SHOPS) if (next.jobs[shop].leaves === week) next = change(next, shop, { over: true });
   for (const shop of SHOPS) {
     const job = next.jobs[shop];
     // The owner counts again, and wants half of the money back if it does not do what was promised.
@@ -356,6 +359,10 @@ export function runOn(firm: Firm): Firm {
   while (next.week <= LATER) next = endWeek(next);
   return next;
 }
+
+/** Something changed at a client in week 5: the hours it took, what it cost or brought, and the last week the client pays, if it leaves. */
+export const afterCall = (firm: Firm, shop: Shop, { hours, money, leaves }: { readonly hours: number; readonly money: readonly [LineId, number]; readonly leaves: number | null }): Firm =>
+  change(firm, shop, { leaves }, hours, money);
 
 /* What the player sees coming. */
 

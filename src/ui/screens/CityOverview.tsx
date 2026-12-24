@@ -11,6 +11,7 @@ import { levelInfo } from '../../levels/level-info';
 import { noraLook } from '../../levels/weeks';
 import { currentLanguage, tr } from '../../i18n/translate';
 import { signed } from '../format';
+import { CAUSES } from '../../sim/yesterday';
 import districts from '../art/districts.svg?raw';
 import frank from '../art/frank.svg';
 import { Portrait } from '../contracts/Portrait';
@@ -51,6 +52,7 @@ export function CityOverview() {
       />
       <MorningCard />
       <WeeksCard />
+      <YesterdayCard />
       <FrankCard />
       <Contracts />
       <Live />
@@ -133,6 +135,21 @@ function MorningCard() {
 }
 
 /** Two clients, four weeks and a rent. */
+function YesterdayCard() {
+  const { steps, finished, solved } = useGame((game) => game.yesterday);
+  return (
+    <section className="card mint frank-card">
+      <Portrait name="Nora" look={noraLook} />
+      <div>
+        <h2>Week 5: it worked yesterday</h2>
+        <p>A client calls. The test is green, you changed nothing, and still the day was lost. Find out what changed, read the repair and decide when it may start again.</p>
+        {finished > 0 && <p>Reasons found: {solved.length} of {CAUSES.length}.</p>}
+      </div>
+      <LinkButton to="#/yesterday">{steps.length || finished > 0 ? 'Go on' : 'Answer the phone'}</LinkButton>
+    </section>
+  );
+}
+
 function WeeksCard() {
   const { moves, finished, best } = useGame((game) => game.weeks);
   return (

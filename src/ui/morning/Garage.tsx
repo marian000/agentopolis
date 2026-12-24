@@ -54,19 +54,19 @@ export function Figure({ shirt, skin = '#F0B88A', children }: { shirt: string; s
   );
 }
 
-const dana = (
+export const dana = (
   <Figure shirt="#7A4BD6">
     <path d="M-13 -55q-2 -19 13 -19t13 19q-5 -9 -13 -9t-13 9z" fill="#5A3420" />
     <rect x="4" y="-38" width="13" height="16" rx="2" fill="#fff" stroke={INK} strokeWidth="1.5" />
   </Figure>
 );
-const gus = (
+export const gus = (
   <Figure shirt="#E0701A" skin="#C98A5E">
     <path d="M-13 -60q1 -14 13 -14t13 14z" fill="#2B50F2" />
     <rect x="-14" y="-62" width="28" height="4" rx="2" fill="#1B37B5" />
   </Figure>
 );
-const customer = (
+export const customer = (
   <Figure shirt="#17805A">
     <path d="M-12 -59q2 -13 12 -13t12 13z" fill={INK} />
   </Figure>
@@ -74,7 +74,7 @@ const customer = (
 
 const CALENDAR_FREE = [0, 2, 5, 6, 7];
 
-const room = (
+export const room = (
   <>
     <Face at={[[0, DEEP], [10, DEEP], [10, DEEP, -22], [0, DEEP, -22]]} fill="#9FB2E4" />
     <Face at={[[10, 0], [10, DEEP], [10, DEEP, -22], [10, 0, -22]]} fill="#8BA0D8" />
@@ -113,17 +113,25 @@ const room = (
   </>
 );
 
+export function Phone({ x, y, z }: { x: number; y: number; z: number }) {
+  return (
+    <g transform={at(x, y, z)}>
+      <rect x="-13" y="-10" width="26" height="11" rx="4" fill="#FF5D47" />
+      <rect x="-15" y="-16" width="30" height="7" rx="3.5" fill="#C93A2B" />
+    </g>
+  );
+}
+
 const phoneAt = place(2.5, 2.5, 34);
-const desk = (
+/** The desk without its phone, which can move. */
+export const desk = (
   <>
     <Shadow area={[DESK.left, 2.15, DESK.right, 2.8]} />
     <Box area={[DESK.left, 2.15, DESK.right, 2.8]} height={34} colors={['#fff', '#A97BFF', '#7A4BD6']} />
     <Box area={[1.35, 2.3, 1.75, 2.55]} height={16} colors={palette.navy} base={34} />
-    <rect x={phoneAt.x - 13} y={phoneAt.y - 10} width="26" height="11" rx="4" fill="#FF5D47" />
-    <rect x={phoneAt.x - 15} y={phoneAt.y - 16} width="30" height="7" rx="3.5" fill="#C93A2B" />
   </>
 );
-const wallAndChairs = (
+export const wallAndChairs = (
   <>
     <Box area={[4.34, 0, 4.46, 3.3]} height={30} colors={palette.white} />
     {[2.9, 3.5].map((y) => (
@@ -134,7 +142,7 @@ const wallAndChairs = (
     ))}
   </>
 );
-const lift = (
+export const lift = (
   <>
     <Shadow area={[6.9, 2.6, 8.7, 3.5]} />
     {[7, 8.4].map((x) => <Box key={x} area={[x, 2.7, x + 0.14, 2.84]} height={56} colors={palette.navy} />)}
@@ -142,7 +150,7 @@ const lift = (
     {[7, 8.4].map((x) => <Box key={x} area={[x, 3.44, x + 0.14, 3.58]} height={34} colors={palette.navy} />)}
   </>
 );
-const toolbox = (
+export const toolbox = (
   <>
     <Box area={[9, 3.9, 9.6, 4.5]} height={26} colors={palette.red} />
     <Box area={[9.05, 3.95, 9.55, 4.45]} height={5} colors={['#FFD02E', '#E0A800', '#B98A00']} base={26} />
@@ -171,6 +179,7 @@ export function Garage({ problem, trips, time, hasSystem = false, onFollow }: {
           {room}
           {isBack && walker}
           {desk}
+          <Phone x={2.5} y={2.5} z={34} />
           {now.ringing && <path d={`M${phoneAt.x - 24} ${phoneAt.y - 22}q-7 -9 0 -18M${phoneAt.x + 24} ${phoneAt.y - 22}q7 -9 0 -18`} fill="none" stroke="#B3261E" strokeWidth="4" strokeLinecap="round" />}
           {hasSystem && <Box area={[1.87, 2.26, 2.12, 2.48]} height={20} colors={palette.green} base={34} />}
           {wallAndChairs}

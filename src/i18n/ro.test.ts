@@ -12,16 +12,23 @@ import { customers, DAYS, fixInfo, questionInfo, ruleInfo, toolInfo } from '../l
 import { quarterStory } from '../levels/incident';
 import { CLAIMS, frankSays, gusSays, NOTES, noteText, pledgeNote, proofStory, readText, sayText, sheetInfo, sheetStory, pileStory, tripInfo } from '../levels/morning';
 import { contractOf, endStory, lineText, noraPiles, ownerSays, proofText, searchInfo, slipText, startStory, stopNames, stopSays, testRows, wishNames, wishNote } from '../levels/weeks';
+import {
+  agentSays, bubbles, lastStory, linesOf, lookInfo, minutesText, newThing, noteFrom, oldTest, pilotCell, requestInfo, ruleNames, ruleText, viewText, yesterdayCell,
+} from '../levels/yesterday';
 import type { QuestionId, ToolId } from '../sim/bill';
 import { hoursLeft, runJob } from '../sim/contracts/contract';
 import { BUGS, bugRules, runMessage } from '../sim/debug';
 import type { Offer } from '../sim/deal';
+import type { Offer as Offer5, Shop } from '../sim/weeks';
 import type { CustomerId, RuleId } from '../sim/desk';
 import { emptyPlan, FIRM_CLIENTS, MONTHS, MOVES, nextBill, type FirmPlan } from '../sim/firm';
 import { CAUSES, HOTEL_MOVES, playQuarter, startIncident, TEAM_MOVES } from '../sim/incident';
 import { isSurprise, mornings, PILES, PLEDGES, PROBLEMS, playMorning, tryOut, type FullBuild } from '../sim/morning';
 import type { FixId } from '../sim/release';
 import { castOf, check, play, PRICES, reply, resultOf, searchesOf, SHOPS, SUPPORTS, testsOf, waresOf, ways, WISHES, type Move } from '../sim/weeks';
+import {
+  apply as applyStep, callers, CAUSES as REASONS, count, endOf as endOfCall, FIXES, flaws, LOOKS, pilotDays, pilotOf, playCall, ring, RULE_CHOICES, RULES, yesterday, type Step,
+} from '../sim/yesterday';
 import { allTexts } from './extract';
 import dictionary from './ro';
 import { find, setDictionary } from './translate';
@@ -197,5 +204,44 @@ describe('texts put together by the code', () => {
     expect(say('$300? For that money I want to call you whenever I like. Or we say $240.')).toBe('300 $? La banii ăștia vreau să te sun când vreau eu. Sau zicem 240 $.');
     expect(say('Nothing found. The page writes it bx 204.')).toBe('Nimic găsit. Pagina îl scrie bx 204.');
     expect(say('City Parts, 2 min: Nothing found.')).toBe('City Parts, 2 min: Nimic găsit.');
+  });
+
+  it('knows every story of week 5', () => {
+    const act = (shop: Shop, ware: Offer5['ware'], support: Offer5['support']): Move[] => [
+      { do: 'visit', shop }, { do: 'meet', shop }, { do: 'sign', shop, offer: { ware, support, price: 'normal' }, proof: true },
+      { do: 'build', shop }, { do: 'end' }, { do: 'build', shop }, { do: 'test', shop }, { do: 'fix', shop }, { do: 'launch', shop }, { do: 'end' }, { do: 'end' }, { do: 'end' },
+    ];
+    const firms = [0, 1, 2].flatMap((run) => SHOPS.flatMap((shop) => waresOf[shop].flatMap((ware) => (['hour', 'open'] as const).map((support) => play(run, act(shop, ware, support))))))
+      .filter((firm) => callers(firm).length > 0);
+    expect(new Set(firms.map((firm) => callers(firm)[0]))).toEqual(new Set(SHOPS));
+    const strict = { quick: 4, wrong: 4, checking: 60 };
+    const texts = firms.flatMap((firm) => REASONS.flatMap((_, run) => {
+      const call = ring(run, firm);
+      const { shop, cause } = call;
+      const again = playCall(run, firm, [{ do: 'pilot', rule: strict }, { do: 'take', fix: 'model' }]);
+      const pilots = [call, again, ...FIXES.flatMap((fix) => {
+        const back: Step[] = flaws[fix] === null ? [] : [{ do: 'send', fix, line: flaws[fix] }];
+        return [[], back].map((steps) => playCall(run, firm, [...steps, { do: 'take', fix }, { do: 'pilot', rule: strict }]));
+      })];
+      const ends = pilots.flatMap((one) => (['start', 'off'] as const).flatMap((last) => {
+        const end = applyStep(one, { do: last });
+        return end ? [{ end, result: endOfCall(end, firm) }] : [];
+      }));
+      return [
+        newThing[shop][cause],
+        ...LOOKS.flatMap((look) => [noteFrom(call, firm, look), viewText(call, look), lookInfo[shop][look].name, lookInfo[shop][look].note]),
+        viewText(call, 'call'),
+        ...oldTest(call, firm).map(({ text }) => `“${text}”`),
+        ...yesterday.flatMap((_one, i) => (['call', 'watch', 'compare'] as const).flatMap((view) => { const { small, text } = yesterdayCell(call, view, i); return [small, text]; })),
+        ...pilots.flatMap((one) => pilotDays[0]!.flatMap((_one, i) => { const { small, text } = pilotCell(one, pilotOf(one)?.outcomes ?? null, i); return [small, text]; })),
+        ...[...pilots, ...pilots.map((one) => ({ ...one, sent: [...FIXES] }))].flatMap((one) => FIXES.flatMap((fix) => [`The agent: “${agentSays(one, fix)}”`, ...linesOf(one, fix).map(({ means }) => means)])),
+        ...ends.flatMap(({ end, result }) => { const { title, text, says, think } = lastStory(end, result); return [title, text, `“${says}”`, think, minutesText(result.later.saved), minutesText(result.yesterday.saved)]; }),
+        ...Object.values(ruleNames(shop)), ...Object.values(bubbles[shop]),
+      ];
+    }));
+    expect(unknown([...texts, ...RULES.flatMap((part) => RULE_CHOICES[part].map((value) => ruleText(part, value)))])).toEqual([]);
+    expect(count(yesterday, 'none', {}).quick).toBe(12);
+    expect(requestInfo('nora', 'yesterday', 3).from).toBe('No supplier');
+    expect(say('8 of 12 times Nora worked in the new ordering screen. Your page stayed closed.')).toBe('În 8 din 12 cazuri, Nora a lucrat în noul ecran de comenzi. Pagina ta a rămas închisă.');
   });
 });

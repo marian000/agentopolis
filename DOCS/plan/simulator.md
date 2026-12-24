@@ -291,7 +291,7 @@ Fiecare se joacă singură și merită jucată singură.
 
 - [ ] **1. Întreruperea.** Doar Frank. Privești, găsești cauza, legi cele două foi, adaugi modelul mic pentru mesajele libere, arăți diferența, iei banii. *Construită pe 24 decembrie 2026, cu cifrele în [wireframe-ul dimineții](../design/wireframe-morning.md#cum-a-ieșit-în-joc).*
 - [ ] **2. Clientul nepotrivit.** Frank și Nora, patru săptămâni, de la 0 $. Alegi pe cine vizitezi, vinzi, negociezi sau refuzi. *Construită pe 24 decembrie 2026, cu cifrele [mai jos](#cum-a-ieșit-versiunea-2).*
-- [ ] **3. Ieri mergea.** Afacerile se schimbă. Cercetezi, dai înapoi, repari. Contractele vechi te ajung.
+- [ ] **3. Ieri mergea.** Afacerile se schimbă. Cercetezi, dai înapoi, repari. Contractele vechi te ajung. *Construită pe 24 decembrie 2026 după [wireframe](../design/wireframe-yesterday.md), cu cifrele [mai jos](#cum-a-ieșit-versiunea-3).*
 - [ ] **4. Concediul.** Angajezi, delegi, refolosești instalări. Capitolul 1 complet.
 - [ ] **5. Ce fel de firmă?** Un an întreg, cei opt clienți, cele trei drumuri și propriul model.
 
@@ -324,6 +324,39 @@ Fără niciun client: 840 $ la săptămâna 4, 520 $ la săptămâna 12, iar ban
 **Ce se strică are un semn înainte.** Testul arată greșeala lăsată de agenți și răspunsul periculos al recepționerului. Contractul spune că patronul numără din nou după trei săptămâni.
 
 **Simplificat:** ambii patroni au mereu timp, un test găsește mereu greșeala, un refuz nu costă nimic, iar cele trei jocuri vin mereu în aceeași ordine. `src/levels/weeks.test.ts` joacă toate planurile, 14.504 pentru fiecare joc.
+
+### Cum a ieșit versiunea 3
+
+„Ieri mergea” (`#/yesterday`). Toate cifrele sunt inventate.
+
+**Cine sună.** Un client din firma ta, din „Primele tale patru săptămâni”: plătește în fiecare săptămână și are un sistem care își ține promisiunea. Dacă sunt doi, sună pe rând. Cine nu are un astfel de client joacă un exemplu cu Nora, iar ecranul o spune.
+
+**Ai cel mult 15 ore până joi**, minus cele promise în contracte. Cine a semnat „sună-mă oricând” are mai puține. Cercetatul ia 1–2 ore, o reparație 3–6, o linie trimisă înapoi 1, un pilot 2. Ce rămâne merge la munci mărunte.
+
+**Același semn, trei cauze.** De fiecare dată, doar 4 din 12 cereri au mers repede, iar testul vechi e verde.
+
+| Cauza | La Nora | La Frank | Minute câștigate în ziua proastă | Ce ajută |
+|---|---|---|---:|---|
+| Munca s-a mutat | Ecran nou de comenzi | Recepție nouă | 20 | Sistemul se mută unde se lucrează |
+| Un cod înseamnă două lucruri | Doi furnizori, un catalog | A doua hală, aceleași numere de lift | −100 | Furnizorul (hala) și codul (liftul) se caută împreună |
+| O regulă nouă de verificare | Peste 20 $, pe hârtie | Peste 100 $, verifică Gus | 12 | Se verifică doar ce e neclar |
+
+**Agentul greșește o linie** la două din cele patru reparații. Fără citit, reparația potrivită nu ajunge.
+
+| Banii firmei după săptămâna 12 | Nora | Frank |
+|---|---:|---:|
+| Dacă nu suna nimeni | 865 $ | 842 $ |
+| Reparația potrivită, citită | 767–823 $ | 751–800 $ |
+| Spui adevărul și îl oprești | 639–737 $ | 635–726 $ |
+| Pornești ceva ce nu ajută | 549–683 $ | 545–672 $ |
+
+Cifrele sunt pentru o firmă cu un singur client, preț normal și o oră de ajutor pe săptămână.
+
+**Clientul rămâne** dacă sistemul îi câștigă cel puțin 30 de minute pe zi. Altfel mai plătește două săptămâni și pleacă, deși contractul e respectat.
+
+**Adevărul are un preț bun.** Cine oprește sistemul primește o vizită la un prieten al clientului, de 40 $. Greșelile rămase costă 50 $. De aceea oprirea cinstită iese mereu mai bine decât cea mai bună pornire inutilă.
+
+**Simplificat:** se schimbă un singur lucru, agentul greșește o singură linie, iar 12 cereri sunt puține. `src/levels/yesterday.test.ts` joacă 21.241 de drumuri: trei cauze, doi clienți, toate reparațiile și toate cele 27 de reguli.
 
 ## 16. Unde ne-am contrazis
 

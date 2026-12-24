@@ -59,3 +59,6 @@ Cele 50 de cartonașe, cu textul exact din joc. Un termen se deblochează la niv
 | Normalization | Your first four weeks | Writing the same thing in one way before you compare it, such as every code without spaces and in capitals. |
 | Scope creep | Your first four weeks | Small extra wishes that nobody pays for. Each one looks tiny, and each one has to be looked after. |
 | Opportunity cost | Your first four weeks | What the same hour could have brought somewhere else. A client that pays can still be too expensive. |
+| Adoption | It worked yesterday | How much people really use what you built. A good system that nobody opens helps nobody. |
+| Shadow mode | It worked yesterday | The new system answers next to the old way of working, and nobody acts on its answers yet. Then you compare. |
+| Acceptance criteria | It worked yesterday | What has to be true before something may start. Write it down before you see the results. |

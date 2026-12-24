@@ -22,12 +22,14 @@ import type { Guard } from '../sim/incident';
 import type { Claim, Note } from '../levels/morning';
 import { afterWeeks, type Build, type Person, type Pile, type Pledge, type Problem } from '../sim/morning';
 import { apply, isOver, resultOf, type Move } from '../sim/weeks';
+import { apply as applyStep, endOf, type Cause, type Step } from '../sim/yesterday';
 import type { CityDesign } from './city-design';
 import { nextHint, noHints, type HintWork } from './help';
 import { directorOf, isDealOver, partOf, type IncidentStep } from './live';
 import { canSign, finished } from './morning';
 import { creditsAfter, isSafe, snowMoney, type WeekPlan } from './week';
 import { firmOf } from './weeks';
+import { callOf } from './yesterday';
 
 export const LEVELS = [1, 2, 3, 4, 5, 6] as const;
 export type PlayableLevel = (typeof LEVELS)[number];
@@ -149,6 +151,18 @@ export interface WeeksWork {
   readonly best: { readonly now: number | null; readonly later: number | null };
 }
 
+/** Week 5, when a client calls: every decision in order. */
+export interface YesterdayWork {
+  /** Which call this is. The next one has another reason. */
+  readonly run: number;
+  /** The four weeks with which the player came here. Null for the example firm. */
+  readonly firm: Pick<WeeksWork, 'run' | 'moves'> | null;
+  readonly steps: readonly Step[];
+  readonly finished: number;
+  /** Reasons that the player found and repaired, so the client stayed. */
+  readonly solved: readonly Cause[];
+}
+
 /**
  * Opened with "?visit" in the address, as in the link on a CV. Every level is open and no mission is asked for.
  * A visit has its own save, so it never mixes with the player's real progress.
@@ -178,6 +192,7 @@ export interface Progress {
   readonly debug: DebugWork;
   readonly morning: MorningWork;
   readonly weeks: WeeksWork;
+  readonly yesterday: YesterdayWork;
   /** Tours that the player has finished or closed. They do not start by themselves again. */
   readonly toured: readonly TourId[];
   readonly hints: Readonly<Partial<Record<HintId, HintWork>>>;
@@ -221,6 +236,7 @@ export const newGame: Progress = {
     build: { reader: null, unsure: null, safety: null }, live: false, bad: 0, solved: [], best: { money: null, hourly: null },
   },
   weeks: { run: 0, moves: [], piles: {}, finished: 0, best: { now: null, later: null } },
+  yesterday: { run: 0, firm: null, steps: [], finished: 0, solved: [] },
   toured: [],
   hints: {},
   passed: [],
@@ -231,14 +247,15 @@ export const newGame: Progress = {
 /**
  * Version 1 had only two levels, version 2 did not have the days at Frank's, version 3 had no contracts,
  * version 4 had no crisis, no deal and no firm, version 5 had no broken programs, version 6 had no help,
- * version 7 had no morning at Frank's, version 8 had no first four weeks.
+ * version 7 had no morning at Frank's, version 8 had no first four weeks, version 9 had no call in week 5.
  */
 export function migrateGame(saved: unknown, version: number): Progress {
-  const { morning, weeks } = newGame;
-  if (version >= 9) return saved as Progress;
-  if (version === 8) return { ...(saved as Progress), weeks };
-  if (version === 7) return { ...(saved as Progress), morning, weeks };
-  const game = { ...migrateToSix(saved, version), morning, weeks };
+  const { morning, weeks, yesterday } = newGame;
+  if (version >= 10) return saved as Progress;
+  if (version === 9) return { ...(saved as Progress), yesterday };
+  if (version === 8) return { ...(saved as Progress), weeks, yesterday };
+  if (version === 7) return { ...(saved as Progress), morning, weeks, yesterday };
+  const game = { ...migrateToSix(saved, version), morning, weeks, yesterday };
   // Nobody needs a tour of a screen they have already used.
   const known: Readonly<Record<TourId, boolean>> = {
     llm: game.coldAnswer !== null && game.hotAnswer !== null,
@@ -251,6 +268,7 @@ export function migrateGame(saved: unknown, version: number): Progress {
     debug: Object.values(game.debug.best).some((best) => best !== null),
     morning: false,
     weeks: false,
+    yesterday: false,
   };
   return { ...game, toured: TOURS.filter((id) => known[id]), hints: {} };
 }
@@ -273,7 +291,7 @@ function migrateToSix(saved: unknown, version: number): Progress {
 
 /** Saved in this browser only. */
 export const useGame = create<Progress>()(
-  persist(() => newGame, { name: isVisit ? 'agentopolis-visit' : 'agentopolis', version: 9, migrate: migrateGame }),
+  persist(() => newGame, { name: isVisit ? 'agentopolis-visit' : 'agentopolis', version: 10, migrate: migrateGame }),
 );
 
 export const updateGame = (change: Partial<Progress>) => useGame.setState(change);
@@ -530,4 +548,34 @@ export const sortCase = (id: string, pile: string) => useGame.setState(({ weeks 
 export const newWeeks = (same: boolean) => {
   if (!same) forgetHints('weeks');
   useGame.setState(({ weeks: { run, finished, best } }) => ({ weeks: { ...newGame.weeks, run: run + (same ? 0 : 1), finished, best } }));
+};
+
+/** Takes the call with the firm that the player has now. A call that has already started with it goes on. */
+export const answerPhone = () =>
+  useGame.setState(({ weeks, yesterday }) => {
+    if (!isOver(firmOf(weeks))) return {};
+    const firm = { run: weeks.run, moves: weeks.moves };
+    return JSON.stringify(yesterday.firm) === JSON.stringify(firm) ? {} : { yesterday: { ...yesterday, firm, steps: [] } };
+  });
+
+/** One more decision in week 5. */
+export const decideCall = (step: Step) =>
+  useGame.setState(({ yesterday }) => {
+    const { firm, call } = callOf(yesterday);
+    const next = applyStep(call, step);
+    if (!next) return {};
+    const { finished, solved } = yesterday;
+    const isSolved = next.end !== null && endOf(next, firm).stays && !solved.includes(next.cause);
+    return {
+      yesterday: {
+        ...yesterday, steps: [...yesterday.steps, step],
+        finished: finished + (next.end ? 1 : 0), solved: isSolved ? [...solved, next.cause] : solved,
+      },
+    };
+  });
+
+/** The same call from the start, or the next one with another reason. */
+export const nextCall = (same: boolean) => {
+  if (!same) forgetHints('yesterday');
+  useGame.setState(({ yesterday }) => ({ yesterday: { ...yesterday, run: yesterday.run + (same ? 0 : 1), steps: [] } }));
 };

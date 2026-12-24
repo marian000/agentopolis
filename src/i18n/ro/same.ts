@@ -126,4 +126,16 @@ export const same: readonly string[] = [
   'Normalization',
   'Scope creep',
   'Opportunity cost',
+  'Zero',
+  'Verdict',
+  'Adoption',
+  'Shadow mode',
+  'Acceptance criteria',
+  // Parts and people in week 5
+  'Gus',
+  'FD-12', 'LK-88', 'GR-5', 'WH-26', 'SD-7', 'AX-14', 'BB-68', 'CS-11', 'DR-7', 'RM-203', 'ST-90', 'PD-4',
+  'HX-1', 'TB-28', 'CH-12', 'SH-2', 'BR-160', 'FK-3', 'BL-20', 'MG-5', 'SC-31', 'JK-8', 'NP-44', 'TY-700',
+  'OL-1', 'LV-6', 'QR-5', 'GP-9', 'RD-17', 'Ada', 'Ivy', 'Max', 'Eva', 'Tom', 'Amy', 'Dan',
+  'Lou', 'Zoe', 'Ian', 'Mia', 'Ned', 'Pam', 'Roy', 'Sue', 'Ted', 'Una', 'Val', 'Wes',
+  'Abe', 'Bea', 'Cal', 'Dee', 'Eli', 'Fay', 'Gil', 'Hal', 'Ina', 'Jon',
 ];
