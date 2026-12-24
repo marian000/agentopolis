@@ -1,6 +1,6 @@
 # Wireframe: firma ta
 
-- **Artifact:** https://claude.ai/artifact/2RkJo17GZXd5itYVFUMYfY
+- **Artifact:** https://claude.ai/artifact/TBBCVD3iqCWgs9ESmsMLwD, pagina „Your firm”
 - **Stare:** aprobat pe 23 decembrie 2026. Nimic construit în joc.
 - **Pentru:** [planul părții de business](../plan/business.md), etapa 9
 

@@ -10,7 +10,8 @@ export type Signals = Readonly<Record<string, unknown>>;
 
 /** The buttons for help on a screen: the tour of its controls, and hints for the puzzle that is open. */
 export function Help({ tour, puzzle, picked, nameOf = (idea) => ideas[puzzle]![idea]!, active = true, inPage = false, signals }: {
-  tour: TourId;
+  /** Only on the screen whose parts the tour shows. */
+  tour?: TourId;
   puzzle: HintId;
   picked: readonly string[];
   /** The name of an idea, for the hint that rules it out. */
@@ -21,7 +22,7 @@ export function Help({ tour, puzzle, picked, nameOf = (idea) => ideas[puzzle]![i
   inPage?: boolean;
   signals: Signals;
 }) {
-  const isNew = useGame(({ toured }) => !toured.includes(tour));
+  const isNew = useGame(({ toured }) => tour !== undefined && !toured.includes(tour));
   const work = useGame((game) => game.hints[puzzle]) ?? noHints;
   const [step, setStep] = useState<number | null>(isNew && active ? 0 : null);
   const [shown, setShown] = useState<HintId | null>(null);
@@ -34,21 +35,21 @@ export function Help({ tour, puzzle, picked, nameOf = (idea) => ideas[puzzle]![i
   useEffect(() => {
     if (active || step === null) return;
     setStep(null);
-    finishTour(tour);
+    if (tour) finishTour(tour);
   }, [active, step, tour]);
 
   if (!active) return null;
 
   function endTour() {
     setStep(null);
-    finishTour(tour);
+    if (tour) finishTour(tour);
     tourButton.current?.focus();
   }
 
   function toggleHints() {
     if (step !== null) {
       setStep(null);
-      finishTour(tour);
+      if (tour) finishTour(tour);
     }
     setShown(isOpen ? null : puzzle);
     if (!isOpen && work.open === 0) askHint(puzzle, picked);
@@ -63,9 +64,11 @@ export function Help({ tour, puzzle, picked, nameOf = (idea) => ideas[puzzle]![i
   return (
     <>
       <div className={inPage ? 'help' : 'corner help'}>
-        <button ref={tourButton} type="button" aria-label="How this screen works" title="How this screen works" onClick={() => { setShown(null); setStep(0); }}>
-          ?
-        </button>
+        {tour && (
+          <button ref={tourButton} type="button" aria-label="How this screen works" title="How this screen works" onClick={() => { setShown(null); setStep(0); }}>
+            ?
+          </button>
+        )}
         <button ref={hintButton} type="button" aria-expanded={isOpen} aria-controls={panel} onClick={toggleHints}>
           {work.open ? 'Your hints' : 'Give me a hint'}
         </button>
@@ -97,7 +100,7 @@ export function Help({ tour, puzzle, picked, nameOf = (idea) => ideas[puzzle]![i
           </div>
         </section>
       )}
-      {step !== null && <Tour id={tour} step={step} signals={signals} isFirst={step === 0} onStep={setStep} onEnd={endTour} />}
+      {tour && step !== null && <Tour id={tour} step={step} signals={signals} isFirst={step === 0} onStep={setStep} onEnd={endTour} />}
     </>
   );
 }

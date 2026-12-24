@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { isDayOpen, isLiveDone, isOpen, isProjectLink, isWeekOver, nextLevel, starsFor } from './progress';
 import { lossOf, partOf } from './live';
 import {
-  acceptCounter, ask, backToCode, callAgain, chooseRepair, closeDay, closeMonth, decide, LEVELS, meetAgain, migrateGame, newGame, openBug, openClinic, planDay, planFirm, playLater, playSnow, prepare, propose, reopenDay, restartFirm,
-  restartWeek, useGame, walkAway, watchRehearsal, type Progress,
+  acceptCounter, anotherMorning, ask, backToCode, callAgain, chooseBuild, chooseRepair, closeDay, closeMonth, decide, goLive, LEVELS, meetAgain, migrateGame, newGame, noteSurprise, openBug, openClinic, planDay, planFirm, playLater, playSnow, prepare, propose, reopenDay, restartFirm,
+  restartWeek, shakeHands, sortQuestion, tellFrank, tryAgain, useGame, walkAway, watchedPerson, watchRehearsal, type Progress,
 } from './store';
 
 it.each([
@@ -61,7 +61,9 @@ it('keeps a save from the version with two levels', () => {
   const { toured, hints, ...beforeHelp } = newGame;
   expect(migrateGame(beforeHelp, 6)).toEqual(newGame);
   expect(migrateGame({ ...beforeHelp, passed: [2], debug: { ...debug, best: { ...debug.best, date: 260 } } }, 6)).toMatchObject({ toured: ['router', 'debug'], hints: {} });
-  expect(migrateGame(newGame, 7)).toBe(newGame);
+  const { morning, ...beforeMorning } = newGame;
+  expect(migrateGame({ ...beforeMorning, toured: ['debug'] }, 7)).toEqual({ ...newGame, morning, toured: ['debug'] });
+  expect(migrateGame(newGame, 8)).toBe(newGame);
 });
 
 it('opens every level for a visitor and never asks for a mission', () => {
@@ -190,5 +192,67 @@ describe('the broken programs', () => {
     expect(isLiveDone(useGame.getState(), 'debug')).toBe(true);
     openBug('pages');
     expect(work()).toMatchObject({ fixes: [], badDays: { pages: 0, quiet: 1 }, best: { pages: 220 } });
+  });
+});
+
+describe('a morning at Frank’s', () => {
+  const work = () => useGame.getState().morning;
+  beforeEach(() => useGame.setState({ morning: newGame.morning, hints: { morning: { open: 2, not: null } } }));
+  const sell = (claim: 'fit' | 'ready', pledge: 'most' | 'some') => {
+    noteSurprise(claim === 'fit' ? 'clutch' : 'coupe');
+    tellFrank({ claim, proof: ['sheet'], pledge });
+    shakeHands();
+  };
+
+  it('builds only after the handshake, and keeps the promise', () => {
+    chooseBuild({ reader: 'list' });
+    goLive();
+    expect(work()).toMatchObject({ build: { reader: null }, live: false });
+    shakeHands();
+    expect(work().signed).toBe(false);
+    for (const _ of [1, 2]) watchedPerson('dana');
+    sortQuestion('oil', 'car');
+    sortQuestion('oil', 'fit');
+    expect(work()).toMatchObject({ watched: ['dana'], piles: { oil: 'fit' } });
+    sell('fit', 'most');
+    tellFrank({ pledge: 'some' });
+    expect(work()).toMatchObject({ signed: true, pledge: 'most' });
+    goLive();
+    expect(work().live).toBe(false);
+  });
+
+  it('charges a bad morning, and lets the player make a smaller promise', () => {
+    sell('fit', 'most');
+    chooseBuild({ reader: 'list', safety: 'gus' });
+    goLive();
+    expect(work()).toMatchObject({ live: true, solved: [], best: { money: null } });
+    chooseBuild({ safety: 'model' });
+    expect(work().build.safety).toBe('gus');
+    tryAgain(true);
+    expect(work()).toMatchObject({ live: false, signed: false, pledge: null, bad: 1, build: { reader: 'list' } });
+    tellFrank({ pledge: 'some' });
+    shakeHands();
+    goLive();
+    // 100 now, 50 of the second 100, and ten weeks of 25.
+    expect(work()).toMatchObject({ solved: ['fit'], best: { money: 400, hourly: 19 } });
+    expect(isLiveDone(useGame.getState(), 'morning')).toBe(true);
+    tryAgain(false);
+    expect(work()).toMatchObject({ live: true, bad: 1 });
+  });
+
+  it('keeps the records and brings another problem', () => {
+    sell('fit', 'most');
+    anotherMorning(true);
+    expect(useGame.getState().hints.morning?.open).toBe(2);
+    sell('fit', 'most');
+    chooseBuild({ reader: 'model', unsure: 'ask', safety: 'gus' });
+    goLive();
+    anotherMorning(false);
+    expect(useGame.getState().hints.morning?.open).toBe(0);
+    expect(work()).toMatchObject({ run: 1, signed: false, live: false, solved: ['fit'], best: { money: 700 } });
+    sell('fit', 'most');
+    expect(work().signed).toBe(false);
+    sell('ready', 'most');
+    expect(work().signed).toBe(true);
   });
 });

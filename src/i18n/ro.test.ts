@@ -10,6 +10,7 @@ import { firmWarning, laterStory, monthStory } from '../levels/firm';
 import { agentReport, dayStory, frankTime, questionStory, replayStory, visitStory, weekRow } from '../levels/frank-stories';
 import { customers, DAYS, fixInfo, questionInfo, ruleInfo, toolInfo } from '../levels/frank-week';
 import { quarterStory } from '../levels/incident';
+import { CLAIMS, frankSays, gusSays, NOTES, noteText, pledgeNote, proofStory, readText, sayText, sheetInfo, sheetStory, pileStory, tripInfo } from '../levels/morning';
 import type { QuestionId, ToolId } from '../sim/bill';
 import { hoursLeft, runJob } from '../sim/contracts/contract';
 import { BUGS, bugRules, runMessage } from '../sim/debug';
@@ -17,6 +18,7 @@ import type { Offer } from '../sim/deal';
 import type { CustomerId, RuleId } from '../sim/desk';
 import { emptyPlan, FIRM_CLIENTS, MONTHS, MOVES, nextBill, type FirmPlan } from '../sim/firm';
 import { CAUSES, HOTEL_MOVES, playQuarter, startIncident, TEAM_MOVES } from '../sim/incident';
+import { isSurprise, mornings, PILES, PLEDGES, PROBLEMS, playMorning, tryOut, type FullBuild } from '../sim/morning';
 import type { FixId } from '../sim/release';
 import { allTexts } from './extract';
 import dictionary from './ro';
@@ -59,6 +61,7 @@ describe('texts put together by the code', () => {
       ['1 credit', '2 credite', '20 de credite', '101 credite', '1.040 de credite', '2,5 credite']);
     expect(say('69.8%')).toBe('69,8%');
     expect(say('9:00')).toBe('9:00');
+    expect(['$700', '−$1,050'].map(say)).toEqual(['700 $', '−1.050 $']);
   });
 
   it('translates the parts of a sentence too', () => {
@@ -122,5 +125,34 @@ describe('texts put together by the code', () => {
       ...CAUSES.flatMap((cause) => TEAM_MOVES.flatMap((team) => HOTEL_MOVES.flatMap((hotel) => told(quarterStory(playQuarter(playQuarter(startIncident(cause), 20, { team, hotel }), 20, { team: null, hotel })))))),
     ];
     expect(unknown(texts)).toEqual([]);
+  });
+
+  it('knows every story of the morning at Frank’s', () => {
+    const builds: FullBuild[] = (['gus', 'model'] as const).flatMap((safety) => [
+      { reader: 'list', unsure: 'gus', safety } as const,
+      ...(['guess', 'ask', 'gus'] as const).map((unsure) => ({ reader: 'model', unsure, safety }) as const),
+    ]);
+    const texts = PROBLEMS.flatMap((problem) => {
+      const { trips, tests } = mornings[problem];
+      const { items } = sheetInfo[problem];
+      const allBut = (id: string, pile: (typeof PILES)[number]) => Object.fromEntries(trips.map((trip) => [trip.id, trip.id === id ? pile : trip.about === null ? 'car' as const : problem]));
+      return [
+        ...trips.flatMap((trip, i) => [gusSays(problem, i), tripInfo[trip.id]!.asks, ...PILES.map((pile) => pileStory(problem, allBut(trip.id, pile)))]),
+        pileStory(problem, {}),
+        ...[null, ...items].flatMap((item) => [true, false].map((isOver) => sheetStory(problem, item, isOver))),
+        ...NOTES.flatMap((note) => items.filter((item) => isSurprise(problem, item)).map((item) => noteText(problem, note, item))),
+        ...[null, ...CLAIMS].flatMap((claim) => [[], ['dana' as const], ['pile' as const]].flatMap((proof) => [null, ...PLEDGES].flatMap((pledge) => [0, 1].flatMap((bad) => [true, false].map((signed) => frankSays(problem, { claim, proof, pledge, signed, bad })))))),
+        ...builds.flatMap((build) => [
+          ...[...playMorning(problem, build).map((one, i) => [one, trips[i]!] as const), ...tryOut(problem, build).map((one, i) => [one, tests[i]!] as const)].flatMap(([one, { about }]) => [readText(one, about === null), sayText(one)]),
+          ...PLEDGES.flatMap((pledge) => {
+            if (pledge === 'vague') return [];
+            const story = proofStory(problem, build, pledge);
+            return [...told(story), story.think, pledgeNote(pledge)];
+          }),
+        ]),
+      ];
+    });
+    expect(unknown(texts)).toEqual([]);
+    expect(say('Oil change: 1 hour on the lift. It fits.')).toBe('Schimb de ulei: 1 oră pe elevator. Încape.');
   });
 });

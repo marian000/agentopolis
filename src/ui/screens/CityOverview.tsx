@@ -48,6 +48,7 @@ export function CityOverview() {
         // Our own drawing, bundled with the game.
         dangerouslySetInnerHTML={{ __html: districtsHere }}
       />
+      <MorningCard />
       <FrankCard />
       <Contracts />
       <Live />
@@ -106,6 +107,26 @@ export function CityOverview() {
         )}
       </div>
     </div>
+  );
+}
+
+/** The first step of a firm of your own. */
+function MorningCard() {
+  const { solved, best, run, watched, signed } = useGame((game) => game.morning);
+  return (
+    <section className="card mint frank-card">
+      <img src={frank} alt="" />
+      <div>
+        <h2>Your first client: a morning at Frank’s</h2>
+        <p>You start with $0. Nobody tells you what is wrong: watch the garage, find the problem, sell a solution, build it and prove that it works.</p>
+        {best.money !== null && best.hourly !== null && (
+          <p>
+            Your records after ten weeks: <b>${best.money}</b> in all, <b>${best.hourly}</b> an hour. Problems solved: {solved.length} of 2.
+          </p>
+        )}
+      </div>
+      <LinkButton to="#/morning">{signed || watched.length || run > 0 ? 'Go on' : 'Walk in'}</LinkButton>
+    </section>
   );
 }
 

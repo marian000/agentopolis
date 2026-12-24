@@ -14,6 +14,7 @@ export type Route =
   | '#/deal'
   | '#/firm'
   | '#/debug'
+  | '#/morning'
   | '#/trace'
   | '#/city'
   | '#/codex';

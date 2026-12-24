@@ -2,7 +2,7 @@ import type { PlayableLevel } from '../game/store';
 import type { ContractId } from './contracts/contract';
 import type { Day } from './frank-week';
 
-export type LiveJob = 'incident' | 'deal' | 'firm' | 'debug';
+export type LiveJob = 'incident' | 'deal' | 'firm' | 'debug' | 'morning';
 
 export interface CodexTerm {
   readonly term: string;
@@ -69,4 +69,6 @@ export const codex: readonly CodexTerm[] = [
   { term: 'Validation', live: 'debug', explanation: 'Checking an answer before you use it: first the form, then whether it can be true.' },
   { term: 'Silent failure', live: 'debug', explanation: 'Something goes wrong and nobody gets told. The log looks fine and the answers are wrong.' },
   { term: 'Timeout', live: 'debug', explanation: 'How long a program waits for an answer before it gives up. Too short loses good answers, too long makes everybody wait.' },
+  { term: 'Baseline', live: 'morning', explanation: 'What you counted before you changed anything. Without it, nobody can prove that you helped.' },
+  { term: 'Structured output', live: 'morning', explanation: 'An answer in a fixed form, such as one name from a list, so that ordinary code can use it.' },
 ];

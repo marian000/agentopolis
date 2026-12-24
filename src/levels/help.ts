@@ -3,7 +3,7 @@ import type { ContractId } from './contracts/contract';
 
 /** Help that the player can ask for. Tours explain the controls of a screen, hints help with one puzzle. */
 
-export const TOURS = ['llm', 'router', 'context', 'library', 'agent', 'evals', 'contract', 'debug'] as const;
+export const TOURS = ['llm', 'router', 'context', 'library', 'agent', 'evals', 'contract', 'debug', 'morning'] as const;
 export type TourId = (typeof TOURS)[number];
 
 export interface TourStep {
@@ -72,10 +72,17 @@ export const tours: Readonly<Record<TourId, readonly TourStep[]>> = {
     { at: 'messages', side: 'above', title: 'Try it for free', text: 'Send an old message again and watch the map. Then read what the owner gets, and what the log says.', until: 'sent' },
     { at: 'open', side: 'above', title: 'Then open the clinic', text: 'Now real owners write, and some ask something new. A day that goes wrong costs 100 credits, so try things out first.' },
   ],
+  morning: [
+    { at: 'people', side: 'above', title: 'Follow one person', text: 'You can watch the same two hours three times. Each time you see something else.' },
+    { at: 'clock', side: 'above', title: 'Let the time run', text: 'Press the button and watch. You can also drag the time, or jump from question to question.', until: 'playing' },
+    { at: 'minutes', side: 'above', title: 'Count the minutes', text: 'Every color is something that this person does. The numbers below add up while you watch.' },
+    { at: 'notes', side: 'left', title: 'Notes write themselves', text: 'Follow somebody until 10:00 and you get a note. Later, Frank believes only what is in your notes.' },
+    { at: 'open', side: 'above', title: 'Then look closer', text: 'Five times somebody had a question. Here you read all five. You can come back at any time.' },
+  ],
 };
 
 /** Level 6 has two puzzles, because Frank changes his mind in the middle. */
-export type HintId = 'llm' | 'router' | 'context' | 'library' | 'agent' | 'evals' | 'evals-wish' | ContractId | BugId;
+export type HintId = 'llm' | 'router' | 'context' | 'library' | 'agent' | 'evals' | 'evals-wish' | 'morning' | ContractId | BugId;
 
 export interface Hints {
   /** Where to look. */
@@ -170,6 +177,18 @@ export const hints: Readonly<Record<HintId, Hints>> = {
       both: 'With two roads out of one building, trucks pick one at random. Easy questions end up at the expensive model too.',
     },
   },
+  morning: {
+    look: 'Follow Dana until 10:00 and look at the red minutes. Then read the five questions. What do most of them have in common?',
+    ask: 'Where did Gus find most of the answers? And which messages would still be unclear if Dana could see the same thing?',
+    not: {
+      hire: 'Two people at the desk would both walk to the workshop with the same questions.',
+      robot: 'Look at what the five questions were about. Hardly any of them needs a mechanic.',
+      all: 'One of the five is about safety. Think twice before you promise that nobody checks it.',
+      vague: 'If nobody can count it, nobody can say that you did it.',
+      guess: 'Most of the time it goes well. The other time, somebody comes for nothing.',
+      alone: 'It has never seen the car, and somebody will drive off with it.',
+    },
+  },
   search: {
     look: 'Follow the question about BX-204, then click the buildings on the map. One of them tells you what such a code means to it.',
     ask: 'The right page was found, but never read. Is that a mistake of the model, or of the list it got?',
@@ -247,6 +266,14 @@ const ruleIdeas = {
 
 /** The names of the ideas in the levels. In the contracts and the programs, the choices have names already. */
 export const ideas: Readonly<Partial<Record<HintId, Readonly<Record<string, string>>>>> = {
+  morning: {
+    hire: 'A second receptionist',
+    robot: 'An AI mechanic',
+    all: 'A promise of 5 out of 5',
+    vague: 'A promise without a number',
+    guess: 'Taking the more likely meaning',
+    alone: 'A model that answers questions about safety',
+  },
   llm: { mixed: 'A new temperature in the middle of an answer', middle: 'A temperature in between' },
   router: { small: 'Only the small model', large: 'Only the large model', both: 'Both models, without sorting' },
   context: {

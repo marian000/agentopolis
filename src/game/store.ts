@@ -19,9 +19,12 @@ import type { Offer, Question, Director } from '../sim/deal';
 import { QUESTIONS_ASKED, dealCredits, reply } from '../sim/deal';
 import { bankAfter, bankLater, canRun, emptyPlan, type FirmPlan, type Month } from '../sim/firm';
 import type { Guard } from '../sim/incident';
+import type { Claim, Note } from '../levels/morning';
+import { afterWeeks, type Build, type Person, type Pile, type Pledge, type Problem } from '../sim/morning';
 import type { CityDesign } from './city-design';
 import { nextHint, noHints, type HintWork } from './help';
 import { directorOf, isDealOver, partOf, type IncidentStep } from './live';
+import { canSign, finished } from './morning';
 import { creditsAfter, isSafe, snowMoney, type WeekPlan } from './week';
 
 export const LEVELS = [1, 2, 3, 4, 5, 6] as const;
@@ -110,6 +113,28 @@ export interface DebugWork {
   readonly best: Readonly<Record<BugId, number | null>>;
 }
 
+/** A morning at Frank's: what was seen, promised and built. Everything else is computed from it. */
+export interface MorningWork {
+  /** Which morning this is. The next one has another problem. */
+  readonly run: number;
+  /** Followed until the end. */
+  readonly watched: readonly Person[];
+  readonly piles: Readonly<Partial<Record<string, Pile>>>;
+  /** The repair or the car on which the two sheets disagreed. */
+  readonly surprise: string | null;
+  readonly claim: Claim | null;
+  readonly proof: readonly Note[];
+  readonly pledge: Pledge | null;
+  readonly signed: boolean;
+  readonly build: Build;
+  /** Does the system stand on the desk? */
+  readonly live: boolean;
+  /** Mornings that went wrong since the visit. */
+  readonly bad: number;
+  readonly solved: readonly Problem[];
+  readonly best: { readonly money: number | null; readonly hourly: number | null };
+}
+
 /**
  * Opened with "?visit" in the address, as in the link on a CV. Every level is open and no mission is asked for.
  * A visit has its own save, so it never mixes with the player's real progress.
@@ -137,6 +162,7 @@ export interface Progress {
   readonly deal: DealWork;
   readonly firm: FirmWork;
   readonly debug: DebugWork;
+  readonly morning: MorningWork;
   /** Tours that the player has finished or closed. They do not start by themselves again. */
   readonly toured: readonly TourId[];
   readonly hints: Readonly<Partial<Record<HintId, HintWork>>>;
@@ -175,6 +201,10 @@ export const newGame: Progress = {
   deal: { run: 0, asked: [], offers: [], agreed: null, walked: false, best: { storm: null, board: null } },
   firm: { plan: emptyPlan, closed: 0, best: { now: null, later: null } },
   debug: { bug: BUGS[0], fixes: [], live: false, badDays: { pages: 0, date: 0, quiet: 0 }, best: { pages: null, date: null, quiet: null } },
+  morning: {
+    run: 0, watched: [], piles: {}, surprise: null, claim: null, proof: [], pledge: null, signed: false,
+    build: { reader: null, unsure: null, safety: null }, live: false, bad: 0, solved: [], best: { money: null, hourly: null },
+  },
   toured: [],
   hints: {},
   passed: [],
@@ -184,11 +214,13 @@ export const newGame: Progress = {
 
 /**
  * Version 1 had only two levels, version 2 did not have the days at Frank's, version 3 had no contracts,
- * version 4 had no crisis, no deal and no firm, version 5 had no broken programs, version 6 had no help.
+ * version 4 had no crisis, no deal and no firm, version 5 had no broken programs, version 6 had no help,
+ * version 7 had no morning at Frank's.
  */
 export function migrateGame(saved: unknown, version: number): Progress {
-  if (version >= 7) return saved as Progress;
-  const game = migrateToSix(saved, version);
+  if (version >= 8) return saved as Progress;
+  if (version === 7) return { ...(saved as Progress), morning: newGame.morning };
+  const game = { ...migrateToSix(saved, version), morning: newGame.morning };
   // Nobody needs a tour of a screen they have already used.
   const known: Readonly<Record<TourId, boolean>> = {
     llm: game.coldAnswer !== null && game.hotAnswer !== null,
@@ -199,6 +231,7 @@ export function migrateGame(saved: unknown, version: number): Progress {
     evals: game.passed.includes(6),
     contract: Object.keys(game.contracts).length > 0,
     debug: Object.values(game.debug.best).some((best) => best !== null),
+    morning: false,
   };
   return { ...game, toured: TOURS.filter((id) => known[id]), hints: {} };
 }
@@ -221,7 +254,7 @@ function migrateToSix(saved: unknown, version: number): Progress {
 
 /** Saved in this browser only. */
 export const useGame = create<Progress>()(
-  persist(() => newGame, { name: isVisit ? 'agentopolis-visit' : 'agentopolis', version: 7, migrate: migrateGame }),
+  persist(() => newGame, { name: isVisit ? 'agentopolis-visit' : 'agentopolis', version: 8, migrate: migrateGame }),
 );
 
 export const updateGame = (change: Partial<Progress>) => useGame.setState(change);
@@ -414,4 +447,50 @@ export const openBug = (bug: BugId) => {
   const { bug: last, fixes, live } = useGame.getState().debug;
   if (live && isRepaired(last, fixes)) forgetHints(last);
   updateDebug((debug) => ({ ...closeDebugDay(debug), bug, fixes: [] }));
+};
+
+const updateMorning = (change: (morning: MorningWork) => Partial<MorningWork>) => useGame.setState(({ morning }) => ({ morning: { ...morning, ...change(morning) } }));
+
+export const watchedPerson = (person: Person) => updateMorning(({ watched }) => (watched.includes(person) ? {} : { watched: [...watched, person] }));
+
+export const sortQuestion = (id: string, pile: Pile) => updateMorning(({ piles }) => ({ piles: { ...piles, [id]: pile } }));
+
+export const noteSurprise = (item: string) => updateMorning(() => ({ surprise: item }));
+
+/** What the player tells Frank. After the handshake it stands. */
+export const tellFrank = (change: Partial<Pick<MorningWork, 'claim' | 'proof' | 'pledge'>>) => updateMorning(({ signed }) => (signed ? {} : change));
+
+export const shakeHands = () => updateMorning((morning) => (canSign(morning) ? { signed: true } : {}));
+
+export const chooseBuild = (change: Partial<Build>) => updateMorning(({ signed, live, build }) => (signed && !live ? { build: { ...build, ...change } } : {}));
+
+/** The next morning at Frank's, with the system on the desk. */
+export const goLive = () =>
+  updateMorning((morning) => {
+    if (!morning.signed || morning.live) return {};
+    const end = finished({ ...morning, live: true });
+    if (!end) return {};
+    if (!end.proof.kept) return { live: true };
+    const { money, hourly } = afterWeeks(end.build, end.proof);
+    const { solved, best } = morning;
+    return {
+      live: true,
+      solved: solved.includes(end.problem) ? solved : [...solved, end.problem],
+      best: { money: higher(best.money, money), hourly: higher(best.hourly, hourly) },
+    };
+  });
+
+/** Back to work after a morning that went wrong. `promise`: also back to Frank, with a promise that can be kept. */
+export const tryAgain = (promise: boolean) =>
+  updateMorning((morning) => {
+    const end = finished(morning);
+    if (!end || end.proof.kept) return {};
+    return { live: false, bad: morning.bad + 1, ...(promise ? { signed: false, pledge: null } : {}) };
+  });
+
+/** The same morning from the start, or the next one with another problem. */
+export const anotherMorning = (same: boolean) => {
+  const end = finished(useGame.getState().morning);
+  if (!same || end?.proof.kept) forgetHints('morning');
+  updateMorning(({ run, solved, best }) => ({ ...newGame.morning, run: run + (same ? 0 : 1), solved, best }));
 };

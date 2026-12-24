@@ -170,6 +170,7 @@ Jocul urmărește ce dovezi am cerut, ce am schimbat și dacă sistemul a rezist
 - [ ] **Etapa 7: contractele de învățare**, câte unul pentru fiecare familie, și harta mare în nivelul 2. *Construită pe 23 decembrie 2026, la cererea autorului; o bifez după ce o joc. Primele trei familii sunt zilele la Frank, celelalte cinci sunt contracte noi: secțiunea 13.*
 - [ ] **Etapa 8: contractele combinate** și clienți noi. Aici intră [criza pe viu și negocierea](crisis-and-negotiation.md). *Criza și negocierea: construite pe 23 decembrie 2026, la cererea autorului; le bifez după ce le joc. Contractele combinate nu sunt începute.*
 - [ ] **Etapa 9: firma**, cu mai mulți clienți deodată, și verificarea competențelor. [Planul firmei](business.md), cu cifre și wireframe. *Firma: construită pe 23 decembrie 2026, la cererea autorului; o bifez după ce o joc. Verificarea competențelor nu e începută.*
+- [ ] **Etapa 10: [simulatorul](simulator.md).** Firma ta de AI într-un oraș, de la 0 $. *Propunere din 24 decembrie 2026. Versiunea 1, dimineața la Frank, e construită. Dacă e aprobată, ia locul contractelor combinate și al verificării competențelor.*
 
 După etapa 6 mă opresc și joc. Întrebarea care hotărăște: **după ce câștig, încep din nou de bunăvoie, pentru că am o idee mai bună?** Dacă nu, schimb formula înainte să construiesc mai mult.
 

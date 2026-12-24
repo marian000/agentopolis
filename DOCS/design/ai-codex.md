@@ -54,3 +54,5 @@ Cele 50 de cartonașe, cu textul exact din joc. Un termen se deblochează la niv
 | Validation | Willow Vet | Checking an answer before you use it: first the form, then whether it can be true. |
 | Silent failure | Willow Vet | Something goes wrong and nobody gets told. The log looks fine and the answers are wrong. |
 | Timeout | Willow Vet | How long a program waits for an answer before it gives up. Too short loses good answers, too long makes everybody wait. |
+| Baseline | A morning at Frank's | What you counted before you changed anything. Without it, nobody can prove that you helped. |
+| Structured output | A morning at Frank's | An answer in a fixed form, such as one name from a list, so that ordinary code can use it. |

@@ -200,10 +200,10 @@ describe('asking for hints', () => {
 });
 
 describe('tours', () => {
-  const screens = { llm: 'LlmLevel', context: 'ContextLevel', library: 'LibraryLevel', agent: 'AgentLevel', evals: 'EvalsLevel', router: 'RouterLevel', contract: 'ContractScreen', debug: 'DebugScreen' };
+  const screens = { llm: 'LlmLevel', context: 'ContextLevel', library: 'LibraryLevel', agent: 'AgentLevel', evals: 'EvalsLevel', router: 'RouterLevel', contract: 'ContractScreen', debug: 'DebugScreen', morning: 'MorningScreen' };
 
   it.each(TOURS)('%s points at parts that its screen has', (id) => {
-    const source = readFileSync(`src/ui/screens/${screens[id]}.tsx`, 'utf8') + readFileSync('src/ui/frank/DayFrame.tsx', 'utf8');
+    const source = readFileSync(`src/ui/screens/${screens[id]}.tsx`, 'utf8') + readFileSync('src/ui/frank/DayFrame.tsx', 'utf8') + readFileSync('src/ui/morning/clock.tsx', 'utf8');
     for (const { at, until } of tours[id]) {
       expect([at, source.includes(`data-tour="${at}"`)]).toEqual([at, true]);
       if (until) expect([until, new RegExp(`signals=\\{\\{[^\\n]*\\b${until}\\b`).test(source)]).toEqual([until, true]);

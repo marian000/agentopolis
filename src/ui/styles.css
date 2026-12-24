@@ -2035,6 +2035,417 @@ details[open] > summary {
   border-top: 2px solid var(--ink);
 }
 
+/* A morning at Frank's */
+.morning .day-head {
+  column-gap: 20px;
+}
+.morning .day-head nav > * {
+  padding: 0 10px;
+}
+.day-head nav > button:disabled {
+  opacity: 0.55;
+}
+.garage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+.garage-stage {
+  position: relative;
+  width: min(100cqw, 100cqh * 1030 / 652);
+  aspect-ratio: 1030 / 652;
+}
+.garage-stage > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.can-follow {
+  cursor: pointer;
+}
+.garage-label {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: 2px 12px;
+  border-radius: 14px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.garage-label.dark {
+  background: var(--ink);
+  color: #fff;
+}
+.morning .quote-card {
+  width: 280px;
+  font-size: 16px;
+}
+.morning-side.morning-side {
+  left: auto;
+  bottom: auto;
+  right: 24px;
+  top: 20px;
+  width: 288px;
+  font-size: 15px;
+}
+.morning-side p + p {
+  margin-top: 8px;
+}
+.morning .corner.help {
+  right: auto;
+  left: 24px;
+}
+.morning .corner.hints {
+  right: auto;
+  left: 24px;
+}
+.morning-pay {
+  left: 24px;
+  top: 20px;
+  width: 280px;
+  font-size: 15px;
+}
+.morning-pay dl {
+  margin: 4px 0 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 16px;
+}
+.morning-pay dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+.morning-notes {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.morning-notes li {
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: #fff3cf;
+  font-size: 14px;
+}
+.morning-tray {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+.morning-tray.morning-tray > * {
+  flex: none;
+}
+.morning-tray > .row > .button:last-child {
+  margin-left: auto;
+}
+.morning .chips small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+}
+.morning .button {
+  min-height: 46px;
+  padding: 4px 20px;
+  border-radius: 14px;
+}
+.morning-controls {
+  flex: 1 1 520px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.morning-controls label {
+  flex: 1 1 200px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.morning-controls label b {
+  min-width: 56px;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.strip {
+  position: relative;
+  height: 28px;
+  border-radius: 10px;
+  background: #e4eafb;
+  overflow: hidden;
+}
+.strip > * {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.strip i {
+  width: 4px;
+  margin-left: -2px;
+  background: var(--ink);
+}
+.strip .rest,
+.strip-legend .rest::before {
+  background: #7cc6f5;
+}
+.strip .walk,
+.strip-legend .walk::before {
+  background: var(--yellow);
+}
+.strip .wait,
+.strip-legend .wait::before {
+  background: #ff5d47;
+}
+.strip .talk,
+.strip-legend .talk::before {
+  background: #a97bff;
+}
+.strip-hours {
+  margin-top: 2px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.strip-legend {
+  margin: 4px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  font-size: 15px;
+}
+.strip-legend > div {
+  display: flex;
+  gap: 8px;
+}
+.strip-legend dt::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  border-radius: 4px;
+  vertical-align: -1px;
+}
+.strip-legend dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.two-strips {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 12px;
+}
+.morning-page {
+  flex: 1;
+  padding: 12px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: stretch;
+}
+.morning-page > .card {
+  flex: 1 1 340px;
+  padding: 12px 20px;
+  border-radius: 20px;
+  gap: 8px;
+}
+.morning-page > .card:has(.questions-asked, .sheets, fieldset, .evidence) {
+  flex-basis: 500px;
+}
+.morning-page > .whole-row {
+  flex: 1 0 100%;
+}
+.morning-page .spread {
+  justify-content: space-between;
+}
+.morning-page .foot {
+  margin-top: auto;
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.frank-says {
+  flex: 1 1 420px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 19px;
+  font-weight: 600;
+}
+.frank-says img {
+  width: 56px;
+  border-radius: 18px;
+}
+.questions-asked {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.questions-asked li {
+  border-radius: 14px;
+  background: #f4f6ff;
+}
+.questions-asked li > button {
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  border-radius: 14px;
+  background: none;
+  text-align: left;
+}
+.questions-asked li > button b {
+  min-width: 44px;
+}
+.questions-asked li > button span {
+  min-width: 108px;
+}
+.questions-asked strong {
+  margin-left: auto;
+  padding: 3px 12px;
+  border-radius: 10px;
+  background: #e4eaff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.questions-asked .fit {
+  background: #bfe4ff;
+}
+.questions-asked .ready {
+  background: #c4f0d3;
+}
+.questions-asked .car {
+  background: #e3d3ff;
+}
+.questions-asked li > div {
+  padding: 0 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.questions-asked .chips button {
+  background: #fff;
+}
+.said,
+.sheet-says {
+  font-size: 17px;
+  font-weight: 600;
+}
+.wide-table {
+  overflow-x: auto;
+}
+.sheets {
+  width: 100%;
+  min-width: 540px;
+  border-spacing: 4px;
+  font-size: 14px;
+  line-height: 1.25;
+  text-align: center;
+}
+.sheets th {
+  font-weight: 600;
+}
+.sheets th:first-child {
+  width: 104px;
+  text-align: left;
+}
+.sheets th.chosen {
+  border-radius: 8px;
+  background: var(--yellow);
+}
+.sheets td {
+  height: 44px;
+  border-radius: 10px;
+}
+.sheets .free {
+  background: #ddf6ea;
+}
+.sheets .busy {
+  background: #c9cfee;
+}
+.sheets .taken {
+  background: #ffc2b8;
+}
+.sheets .booked {
+  background: #59cf9c;
+}
+.sheets .hidden-cell {
+  background: #f4f6ff;
+}
+.morning fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.morning .plan-cards.three {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+}
+.morning legend {
+  padding: 0 0 6px;
+  font-weight: 600;
+}
+.new-word {
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #f1e9ff;
+  font-size: 15px;
+}
+.flow.flow {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.flow > div:not(.help) {
+  position: relative;
+  flex: 1 1 150px;
+  padding: 8px 14px;
+  border-radius: 14px;
+}
+.flow > div:not(.help) + div:not(.help)::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  top: calc(50% - 8px);
+  border: 8px solid transparent;
+  border-left-color: var(--ink);
+  border-right-width: 0;
+}
+.flow b,
+.flow span {
+  display: block;
+}
+.flow span {
+  font-size: 14px;
+}
+.yellow-part {
+  background: #ffe48a;
+}
+.violet-part {
+  background: #e3d3ff;
+}
+.sky-part {
+  background: #bfe4ff;
+}
+.green-part {
+  background: #ddf6ea;
+}
+.numbers-right td,
+.numbers-right th:not(:first-child) {
+  text-align: right;
+}
+
 /* Help: hints over the map, and the tour over everything */
 .lead-row {
   display: flex;
@@ -2158,6 +2569,10 @@ details[open] > summary {
     flex-basis: 280px;
     min-height: 280px;
   }
+  :has(> .tray .two-strips) > .day-map {
+    flex-basis: 306px;
+    min-height: 306px;
+  }
   :has(> .tray .debug-day) > .day-map,
   :has(> .tray .debug-side) > .day-map {
     flex-basis: 256px;
@@ -2177,7 +2592,13 @@ details[open] > summary {
     display: block;
     container-type: normal;
   }
-  .district-stage {
+  .garage {
+    position: static;
+    display: block;
+    container-type: normal;
+  }
+  .district-stage,
+  .garage-stage {
     width: 100%;
   }
   .city-map {

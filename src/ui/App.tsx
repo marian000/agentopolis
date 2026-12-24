@@ -23,6 +23,7 @@ import { IncidentScreen } from './screens/IncidentScreen';
 import { LibraryLevel } from './screens/LibraryLevel';
 import { LlmLevel } from './screens/LlmLevel';
 import { ClosedDay, ClosedLevel, NoReport, NothingToTrace } from './screens/LockedScreen';
+import { MorningScreen } from './screens/MorningScreen';
 import { ReportScreen } from './screens/ReportScreen';
 import { ReviewDay } from './screens/ReviewDay';
 import { TraceScreen } from './screens/TraceScreen';
@@ -37,6 +38,7 @@ const titles: Readonly<Record<string, string>> = {
   '#/deal': 'What do you promise?',
   '#/firm': 'Your firm',
   '#/debug': 'Find the line',
+  '#/morning': 'A morning at Frank’s',
   '#/trace': 'Trace one request',
   '#/city': 'Your city',
   '#/codex': 'AI Codex',
@@ -98,6 +100,8 @@ export function App() {
         return <FirmScreen />;
       case '#/debug':
         return <DebugScreen />;
+      case '#/morning':
+        return <MorningScreen />;
       case '#/codex':
         return <CodexScreen />;
       case '#/frank/week':

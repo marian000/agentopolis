@@ -1,6 +1,6 @@
 # Wireframe și stil vizual
 
-- **Artifact:** https://claude.ai/artifact/TBBCVD3iqCWgs9ESmsMLwD
+- **Artifact:** https://claude.ai/artifact/TBBCVD3iqCWgs9ESmsMLwD, pagina „The game and its levels”. Toate wireframe-urile stau acum în acest artifact, câte o pagină pentru fiecare.
 - **Stare:** versiunea a doua, aprobată și construită pentru nivelurile 1 și 2 (23 decembrie 2026).
 
 ## Ce diferă în joc

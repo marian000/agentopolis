@@ -1,6 +1,6 @@
 # Wireframe: trei zile la Frank
 
-- **Artifact:** https://claude.ai/artifact/EwNu3yp8Es6uLNpMutraUn
+- **Artifact:** https://claude.ai/artifact/TBBCVD3iqCWgs9ESmsMLwD, pagina „Three days at Frank's”
 - **Stare:** aprobat și construit în joc pe 23 decembrie 2026.
 - **Pentru:** etapa 6 din [extindere](../plan/strategy-expansion.md)
 
