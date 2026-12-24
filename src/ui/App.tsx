@@ -34,6 +34,8 @@ import { YesterdayScreen } from './screens/YesterdayScreen';
 
 // PixiJS is large, and only the city map needs it.
 const RouterLevel = lazy(() => import('./screens/RouterLevel'));
+// three.js too, and only the first look at the 3D city uses it.
+const QuarterScreen = lazy(() => import('./screens/QuarterScreen'));
 
 const titles: Readonly<Record<string, string>> = {
   '#/client': 'The client',
@@ -45,6 +47,7 @@ const titles: Readonly<Record<string, string>> = {
   '#/weeks': 'Your first four weeks',
   '#/yesterday': 'It worked yesterday',
   '#/holiday': 'The holiday',
+  '#/quarter': 'The city in 3D: a first look',
   '#/trace': 'Trace one request',
   '#/city': 'Your city',
   '#/codex': 'AI Codex',
@@ -114,6 +117,8 @@ export function App() {
         return <YesterdayScreen />;
       case '#/holiday':
         return <HolidayScreen />;
+      case '#/quarter':
+        return <QuarterScreen />;
       case '#/codex':
         return <CodexScreen />;
       case '#/frank/week':

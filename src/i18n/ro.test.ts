@@ -38,7 +38,9 @@ import { find, setDictionary } from './translate';
 
 const places = (text: string) => [...text.matchAll(/\{([nc]?\d+)[:}]/g)].map((match) => match[1]!);
 /** Texts from the source that no player reads as they are. */
-const PIECES = /^(<rect|translate\(|Escape$|NFD$|\(prefers|\{0\} \{1\}|guests? ha(s|ve)$|On the first day \{0\}|(Added|Removed): $)/;
+const PIECES = /^(<rect|translate\(|Escape$|NFD$|\((prefers|pointer)|\{0\} \{1\}|guests? ha(s|ve)$|On the first day \{0\}|(Added|Removed): $|700 \d*(\{0\})?px |The (3D city|map) could not start$)/;
+/** Shown code stays code, and shaders are only for the graphics chip. */
+const CODE = /(-as-code|quarter\/material)\.ts$/;
 
 beforeAll(() => setDictionary('ro', dictionary));
 afterAll(() => setDictionary('en', {}));
@@ -51,7 +53,7 @@ const unknown = (texts: Iterable<string>) => [...new Set(texts)].filter((text) =
 describe('Romanian', () => {
   it('has every text of the game', () => {
     const missing = [...allTexts('src')].flatMap(([file, texts]) =>
-      file.endsWith('-as-code.ts') ? [] : unknown(texts.filter((text) => !PIECES.test(text)).map((text) => text.replace(/\{\d+\}/g, '7'))).map((text) => `${file}: ${text}`));
+      CODE.test(file) ? [] : unknown(texts.filter((text) => !PIECES.test(text)).map((text) => text.replace(/\{\d+\}/g, '7'))).map((text) => `${file}: ${text}`));
     expect(missing).toEqual([]);
   });
 

@@ -37,7 +37,7 @@ The game is a learning tool for its author. Scope rule from the plan: a feature 
 
 ## Stack and architecture
 
-Vite, React and TypeScript for the UI; PixiJS for the 2D isometric map; Zustand for game state, saved in localStorage; Vitest. No backend.
+Vite, React and TypeScript for the UI; PixiJS for the 2D isometric map; three.js for the 3D quarter; Zustand for game state, saved in localStorage; Vitest. No backend.
 
 ```text
 src/
@@ -71,6 +71,7 @@ The proposed look, colours and screen flow are in `DOCS/design/wireframe.md`, an
 - `levels/yesterday.test.ts` tries every repair, line and rule. It must keep proving that the three causes look the same from outside, that only the right repair after reading its code keeps the client, that switching off earns more than a useless start, and that the old test stays green all the time.
 - The holiday (`#/holiday`) is weeks 7 to 9 of that firm: the player leaves for five days and hands the work to Sam. The rules are in `sim/holiday.ts`, the texts in `levels/holiday.ts`, which client and firm in `game/holiday.ts`, where every paper lies in `map/holiday.ts`, and the drawing in `ui/holiday/`. It keeps a copy of the firm after the call, and the steps. `run` picks one of three weeks, and in every second price week the supplier takes the new list back on Thursday. An old price looks right: Sam finds it only against the price list, never by careful reading.
 - `levels/holiday.test.ts` tries every handover that the hours allow. It must keep proving that the system alone, Sam alone, Sam reading everything and leaving work for yourself each fail in some week, that no handover is the best in every week, that a careful one survives them all for less money, and that nobody loses the client without a sign in a rehearsal.
+- The 3D quarter (`#/quarter`) is a look test for the endless city in `DOCS/plan/endless-city.md`: no rules, nothing saved. `map/quarter/plan.ts` says where everything stands and moves, as pure functions of time, and `light.ts` gives the light by hour. `quarter-view.ts` draws it with three.js and loads only on that screen. Buildings are made in code from our own pieces (`mesher.ts`, `houses.ts`, `things.ts`, `ground.ts`), and one material (`material.ts`) draws brick, tiles and windows from the place in the world, so there are no image files. A new thing that repeats must be instanced, one drawing call for all copies. The Romanian test skips `material.ts`, because its strings are shaders. The author accepted the 3D direction on 25 December 2026. This screen must also work on a phone, upright and on its side: one finger moves the map, two zoom and turn it, names that would cover each other wait, and touch screens get `BasicShadowMap`, because the soft shadows turn the whole city dark in the iOS Simulator.
 - Help lives in `levels/help.ts` (tour steps and hints, as data), `game/help.ts` (which hint opens next) and `ui/help/`. It covers the six levels, the contracts, the broken programs, the morning, the first four weeks, week 5 and the holiday. Level 6 has two sets of hints, before and after Frank changes his mind. A tour step points at an element by `data-tour`, and explains controls, never choices. The third hint rules out one wrong idea; `levels/help.test.ts` must keep proving that it never rules out, and no hint ever names, a choice from a best plan or a working program.
 - Texts are written in English everywhere, also in tests. `i18n/jsx-runtime.ts` replaces React's JSX runtime and translates what reaches an HTML element, with the English text as the key. A new or changed text needs an entry in `i18n/ro/` (or in `same.ts`, if it stays English on purpose). `i18n/ro.test.ts` reads every text from the source and plays every plan, and fails when one is missing. Use `tr` only for text that does not go through JSX. The placeholders are explained in `DOCS/decisions/languages.md`.
 - Mark an element with `lang="en"` when its text must stay English, such as the words of the toy model in level 1.
@@ -105,7 +106,7 @@ Without the clear prompt the router drops to 65.8%, so the level requires both i
 ## Constraints
 
 - Build in the order of section 9. The author ticks a stage after playing it, not when the code is done.
-- Out of the prototype: 3D, multiplayer, accounts, mobile version, music, level editor, real model calls.
+- Out of the prototype: multiplayer, accounts, music, level editor, real model calls. 3D belongs to the endless city, not to the six levels. Only the 3D quarter is made for phones; the other screens were only checked for not scrolling sideways at 375 px.
 - Simple shapes only until stage 5.
 - The simulation values are invented for the game. The UI must say so, and each level report must state what was simplified.
 - The real-world missions are optional. Passing a level opens the next one, and a project link only earns a star. The days at Frank's are open from the start, in order.

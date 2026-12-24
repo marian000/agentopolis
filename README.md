@@ -97,7 +97,7 @@ The installers are not signed, so macOS and Windows warn before the first start.
 
 **The game does not pretend to be a model.** The tokenizer knows a few words, the embedding has eight numbers with names, and the agent follows a script. That makes each cause visible, but it is not how a real system behaves, and the reports say so.
 
-**What I left out.** 3D, accounts, a mobile version, a level editor and real model calls. A feature stays out if it does not teach something about AI or make the game clearer.
+**What I left out.** Accounts, a level editor and real model calls. 3D came later, as a first look at one quarter of the city, and it is the only screen made for phones. A feature stays out if it does not teach something about AI or make the game clearer.
 
 ![Level 2, with requests travelling as trucks](DOCS/images/level-2.jpg)
 ![Level 6, showing which tests a change fixed and broke](DOCS/images/level-6.jpg)

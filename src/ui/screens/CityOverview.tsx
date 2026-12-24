@@ -60,6 +60,13 @@ export function CityOverview() {
       <FrankCard />
       <Contracts />
       <Live />
+      <section className="card yellow frank-card">
+        <div>
+          <h2>The city in 3D: a first look</h2>
+          <p>How your city could look one day. Walk around, wait for the evening, follow one request. It is only a test of the look, without rules.</p>
+        </div>
+        <LinkButton to="#/quarter">Look around</LinkButton>
+      </section>
       <h2>Training</h2>
       <ol className="levels">
         {levelInfo.map(({ id, name, problem }) => {

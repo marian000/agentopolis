@@ -6,6 +6,7 @@ import { help } from './help';
 import { levels } from './levels';
 import { live } from './live';
 import { morning } from './morning';
+import { quarter } from './quarter';
 import { same } from './same';
 import { screens } from './screens';
 import { weeks } from './weeks';
@@ -25,6 +26,7 @@ const dictionary: Dictionary = {
   ...levels,
   ...live,
   ...morning,
+  ...quarter,
   ...screens,
   ...weeks,
   ...words,
