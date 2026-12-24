@@ -246,6 +246,10 @@ const lineNames: Readonly<Record<LineId, string>> = {
   rent: 'Rent',
   wrong: 'Wrong answers',
   friend: 'A visit to a friend',
+  sam: 'Sam’s pay',
+  stolen: 'Stolen money',
+  closed: 'Closed for a week',
+  signs: 'A friend signs',
 };
 
 export const lineText = (id: LineId, shop: Shop | null) => (shop === 'frank' ? `Frank: ${lineNames[id]}` : shop === 'nora' ? `Nora: ${lineNames[id]}` : lineNames[id]);

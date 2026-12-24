@@ -292,7 +292,7 @@ Fiecare se joacă singură și merită jucată singură.
 - [ ] **1. Întreruperea.** Doar Frank. Privești, găsești cauza, legi cele două foi, adaugi modelul mic pentru mesajele libere, arăți diferența, iei banii. *Construită pe 24 decembrie 2026, cu cifrele în [wireframe-ul dimineții](../design/wireframe-morning.md#cum-a-ieșit-în-joc).*
 - [ ] **2. Clientul nepotrivit.** Frank și Nora, patru săptămâni, de la 0 $. Alegi pe cine vizitezi, vinzi, negociezi sau refuzi. *Construită pe 24 decembrie 2026, cu cifrele [mai jos](#cum-a-ieșit-versiunea-2).*
 - [ ] **3. Ieri mergea.** Afacerile se schimbă. Cercetezi, dai înapoi, repari. Contractele vechi te ajung. *Construită pe 24 decembrie 2026 după [wireframe](../design/wireframe-yesterday.md), cu cifrele [mai jos](#cum-a-ieșit-versiunea-3).*
-- [ ] **4. Concediul.** Angajezi, delegi, refolosești instalări. Capitolul 1 complet.
+- [ ] **4. Concediul.** Angajezi, predai munca și pleci cinci zile. Capitolul 1 complet. *Construită pe 24 decembrie 2026 după [plan](../design/wireframe-holiday.md), cu cifrele [mai jos](#cum-a-ieșit-versiunea-4). Refolosirea unei instalări a trecut la versiunea 5.*
 - [ ] **5. Ce fel de firmă?** Un an întreg, cei opt clienți, cele trei drumuri și propriul model.
 
 **Semnul de oprire:** intri în garaj, ignori ce se întâmplă și cauți direct meniul de automatizări. Dacă privitul nu schimbă ce vinzi, ideea nu merge și nu se construiește versiunea 2.
@@ -357,6 +357,36 @@ Cifrele sunt pentru o firmă cu un singur client, preț normal și o oră de aju
 **Adevărul are un preț bun.** Cine oprește sistemul primește o vizită la un prieten al clientului, de 40 $. Greșelile rămase costă 50 $. De aceea oprirea cinstită iese mereu mai bine decât cea mai bună pornire inutilă.
 
 **Simplificat:** se schimbă un singur lucru, agentul greșește o singură linie, iar 12 cereri sunt puține. `src/levels/yesterday.test.ts` joacă 21.241 de drumuri: trei cauze, doi clienți, toate reparațiile și toate cele 27 de reguli.
+
+### Cum a ieșit versiunea 4
+
+„Concediul” (`#/holiday`), săptămânile 7–9 din aceeași firmă. Toate cifrele sunt inventate.
+
+**Întrebarea:** poate altcineva să țină în funcțiune ce ai construit? Privești ce faci tu într-o zi, angajezi un înlocuitor, repeți o zi fără tine, schimbi ceva și pleci. La întoarcere hotărăști o singură dată: mergi mai departe sau verifici întâi săptămâna.
+
+**De unde vin lecțiile.** Din [cursul Microsoft](../research/genai-for-beginners.md) și din [manualul FDE](../research/fde-handbook.md), rescrise ca întâmplări:
+
+| Lecția | Cum se vede în joc |
+|---|---|
+| Încrederea oarbă într-o mașină (automation bias) | După opt ciorne, Sam doar se uită. Greșelile trec cu tot cu aprobare |
+| O regulă din prompt nu e o barieră | Un mesaj convinge sistemul că plata e aprobată. Aprobarea din cod nu se lasă convinsă |
+| Sursa răspunsului contează | Un preț vechi arată la fel ca unul bun. Trebuie comparat cu lista |
+| Oprirea are nevoie de un om cu drept de oprire | Sam vede greșeala și fără acest drept nu poate face nimic |
+| Ce nu e scris nu se poate verifica | Fără registru, la întoarcere întrebi pe toată lumea: 8 ore în loc de 2 |
+
+| Banii firmei după săptămâna 12 | Nora | Frank |
+|---|---:|---:|
+| Dacă rămâneai acasă | 865 $ | 842 $ |
+| Cea mai bună predare, după săptămână | 615–657 $ | 612–671 $ |
+| O predare prudentă, bună în toate | 577–615 $ | 583–629 $ |
+| Închizi și anunți din timp | 592 $ | 566 $ |
+| Sistemul face tot | 388–420 $ | |
+| Sam citește tot | 274–326 $ | |
+| Sam face tot | 158–326 $ | |
+
+Cifrele sunt pentru o firmă cu un singur client. Diferența față de „acasă” e prețul concediului: munca măruntă pierdută și plata lui Sam. Cine a promis „sună-mă oricând” are un înlocuitor cu 42 de minute pe zi în loc de 114. Pentru acea firmă, în săptămâna cu lista nouă, închiderea cinstită e cea mai bună.
+
+**Simplificat:** oboseala vine brusc după opt ciorne, zilele au doar două mărimi, iar Sam nu învață nimic pe parcurs. `src/levels/holiday.test.ts` joacă toate predările care încap în ore, pentru doi clienți și patru plecări.
 
 ## 16. Unde ne-am contrazis
 

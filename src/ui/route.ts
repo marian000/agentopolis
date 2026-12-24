@@ -17,6 +17,7 @@ export type Route =
   | '#/morning'
   | '#/weeks'
   | '#/yesterday'
+  | '#/holiday'
   | '#/trace'
   | '#/city'
   | '#/codex';

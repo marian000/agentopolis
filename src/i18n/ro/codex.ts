@@ -26,7 +26,8 @@ export const codex: Dictionary = {
   'Something that used to work and broke after a change.': 'Ceva care mergea înainte și s-a stricat după o schimbare.',
   'A check on what goes in or comes out. It helps, but it never catches everything.': 'O verificare a ce intră sau ce iese. Ajută, dar nu prinde niciodată totul.',
   'A log of every step a request took, so you can see where it went wrong.': 'Un jurnal cu fiecare pas al unei cereri, ca să vezi unde a greșit.',
-  'Rules that say when the work is done. Each one can be checked with a yes or a no.': 'Reguli care spun când e gata treaba. Fiecare se poate verifica cu da sau nu.',
+  'Rules that say when the work is done, or when something may start. Write them down before you see the results. Each one can be checked with a yes or a no.':
+    'Reguli care spun când e gata munca sau când poate porni ceva. Le scrii înainte să vezi rezultatele. La fiecare se poate răspunde cu da sau nu.',
   'An agent that writes and changes code. You tell it what you want, then check what it did.': 'Un agent care scrie și schimbă cod. Îi spui ce vrei, apoi verifici ce a făcut.',
   'Only the lines that changed. Minus means taken out, plus means put in.': 'Doar rândurile care s-au schimbat. Minus înseamnă scos, plus înseamnă adăugat.',
   'Trying again after a failure. Dangerous when the first try worked and only the answer got lost.': 'Să încerci din nou după un eșec. Periculos când prima încercare a mers și s-a pierdut doar răspunsul.',

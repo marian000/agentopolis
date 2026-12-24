@@ -22,9 +22,11 @@ import type { Guard } from '../sim/incident';
 import type { Claim, Note } from '../levels/morning';
 import { afterWeeks, type Build, type Person, type Pile, type Pledge, type Problem } from '../sim/morning';
 import { apply, isOver, resultOf, type Move } from '../sim/weeks';
+import { apply as applyDecision, type Step as HolidayStep, type Trouble } from '../sim/holiday';
 import { apply as applyStep, endOf, type Cause, type Step } from '../sim/yesterday';
 import type { CityDesign } from './city-design';
 import { nextHint, noHints, type HintWork } from './help';
+import { holidayOf } from './holiday';
 import { directorOf, isDealOver, partOf, type IncidentStep } from './live';
 import { canSign, finished } from './morning';
 import { creditsAfter, isSafe, snowMoney, type WeekPlan } from './week';
@@ -163,6 +165,18 @@ export interface YesterdayWork {
   readonly solved: readonly Cause[];
 }
 
+/** Weeks 7 to 9, when the player goes on holiday: every decision in order. */
+export interface HolidayWork {
+  /** Which week away this is. The next one brings other trouble. */
+  readonly run: number;
+  /** The firm and the call with which the player came here. Null for the example. */
+  readonly from: Pick<YesterdayWork, 'run' | 'firm' | 'steps'> | null;
+  readonly steps: readonly HolidayStep[];
+  readonly finished: number;
+  /** Weeks away after which a friend of the client signed too. */
+  readonly solved: readonly Trouble[];
+}
+
 /**
  * Opened with "?visit" in the address, as in the link on a CV. Every level is open and no mission is asked for.
  * A visit has its own save, so it never mixes with the player's real progress.
@@ -193,6 +207,7 @@ export interface Progress {
   readonly morning: MorningWork;
   readonly weeks: WeeksWork;
   readonly yesterday: YesterdayWork;
+  readonly holiday: HolidayWork;
   /** Tours that the player has finished or closed. They do not start by themselves again. */
   readonly toured: readonly TourId[];
   readonly hints: Readonly<Partial<Record<HintId, HintWork>>>;
@@ -237,6 +252,7 @@ export const newGame: Progress = {
   },
   weeks: { run: 0, moves: [], piles: {}, finished: 0, best: { now: null, later: null } },
   yesterday: { run: 0, firm: null, steps: [], finished: 0, solved: [] },
+  holiday: { run: 0, from: null, steps: [], finished: 0, solved: [] },
   toured: [],
   hints: {},
   passed: [],
@@ -250,12 +266,13 @@ export const newGame: Progress = {
  * version 7 had no morning at Frank's, version 8 had no first four weeks, version 9 had no call in week 5.
  */
 export function migrateGame(saved: unknown, version: number): Progress {
-  const { morning, weeks, yesterday } = newGame;
-  if (version >= 10) return saved as Progress;
-  if (version === 9) return { ...(saved as Progress), yesterday };
-  if (version === 8) return { ...(saved as Progress), weeks, yesterday };
-  if (version === 7) return { ...(saved as Progress), morning, weeks, yesterday };
-  const game = { ...migrateToSix(saved, version), morning, weeks, yesterday };
+  const { morning, weeks, yesterday, holiday } = newGame;
+  if (version >= 11) return saved as Progress;
+  if (version === 10) return { ...(saved as Progress), holiday };
+  if (version === 9) return { ...(saved as Progress), yesterday, holiday };
+  if (version === 8) return { ...(saved as Progress), weeks, yesterday, holiday };
+  if (version === 7) return { ...(saved as Progress), morning, weeks, yesterday, holiday };
+  const game = { ...migrateToSix(saved, version), morning, weeks, yesterday, holiday };
   // Nobody needs a tour of a screen they have already used.
   const known: Readonly<Record<TourId, boolean>> = {
     llm: game.coldAnswer !== null && game.hotAnswer !== null,
@@ -269,6 +286,7 @@ export function migrateGame(saved: unknown, version: number): Progress {
     morning: false,
     weeks: false,
     yesterday: false,
+    holiday: false,
   };
   return { ...game, toured: TOURS.filter((id) => known[id]), hints: {} };
 }
@@ -291,7 +309,7 @@ function migrateToSix(saved: unknown, version: number): Progress {
 
 /** Saved in this browser only. */
 export const useGame = create<Progress>()(
-  persist(() => newGame, { name: isVisit ? 'agentopolis-visit' : 'agentopolis', version: 10, migrate: migrateGame }),
+  persist(() => newGame, { name: isVisit ? 'agentopolis-visit' : 'agentopolis', version: 11, migrate: migrateGame }),
 );
 
 export const updateGame = (change: Partial<Progress>) => useGame.setState(change);
@@ -578,4 +596,29 @@ export const decideCall = (step: Step) =>
 export const nextCall = (same: boolean) => {
   if (!same) forgetHints('yesterday');
   useGame.setState(({ yesterday }) => ({ yesterday: { ...yesterday, run: yesterday.run + (same ? 0 : 1), steps: [] } }));
+};
+
+/** Takes the firm on holiday as it stands after the call. The same bags stay packed. */
+export const packBags = () =>
+  useGame.setState(({ yesterday: { run, firm, steps }, holiday }) => {
+    const from = { run, firm, steps };
+    return JSON.stringify(holiday.from) === JSON.stringify(from) ? {} : { holiday: { ...holiday, from, steps: [] } };
+  });
+
+/** One decision about the holiday. Nothing changes if it is not possible. */
+export const decideHoliday = (step: HolidayStep) =>
+  useGame.setState(({ holiday }) => {
+    const { holiday: before } = holidayOf(holiday);
+    if (!applyDecision(before, step)) return {};
+    const steps = [...holiday.steps, step];
+    const { result } = holidayOf({ ...holiday, steps });
+    const { trouble } = before;
+    const { finished, solved } = holiday;
+    return { holiday: { ...holiday, steps, finished: finished + (result ? 1 : 0), solved: result?.friend && !solved.includes(trouble) ? [...solved, trouble] : solved } };
+  });
+
+/** The same week away once more, or the next one. */
+export const nextHoliday = (same: boolean) => {
+  if (!same) forgetHints('holiday');
+  useGame.setState(({ holiday }) => ({ holiday: { ...holiday, run: holiday.run + (same ? 0 : 1), steps: [] } }));
 };

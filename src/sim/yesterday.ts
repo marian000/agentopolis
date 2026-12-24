@@ -239,13 +239,21 @@ export interface CallResult {
   readonly planned: Result;
 }
 
-/** What the decisions of week 5 mean in week 12. */
-export function endOf(call: Call, firm: Firm): CallResult {
-  const { shop, cause, fixes, pilot, end, all, hours } = call;
+/** What is left of the call when it is over: a normal day, the money, and the firm that goes on. */
+function closeCall({ shop, cause, fixes, pilot, end, all, hours }: Call, firm: Firm) {
   const later = end === 'started' ? count(pilotDays[pilot!.day]!, cause, fixes) : count(pilotDays[0]!, 'off', {});
   const stays = end === 'started' && later.saved >= STAYS_FROM;
   const money = end === 'off' ? (['friend', FRIEND_PAY] as const) : (['wrong', later.wrong > 0 ? -WRONG_COST : 0] as const);
-  const result = resultOf(afterCall(firm, shop, { hours: all - hours, money, leaves: stays ? null : LAST_WEEK }));
+  return { later, stays, money, after: afterCall(firm, shop, { hours: all - hours, money, leaves: stays ? null : LAST_WEEK }) };
+}
+/** The firm after the call, still in week 5. */
+export const firmAfter = (call: Call, firm: Firm): Firm => closeCall(call, firm).after;
+
+/** What the decisions of week 5 mean in week 12. */
+export function endOf(call: Call, firm: Firm): CallResult {
+  const { shop, cause, all, hours } = call;
+  const { later, stays, money, after } = closeCall(call, firm);
+  const result = resultOf(after);
   const paid = result.bills.slice(WEEKS).map(({ lines }) => lines.filter((line) => line.shop === shop && line.id === 'weekly').reduce((sum, { amount }) => sum + amount, 0));
   return {
     before: count(yesterday, 'none', {}), yesterday: count(yesterday, cause, {}), later, stays, spent: all - hours,

@@ -28,7 +28,7 @@ Cele 50 de cartonașe, cu textul exact din joc. Un termen se deblochează la niv
 | Regression | 6 | Something that used to work and broke after a change. |
 | Guardrail | 6 | A check on what goes in or comes out. It helps, but it never catches everything. |
 | Tracing | 6 | A log of every step a request took, so you can see where it went wrong. |
-| Acceptance criteria | Ziua 1 | Rules that say when the work is done. Each one can be checked with a yes or a no. |
+| Acceptance criteria | Ziua 1 | Rules that say when the work is done, or when something may start. Write them down before you see the results. Each one can be checked with a yes or a no. |
 | Coding agent | Ziua 1 | An agent that writes and changes code. You tell it what you want, then check what it did. |
 | Diff | Ziua 2 | Only the lines that changed. Minus means taken out, plus means put in. |
 | Retry | Ziua 2 | Trying again after a failure. Dangerous when the first try worked and only the answer got lost. |
@@ -61,4 +61,7 @@ Cele 50 de cartonașe, cu textul exact din joc. Un termen se deblochează la niv
 | Opportunity cost | Your first four weeks | What the same hour could have brought somewhere else. A client that pays can still be too expensive. |
 | Adoption | It worked yesterday | How much people really use what you built. A good system that nobody opens helps nobody. |
 | Shadow mode | It worked yesterday | The new system answers next to the old way of working, and nobody acts on its answers yet. Then you compare. |
-| Acceptance criteria | It worked yesterday | What has to be true before something may start. Write it down before you see the results. |
+| Handover | The holiday | Giving your work to somebody else so that it goes on without you: what to do, what to watch, and what they may decide. |
+| Approval gate | The holiday | A place in the program where nothing goes on without a yes from a person. In the code it holds. In a prompt it is only a request. |
+| Automation bias | The holiday | Trusting a machine because it is usually right. After many good answers people stop reading them. |
+| Kill switch | The holiday | A quick way to switch a system off. It only helps if somebody knows that they may use it, and what happens then. |

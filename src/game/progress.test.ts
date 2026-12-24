@@ -3,7 +3,7 @@ import { isDayOpen, isLiveDone, isOpen, isProjectLink, isWeekOver, nextLevel, st
 import { lossOf, partOf } from './live';
 import { exampleMoves } from './yesterday';
 import {
-  acceptCounter, anotherMorning, answerPhone, ask, backToCode, callAgain, chooseBuild, chooseRepair, closeDay, closeMonth, decide, decideCall, decideWeek, goLive, LEVELS, meetAgain, migrateGame, newGame, newWeeks, nextCall, noteSurprise, openBug, openClinic, planDay, planFirm, playLater, playSnow, prepare, propose, reopenDay, restartFirm,
+  acceptCounter, anotherMorning, answerPhone, ask, backToCode, callAgain, chooseBuild, chooseRepair, closeDay, closeMonth, decide, decideCall, decideHoliday, decideWeek, goLive, LEVELS, meetAgain, migrateGame, newGame, newWeeks, nextCall, nextHoliday, noteSurprise, openBug, openClinic, packBags, planDay, planFirm, playLater, playSnow, prepare, propose, reopenDay, restartFirm,
   restartWeek, shakeHands, sortCase, sortQuestion, tellFrank, tryAgain, useGame, walkAway, watchedPerson, watchRehearsal, type Progress,
 } from './store';
 
@@ -68,7 +68,9 @@ it('keeps a save from the version with two levels', () => {
   expect(migrateGame({ ...beforeWeeks, toured: ['morning'] }, 8)).toEqual({ ...newGame, weeks, toured: ['morning'] });
   const { yesterday, ...beforeYesterday } = newGame;
   expect(migrateGame({ ...beforeYesterday, toured: ['weeks'] }, 9)).toEqual({ ...newGame, yesterday, toured: ['weeks'] });
-  expect(migrateGame(newGame, 10)).toBe(newGame);
+  const { holiday, ...beforeHoliday } = newGame;
+  expect(migrateGame({ ...beforeHoliday, toured: ['yesterday'] }, 10)).toEqual({ ...newGame, holiday, toured: ['yesterday'] });
+  expect(migrateGame(newGame, 11)).toBe(newGame);
 });
 
 it('opens every level for a visitor and never asks for a mission', () => {
@@ -323,4 +325,37 @@ it('takes the four weeks of the player into the call, and keeps what was found',
   newWeeks(false);
   answerPhone();
   expect(state().firm).toEqual({ run: 0, moves: exampleMoves });
+});
+
+it('takes the firm on holiday as it stands after the call', () => {
+  useGame.setState(newGame);
+  const state = () => useGame.getState().holiday;
+  for (const move of exampleMoves) decideWeek(move);
+  answerPhone();
+  decideCall({ do: 'send', fix: 'move', line: 0 });
+  decideCall({ do: 'take', fix: 'move' });
+  packBags();
+  expect(state().from).toMatchObject({ run: 0, firm: { run: 0, moves: exampleMoves } });
+  decideHoliday({ do: 'hand', sort: 'clear', to: 'sam' });
+  expect(state().steps).toEqual([]);
+  decideHoliday({ do: 'hire' });
+  // The same bags stay packed.
+  packBags();
+  expect(state().steps).toHaveLength(1);
+  decideHoliday({ do: 'hand', sort: 'unclear', to: 'review' });
+  for (const deal of ['lock', 'check', 'stop', 'shop', 'record'] as const) decideHoliday({ do: 'agree', deal });
+  decideHoliday({ do: 'hand', sort: 'money', to: 'review' });
+  decideHoliday({ do: 'leave' });
+  expect(isLiveDone(useGame.getState(), 'holiday')).toBe(false);
+  decideHoliday({ do: 'back', first: 'check' });
+  expect(state()).toMatchObject({ finished: 1, solved: ['prices'] });
+  decideHoliday({ do: 'back', first: 'on' });
+  expect(state().finished).toBe(1);
+  expect(isLiveDone(useGame.getState(), 'holiday')).toBe(true);
+
+  nextHoliday(true);
+  expect(state()).toMatchObject({ run: 0, steps: [], solved: ['prices'] });
+  nextHoliday(false);
+  decideHoliday({ do: 'close' });
+  expect(state()).toMatchObject({ run: 1, finished: 2, solved: ['prices'] });
 });

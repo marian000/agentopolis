@@ -16,9 +16,9 @@ export const exampleMoves: readonly Move[] = [
   { do: 'end' }, { do: 'end' }, { do: 'end' }, { do: 'end' },
 ];
 
-export const isExample = ({ firm }: YesterdayWork) => firm === null || callers(play(firm.run, firm.moves)).length === 0;
+export const isExample = ({ firm }: Pick<YesterdayWork, 'firm'>) => firm === null || callers(play(firm.run, firm.moves)).length === 0;
 
-export function callOf(work: YesterdayWork): { readonly firm: Firm; readonly call: Call; readonly result: CallResult | null } {
+export function callOf(work: Pick<YesterdayWork, 'run' | 'firm' | 'steps'>): { readonly firm: Firm; readonly call: Call; readonly result: CallResult | null } {
   const firm = isExample(work) ? play(0, exampleMoves) : play(work.firm!.run, work.firm!.moves);
   const call = playCall(work.run, firm, work.steps);
   return { firm, call, result: call.end ? endOf(call, firm) : null };

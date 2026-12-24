@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { callOf, isExample, yesterdayIdeas } from '../../game/yesterday';
-import { decideCall, nextCall, useGame, type YesterdayWork } from '../../game/store';
+import { decideCall, nextCall, packBags, useGame, type YesterdayWork } from '../../game/store';
 import { noraLook, shopInfo } from '../../levels/weeks';
 import {
   agentSays, callQuotes, callText, dearest, fixInfo, lastStory, linesOf, lookInfo, minutesText, noteFrom, nothingWrong, oldTest, pilotCell, ruleNames, ruleText, viewText, yesterdayCell, yesterdaySimplified,
@@ -420,8 +420,10 @@ function End({ firm, call, result, onNew }: { firm: Firm; call: Call; result: Ca
         </p>
         <HintsUsed puzzles={['yesterday']} />
         <Simplified text={yesterdaySimplified} />
+        <p><b>And if you are not there?</b> In week 7 you want to go to a lake, for five days, without signal.</p>
         <div className="row">
-          <button type="button" className="button yellow" onClick={again(false)}>Another call</button>
+          <a className="button yellow" href="#/holiday" onClick={packBags}>Pack your bags</a>
+          <button type="button" className="button pale" onClick={again(false)}>Another call</button>
           <button type="button" className="button pale" onClick={again(true)}>The same call again</button>
           <LinkButton to="#/city">Your city</LinkButton>
         </div>

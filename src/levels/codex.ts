@@ -2,7 +2,7 @@ import type { PlayableLevel } from '../game/store';
 import type { ContractId } from './contracts/contract';
 import type { Day } from './frank-week';
 
-export type LiveJob = 'incident' | 'deal' | 'firm' | 'debug' | 'morning' | 'weeks' | 'yesterday';
+export type LiveJob = 'incident' | 'deal' | 'firm' | 'debug' | 'morning' | 'weeks' | 'yesterday' | 'holiday';
 
 export interface CodexTerm {
   readonly term: string;
@@ -43,7 +43,7 @@ export const codex: readonly CodexTerm[] = [
   { term: 'Regression', level: 6, explanation: 'Something that used to work and broke after a change.' },
   { term: 'Guardrail', level: 6, explanation: 'A check on what goes in or comes out. It helps, but it never catches everything.' },
   { term: 'Tracing', level: 6, explanation: 'A log of every step a request took, so you can see where it went wrong.' },
-  { term: 'Acceptance criteria', day: 1, explanation: 'Rules that say when the work is done. Each one can be checked with a yes or a no.' },
+  { term: 'Acceptance criteria', day: 1, explanation: 'Rules that say when the work is done, or when something may start. Write them down before you see the results. Each one can be checked with a yes or a no.' },
   { term: 'Coding agent', day: 1, explanation: 'An agent that writes and changes code. You tell it what you want, then check what it did.' },
   { term: 'Diff', day: 2, explanation: 'Only the lines that changed. Minus means taken out, plus means put in.' },
   { term: 'Retry', day: 2, explanation: 'Trying again after a failure. Dangerous when the first try worked and only the answer got lost.' },
@@ -76,5 +76,8 @@ export const codex: readonly CodexTerm[] = [
   { term: 'Opportunity cost', live: 'weeks', explanation: 'What the same hour could have brought somewhere else. A client that pays can still be too expensive.' },
   { term: 'Adoption', live: 'yesterday', explanation: 'How much people really use what you built. A good system that nobody opens helps nobody.' },
   { term: 'Shadow mode', live: 'yesterday', explanation: 'The new system answers next to the old way of working, and nobody acts on its answers yet. Then you compare.' },
-  { term: 'Acceptance criteria', live: 'yesterday', explanation: 'What has to be true before something may start. Write it down before you see the results.' },
+  { term: 'Handover', live: 'holiday', explanation: 'Giving your work to somebody else so that it goes on without you: what to do, what to watch, and what they may decide.' },
+  { term: 'Approval gate', live: 'holiday', explanation: 'A place in the program where nothing goes on without a yes from a person. In the code it holds. In a prompt it is only a request.' },
+  { term: 'Automation bias', live: 'holiday', explanation: 'Trusting a machine because it is usually right. After many good answers people stop reading them.' },
+  { term: 'Kill switch', live: 'holiday', explanation: 'A quick way to switch a system off. It only helps if somebody knows that they may use it, and what happens then.' },
 ];

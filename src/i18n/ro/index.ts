@@ -10,6 +10,7 @@ import { same } from './same';
 import { screens } from './screens';
 import { weeks } from './weeks';
 import { words } from './words';
+import { holiday } from './holiday';
 import { yesterday } from './yesterday';
 import type { Dictionary } from '../translate';
 
@@ -28,5 +29,6 @@ const dictionary: Dictionary = {
   ...weeks,
   ...words,
   ...yesterday,
+  ...holiday,
 };
 export default dictionary;

@@ -200,7 +200,7 @@ describe('asking for hints', () => {
 });
 
 describe('tours', () => {
-  const screens = { llm: 'LlmLevel', context: 'ContextLevel', library: 'LibraryLevel', agent: 'AgentLevel', evals: 'EvalsLevel', router: 'RouterLevel', contract: 'ContractScreen', debug: 'DebugScreen', morning: 'MorningScreen', weeks: 'WeeksScreen', yesterday: 'YesterdayScreen' };
+  const screens = { llm: 'LlmLevel', context: 'ContextLevel', library: 'LibraryLevel', agent: 'AgentLevel', evals: 'EvalsLevel', router: 'RouterLevel', contract: 'ContractScreen', debug: 'DebugScreen', morning: 'MorningScreen', weeks: 'WeeksScreen', yesterday: 'YesterdayScreen', holiday: 'HolidayScreen' };
 
   it.each(TOURS)('%s points at parts that its screen has', (id) => {
     const source = readFileSync(`src/ui/screens/${screens[id]}.tsx`, 'utf8') + readFileSync('src/ui/frank/DayFrame.tsx', 'utf8') + readFileSync('src/ui/morning/clock.tsx', 'utf8');

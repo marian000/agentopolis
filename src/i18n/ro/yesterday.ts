@@ -283,5 +283,4 @@ export const yesterday: Dictionary = {
   /* The Codex */
   'How much people really use what you built. A good system that nobody opens helps nobody.': 'Cât folosesc oamenii cu adevărat ce ai construit. Un sistem bun pe care nu îl deschide nimeni nu ajută pe nimeni.',
   'The new system answers next to the old way of working, and nobody acts on its answers yet. Then you compare.': 'Sistemul nou răspunde în paralel cu felul vechi de lucru, dar încă nimeni nu se bazează pe el. Apoi compari.',
-  'What has to be true before something may start. Write it down before you see the results.': 'Ce trebuie să fie adevărat ca ceva să poată porni. Scrie asta înainte să vezi rezultatele.',
 };

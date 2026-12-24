@@ -130,7 +130,10 @@ export const same: readonly string[] = [
   'Verdict',
   'Adoption',
   'Shadow mode',
-  'Acceptance criteria',
+  'Handover',
+  'Approval gate',
+  'Automation bias',
+  'Kill switch',
   // Parts and people in week 5
   'Gus',
   'FD-12', 'LK-88', 'GR-5', 'WH-26', 'SD-7', 'AX-14', 'BB-68', 'CS-11', 'DR-7', 'RM-203', 'ST-90', 'PD-4',

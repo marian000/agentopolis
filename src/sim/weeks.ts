@@ -211,7 +211,7 @@ export interface Job {
   readonly spent: number;
 }
 
-export type LineId = 'first' | 'second' | 'advice' | 'weekly' | 'wish' | 'slip' | 'back' | 'refund' | 'odd' | 'rent' | 'wrong' | 'friend';
+export type LineId = 'first' | 'second' | 'advice' | 'weekly' | 'wish' | 'slip' | 'back' | 'refund' | 'odd' | 'rent' | 'wrong' | 'friend' | 'sam' | 'stolen' | 'closed' | 'signs';
 export interface Line {
   readonly id: LineId;
   readonly shop: Shop | null;
@@ -353,16 +353,20 @@ export const play = (run: number, moves: readonly Move[]): Firm => moves.reduce(
 
 export const isOver = ({ week }: Firm) => week > WEEKS;
 
-/** Eight more weeks with the same promises. All free hours go to odd jobs, and the rent has to be paid. */
-export function runOn(firm: Firm): Firm {
+/** The same promises go on until this week starts. All free hours go to odd jobs, and the rent has to be paid. */
+export function runTo(firm: Firm, week: number): Firm {
   let next = firm;
-  while (next.week <= LATER) next = endWeek(next);
+  while (next.week < week) next = endWeek(next);
   return next;
 }
+export const runOn = (firm: Firm) => runTo(firm, LATER + 1);
 
 /** Something changed at a client in week 5: the hours it took, what it cost or brought, and the last week the client pays, if it leaves. */
 export const afterCall = (firm: Firm, shop: Shop, { hours, money, leaves }: { readonly hours: number; readonly money: readonly [LineId, number]; readonly leaves: number | null }): Firm =>
   change(firm, shop, { leaves }, hours, money);
+
+/** A week without the player: nobody does odd jobs. */
+export const restWeek = (firm: Firm): Firm => ({ ...firm, hours: 0 });
 
 /* What the player sees coming. */
 

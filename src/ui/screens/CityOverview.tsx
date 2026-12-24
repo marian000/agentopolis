@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { callOf } from '../../game/yesterday';
 import { isOpen, isPassed, nextDay, nextLevel, starsFor } from '../../game/progress';
-import { LEVELS, newGame, updateGame, useGame, type PlayableLevel, type Progress } from '../../game/store';
+import { LEVELS, newGame, packBags, updateGame, useGame, type PlayableLevel, type Progress } from '../../game/store';
 import { contracts } from '../../levels/contracts';
 import { debugPerson, debugPlace } from '../../levels/debug';
 import { directors } from '../../levels/deal';
@@ -11,10 +12,12 @@ import { levelInfo } from '../../levels/level-info';
 import { noraLook } from '../../levels/weeks';
 import { currentLanguage, tr } from '../../i18n/translate';
 import { signed } from '../format';
+import { TROUBLES } from '../../sim/holiday';
 import { CAUSES } from '../../sim/yesterday';
 import districts from '../art/districts.svg?raw';
 import frank from '../art/frank.svg';
 import { Portrait } from '../contracts/Portrait';
+import { Lake } from '../holiday/Lake';
 import { LanguageSwitch, LinkButton, ScreenHead } from '../parts';
 
 /** The names of the districts are part of the drawing, so they are translated here, together with the size of their signs. */
@@ -53,6 +56,7 @@ export function CityOverview() {
       <MorningCard />
       <WeeksCard />
       <YesterdayCard />
+      <HolidayCard />
       <FrankCard />
       <Contracts />
       <Live />
@@ -146,6 +150,22 @@ function YesterdayCard() {
         {finished > 0 && <p>Reasons found: {solved.length} of {CAUSES.length}.</p>}
       </div>
       <LinkButton to="#/yesterday">{steps.length || finished > 0 ? 'Go on' : 'Answer the phone'}</LinkButton>
+    </section>
+  );
+}
+
+function HolidayCard() {
+  const { steps, finished, solved } = useGame((game) => game.holiday);
+  const isPacked = useGame((game) => game.holiday.from !== null || !callOf(game.yesterday).result);
+  return (
+    <section className="card mint frank-card">
+      <Lake />
+      <div>
+        <h2>Week 7: the holiday</h2>
+        <p>Five days at a lake without signal. Your system works, but how much of the work is still you? Hand it over, rehearse a day, and then leave.</p>
+        {finished > 0 && <p>Weeks away that went well: {solved.length} of {TROUBLES.length}.</p>}
+      </div>
+      <a className="button dark" href="#/holiday" onClick={isPacked ? undefined : packBags}>{steps.length || finished > 0 ? 'Go on' : 'Pack your bags'}</a>
     </section>
   );
 }

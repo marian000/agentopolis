@@ -3,7 +3,7 @@ import type { ContractId } from './contracts/contract';
 
 /** Help that the player can ask for. Tours explain the controls of a screen, hints help with one puzzle. */
 
-export const TOURS = ['llm', 'router', 'context', 'library', 'agent', 'evals', 'contract', 'debug', 'morning', 'weeks', 'yesterday'] as const;
+export const TOURS = ['llm', 'router', 'context', 'library', 'agent', 'evals', 'contract', 'debug', 'morning', 'weeks', 'yesterday', 'holiday'] as const;
 export type TourId = (typeof TOURS)[number];
 
 export interface TourStep {
@@ -91,10 +91,17 @@ export const tours: Readonly<Record<TourId, readonly TourStep[]>> = {
     { at: 'notes', side: 'left', title: 'Your notes', text: 'What you have seen is written down here. You also see your notes next to the repairs.' },
     { at: 'steps', side: 'below', title: 'Go back at any time', text: 'You can look again after a repair, and change a repair after a pilot.' },
   ],
+  holiday: [
+    { at: 'office', side: 'below', title: 'Your office', text: 'Every sheet of paper is a request. White is clear, yellow is unclear, and green is about money.' },
+    { at: 'hands', side: 'above', title: 'Who does what', text: 'For each kind of request you say who takes care of it while you are away. Every change takes hours.' },
+    { at: 'deals', side: 'above', title: 'What you agree on', text: 'These are agreements with your stand-in, and one change in the program. A second click takes one back.' },
+    { at: 'rehearse', side: 'above', title: 'Try a day', text: 'You stay out of it and watch one day. Then you change something and try again, as long as you have hours.' },
+    { at: 'go', side: 'above', title: 'Then you leave', text: 'Five days go by, and you cannot change anything. You can also close for a week.' },
+  ],
 };
 
 /** Level 6 has two puzzles, because Frank changes his mind in the middle. */
-export type HintId = 'llm' | 'router' | 'context' | 'library' | 'agent' | 'evals' | 'evals-wish' | 'morning' | 'weeks' | 'yesterday' | ContractId | BugId;
+export type HintId = 'llm' | 'router' | 'context' | 'library' | 'agent' | 'evals' | 'evals-wish' | 'morning' | 'weeks' | 'yesterday' | 'holiday' | ContractId | BugId;
 
 export interface Hints {
   /** Where to look. */
@@ -221,6 +228,15 @@ export const hints: Readonly<Record<HintId, Hints>> = {
       nothing: 'A pilot shows what is true today. If nothing has changed since yesterday, what will it show?',
     },
   },
+  holiday: {
+    look: 'Watch yesterday and count how often you got up. Then rehearse a day and see where the papers pile up.',
+    ask: 'If something goes wrong on Tuesday, who will see it? What are they allowed to do, and how much time do they have?',
+    not: {
+      wait: 'It feels safe, because you decide. But the paper lies there until you are back, and who asked is gone by then.',
+      alone: 'It is quick, and it looks fine from outside. Who will see the answers that only look right?',
+      sam: 'People are careful, but they are slow. How many minutes does Sam have, and how many does this take?',
+    },
+  },
   search: {
     look: 'Follow the question about BX-204, then click the buildings on the map. One of them tells you what such a code means to it.',
     ask: 'The right page was found, but never read. Is that a mistake of the model, or of the list it got?',
@@ -317,6 +333,11 @@ export const ideas: Readonly<Partial<Record<HintId, Readonly<Record<string, stri
     model: 'A bigger model',
     many: 'Three repairs at once',
     nothing: 'A pilot without a repair',
+  },
+  holiday: {
+    wait: 'Leaving work for yourself',
+    alone: 'The system does everything',
+    sam: 'Sam does everything',
   },
   llm: { mixed: 'A new temperature in the middle of an answer', middle: 'A temperature in between' },
   router: { small: 'Only the small model', large: 'Only the large model', both: 'Both models, without sorting' },

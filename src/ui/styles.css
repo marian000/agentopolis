@@ -2901,3 +2901,138 @@ details[open] > summary {
 .yesterday-rule .chips {
   flex: 1 1 230px;
 }
+
+/* Weeks 7 to 9: the holiday */
+.papers > g {
+  transition: transform var(--pace, 0.4s) ease-in-out;
+}
+.holiday-notes {
+  left: 24px;
+  top: 16px;
+  width: 300px;
+  font-size: 15px;
+}
+.holiday-notes .row {
+  flex-wrap: nowrap;
+  gap: 12px;
+  font-weight: 600;
+}
+.holiday-notes > p {
+  margin-top: 8px;
+}
+.holiday-notes > h2 {
+  margin-top: 6px;
+}
+.holiday-notes :is(img, .portrait) {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+}
+.holiday-notes .holiday-sign {
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--yellow);
+  font-size: 14px;
+}
+.holiday-lake > .portrait {
+  width: 100%;
+  height: 130px;
+}
+.holiday-tray {
+  display: grid;
+  grid-template-columns: 1.15fr 1.4fr 0.95fr;
+  gap: 12px 24px;
+}
+.holiday-tray > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.holiday-tray .stack {
+  gap: 8px;
+}
+.holiday-tray > div > .row:last-child {
+  margin-top: auto;
+  gap: 8px;
+}
+.holiday-hand > span {
+  display: block;
+  font-size: 14px;
+}
+.holiday-hand small {
+  font-size: 13px;
+}
+.holiday-hand i {
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+}
+.holiday-hand .paper-unclear {
+  background: #ffd02e;
+}
+.holiday-hand .paper-money {
+  background: #2fb57e;
+}
+.holiday-hand .chips {
+  margin-top: 2px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.holiday-hand .chips button {
+  min-height: 38px;
+  padding: 4px;
+  font-size: 13px;
+  line-height: 1.15;
+  text-align: center;
+}
+.holiday-deals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.holiday-deals .plan-card {
+  min-height: 62px;
+  line-height: 1.25;
+  text-align: left;
+}
+.holiday-days {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  list-style: none;
+}
+.holiday-days li {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #eef2ff;
+  font-weight: 600;
+  text-align: center;
+}
+.holiday-days .over {
+  background: #c9d6f8;
+}
+.holiday-days [aria-current] {
+  background: var(--yellow);
+}
+@media (min-width: 1181px) {
+  /* The door stays free of the card on the left. */
+  .holiday-office .garage-stage {
+    translate: 90px 0;
+  }
+  :has(> .holiday-tray) > .day-map {
+    flex-basis: 300px;
+    min-height: 300px;
+  }
+}
+@media (max-width: 1180px) {
+  .holiday-tray {
+    grid-template-columns: 1fr;
+  }
+}

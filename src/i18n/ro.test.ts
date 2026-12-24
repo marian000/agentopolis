@@ -29,6 +29,9 @@ import { castOf, check, play, PRICES, reply, resultOf, searchesOf, SHOPS, SUPPOR
 import {
   apply as applyStep, callers, CAUSES as REASONS, count, endOf as endOfCall, FIXES, flaws, LOOKS, pilotDays, pilotOf, playCall, ring, RULE_CHOICES, RULES, yesterday, type Step,
 } from '../sim/yesterday';
+import { exampleMoves } from '../game/yesterday';
+import { awayWeek, endOf as endOfHoliday, HANDS, playHoliday, type Deal } from '../sim/holiday';
+import { dayText, dealInfo, guestText, holidayStory, recordText, samSays, signs, sortInfo, truthText } from '../levels/holiday';
 import { allTexts } from './extract';
 import dictionary from './ro';
 import { find, setDictionary } from './translate';
@@ -204,6 +207,31 @@ describe('texts put together by the code', () => {
     expect(say('$300? For that money I want to call you whenever I like. Or we say $240.')).toBe('300 $? La banii ăștia vreau să te sun când vreau eu. Sau zicem 240 $.');
     expect(say('Nothing found. The page writes it bx 204.')).toBe('Nimic găsit. Pagina îl scrie bx 204.');
     expect(say('City Parts, 2 min: Nothing found.')).toBe('City Parts, 2 min: Nimic găsit.');
+  });
+
+  it('knows every story of the holiday', () => {
+    const firm = play(0, exampleMoves);
+    const some: readonly (readonly Deal[])[] = [[], ['record'], ['check'], ['check', 'stop'], ['lock', 'check', 'stop', 'shop', 'pause', 'record']];
+    const texts = [0, 1, 2, 3].flatMap((run) => HANDS.flatMap((clear) => HANDS.flatMap((unclear) => HANDS.flatMap((money) => some.flatMap((deals) => [true, false].flatMap((hasSam) => (['on', 'check', 'close'] as const).flatMap((last) => {
+      const holiday = playHoliday(run, firm, [
+        ...(hasSam ? [{ do: 'hire' } as const] : []),
+        { do: 'hand', sort: 'clear', to: clear }, { do: 'hand', sort: 'unclear', to: unclear }, { do: 'hand', sort: 'money', to: money },
+        ...deals.map((deal) => ({ do: 'agree', deal }) as const),
+        ...(last === 'close' ? [{ do: 'close' } as const] : [{ do: 'leave' } as const, { do: 'back', first: last } as const]),
+      ]);
+      const { title, text, says, think } = holidayStory(holiday, endOfHoliday(holiday, firm));
+      const days = awayWeek(holiday);
+      return [
+        title, text, `“${says}”`, think, truthText(holiday), `“${samSays(holiday, days)}”`, ...recordText(holiday, days),
+        ...days.flatMap((day, i) => [dayText(day), guestText(days, i) ?? title]),
+      ];
+    })))))));
+    const names = SHOPS.flatMap((shop) => [
+      ...Object.values(sortInfo[shop]).flatMap(({ name, note }) => [name, note]),
+      ...Object.values(signs).flatMap(({ name, text }) => [name, `${name} on the wall`, text[shop]]),
+    ]);
+    expect(unknown([...new Set([...texts, ...names, ...Object.values(dealInfo).flatMap(({ name, note }) => [name, note])])])).toEqual([]);
+    expect(say('3 wrong, and they looked fine. 5 wait on your desk.')).toBe('3 greșite, și păreau în regulă. 5 așteaptă pe biroul tău.');
   });
 
   it('knows every story of week 5', () => {
