@@ -13,6 +13,7 @@ import { noraLook } from '../../levels/weeks';
 import { currentLanguage, tr } from '../../i18n/translate';
 import { signed } from '../format';
 import { TROUBLES } from '../../sim/holiday';
+import { PROMISES } from '../../sim/part';
 import { CAUSES } from '../../sim/yesterday';
 import districts from '../art/districts.svg?raw';
 import frank from '../art/frank.svg';
@@ -57,6 +58,7 @@ export function CityOverview() {
       <WeeksCard />
       <YesterdayCard />
       <HolidayCard />
+      <PartCard />
       <FrankCard />
       <Contracts />
       <Live />
@@ -173,6 +175,21 @@ function HolidayCard() {
         {finished > 0 && <p>Weeks away that went well: {solved.length} of {TROUBLES.length}.</p>}
       </div>
       <a className="button dark" href="#/holiday" onClick={isPacked ? undefined : packBags}>{steps.length || finished > 0 ? 'Go on' : 'Pack your bags'}</a>
+    </section>
+  );
+}
+
+function PartCard() {
+  const { steps, finished, kept } = useGame((game) => game.part);
+  return (
+    <section className="card mint frank-card">
+      <Portrait name="Nora" look={noraLook} />
+      <div>
+        <h2>Chapter 2: the wrong part</h2>
+        <p>Two brake pads look the same, and your system sent the wrong one. Follow it, change one thing, and see what else changes with it. Then make a promise and keep it.</p>
+        {finished > 0 && <p>Promises kept until the end: {kept.length} of {PROMISES.length}.</p>}
+      </div>
+      <LinkButton to="#/part">{steps.length || finished > 0 ? 'Go on' : 'Look at the part'}</LinkButton>
     </section>
   );
 }

@@ -32,13 +32,16 @@ import {
 import { exampleMoves } from '../game/yesterday';
 import { awayWeek, endOf as endOfHoliday, HANDS, playHoliday, type Deal } from '../sim/holiday';
 import { dayText, dealInfo, guestText, holidayStory, recordText, samSays, signs, sortInfo, truthText } from '../levels/holiday';
+import { everyVersion, play as playPart, endOf as endOfPart, PROMISES as PART_PROMISES, testsOf as partTests } from '../sim/part';
+import { families, newTests, seasons } from '../sim/part-catalog';
+import { crowd, letters, partStory, stopTexts, testsText, versionText } from '../levels/part';
 import { allTexts } from './extract';
 import dictionary from './ro';
 import { find, setDictionary } from './translate';
 
 const places = (text: string) => [...text.matchAll(/\{([nc]?\d+)[:}]/g)].map((match) => match[1]!);
 /** Texts from the source that no player reads as they are. */
-const PIECES = /^(<rect|translate\(|Escape$|NFD$|\((prefers|pointer)|\{0\} \{1\}|guests? ha(s|ve)$|On the first day \{0\}|(Added|Removed): $|700 \d*(\{0\})?px |The (3D city|map) could not start$)/;
+const PIECES = /^(<rect|translate\(|Escape$|NFD$|\((prefers|pointer)|\{0\} \{1\}|guests? ha(s|ve)$|On the first day \{0\}|(Added|Removed): $|700 \d*(\{0\})?px |The (3D city|map) could not start$|(hub dynamo|two batteries|very (tall|wide))$)/;
 /** Shown code stays code, and shaders are only for the graphics chip. */
 const CODE = /(-as-code|quarter\/material)\.ts$/;
 
@@ -209,6 +212,28 @@ describe('texts put together by the code', () => {
     expect(say('$300? For that money I want to call you whenever I like. Or we say $240.')).toBe('300 $? La banii ăștia vreau să te sun când vreau eu. Sau zicem 240 $.');
     expect(say('Nothing found. The page writes it bx 204.')).toBe('Nimic găsit. Pagina îl scrie bx 204.');
     expect(say('City Parts, 2 min: Nothing found.')).toBe('City Parts, 2 min: Nimic găsit.');
+  });
+
+  it('knows every story of the wrong part', () => {
+    const texts = new Set<string>([
+      ...Object.values(families).flatMap(({ pages }) => pages.map(({ name }) => name)),
+      ...letters.flat().flatMap(({ page, note }) => [page, note]), ...crowd.map((text) => `“${text}”`),
+    ]);
+    seasons.forEach(({ known, launch, second }, run) => {
+      const requests = [...known, ...launch, ...second, ...newTests];
+      for (const { text, code } of requests) if (!code) texts.add(text);
+      for (const version of everyVersion) {
+        versionText(version).forEach((text) => texts.add(text));
+        for (const [some, isSecond] of [[known, false], [known, true], [launch, false], [second, true], [newTests, true]] as const)
+          for (const request of some) Object.values(stopTexts(request, version, isSecond)).forEach((text) => texts.add(text));
+        for (const promise of PART_PROMISES) for (const later of everyVersion) {
+          const job = playPart(run, [{ do: 'build', version }, { do: 'launch', promise }, { do: 'tests', ids: ['T1', 'T3', 'T5'] }, { do: 'build', version: later }, { do: 'open' }]);
+          const { title, text, says, think } = partStory(job, endOfPart(job)!);
+          [title, text, `“${says}”`, think, testsText(job, partTests(job).slice(12)) ].forEach((one) => texts.add(one));
+        }
+      }
+    });
+    expect(unknown(texts)).toEqual([]);
   });
 
   it('knows every story of the holiday', () => {

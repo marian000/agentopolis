@@ -1,7 +1,7 @@
 # Wireframe: piesa greșită
 
 - **Unde se vede:** artefactul comun [Agentopolis wireframes](https://claude.ai/artifact/TBBCVD3iqCWgs9ESmsMLwD), pagina „The wrong part”. E privat.
-- **Stare:** wireframe care se poate juca, 24 decembrie 2026. Jocul nu e construit.
+- **Stare:** wireframe care se poate juca, 24 decembrie 2026. Construit în joc pe 25 decembrie 2026: `#/part`.
 - **Planul:** [capitolul 2, versiunea 5](../plan/chapter-2.md#3-versiunea-5-piesa-greșită).
 
 ## Ecranele
@@ -54,9 +54,32 @@ Cele mai bune drumuri cu o promisiune încălcată aduc 230 $, 220 $ și 207 $.
 - Ecranele, văzute la 1440×900 și 1280×720.
 - Codex a citit cifrele. A cerut două lucruri, amândouă făcute: furnizorul nou se anunță înainte de promisiune, iar cererile neschimbate se pot deschide.
 
-## Rămâne de făcut la construit
+## Ce lipsea în wireframe, făcut acum în joc
 
-- La 1280×720 ecranele se derulează. În joc trebuie să încapă, în ambele limbi.
-- Cererile de după lansare încă nu se deschid cu un clic. În joc trebuie.
-- Cererile sunt scrise de mână. Planul cere să fie făcute din catalog.
-- Verificarea prinde azi orice greșeală pe drumul ei. În joc va citi doar câmpuri care există în catalog.
+- La 1280×720 ecranele de lucru încap în ambele limbi. Se derulează doar pagina finală și bancul cu indiciile deschise.
+- Orice cerere se deschide cu un clic, și cele de după lansare.
+- Textul cererilor e scris de mână, dar rezultatul fiecăreia se calculează din paginile cataloagelor.
+- Verificarea citește doar câmpuri care există în catalog.
+
+## Ce a ieșit în joc
+
+Codex a citit regulile schimbate, doar pe idei. De la el vin patru lucruri:
+
+- verificarea arată altfel când nu are ce compara față de când confirmă;
+- „Gata mâine” cere acum cel puțin 3 din 12 corecte;
+- câteva dintre cererile știute vin în timpul unei reparații;
+- jucătorul alege din ce pagini noi face teste, cel mult trei pe oră.
+
+Sunt trei sezoane. Nora spune la început cine îi intră în magazin. Tabelul arată cel mai bun sistem și, în paranteză, cel mai bun drum cu o promisiune încălcată.
+
+| Sezonul | Nicio piesă greșită | Nora repară în liniște | Gata mâine |
+|---|---|---|---|
+| Amestecat | Reranker, verificare: 312 $ (230 $) | Patru pagini, model mare, verificare: 310 $ (240 $) | Doar numere: 311 $ (209 $) |
+| Primăvara, cu vorbele lor | Patru pagini, model mare, verificare: 326 $ (230 $) | Același sistem: 342 $ (243 $) | Doar numere, electricele pe drumul vechi: 265 $ (225 $) |
+| Mecanicii știu numerele | Doar numere: 375 $ (271 $) | Reranker: 370 $ (261 $) | Doar numere: 311 $ (223 $) |
+
+În sezonul al treilea, căutarea fără niciun model câștigă de două ori. E o lecție dorită: când toată lumea știe numărul, modelul are puțin de adăugat.
+
+`src/levels/part.test.ts` joacă fiecare versiune de la lansare cu fiecare versiune de după, pentru toate promisiunile și sezoanele.
+
+**De urmărit când o joci:** dacă scrisoarea și vorba Norei ajung ca să ghicești sezonul, și dacă 12 cereri pe un ecran sunt prea multe.

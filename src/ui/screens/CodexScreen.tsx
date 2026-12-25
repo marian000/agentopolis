@@ -6,7 +6,7 @@ import { codex, type CodexTerm, type LiveJob } from '../../levels/codex';
 import { tr } from '../../i18n/translate';
 import { LinkButton, ScreenHead } from '../parts';
 
-const jobs: Readonly<Record<LiveJob, string>> = { incident: 'Harbor Hotel', deal: 'Sky Travel', firm: 'Your firm', debug: 'Willow Vet', morning: 'Frank’s Garage', weeks: 'Your first four weeks', yesterday: 'It worked yesterday', holiday: 'The holiday' };
+const jobs: Readonly<Record<LiveJob, string>> = { incident: 'Harbor Hotel', deal: 'Sky Travel', firm: 'Your firm', debug: 'Willow Vet', morning: 'Frank’s Garage', weeks: 'Your first four weeks', yesterday: 'It worked yesterday', holiday: 'The holiday', part: 'The wrong part' };
 
 const isMine = (game: Progress, { level, day, contract, live }: CodexTerm) =>
   (level !== undefined && isPassed(game, level)) || (day !== undefined && game.frank.closed.includes(day)) ||

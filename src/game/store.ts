@@ -22,6 +22,7 @@ import type { Guard } from '../sim/incident';
 import type { Claim, Note } from '../levels/morning';
 import { afterWeeks, type Build, type Person, type Pile, type Pledge, type Problem } from '../sim/morning';
 import { apply, isOver, resultOf, type Move } from '../sim/weeks';
+import { apply as applyPart, endOf as endOfPart, type Promise as PartPromise, type Step as PartStep } from '../sim/part';
 import { apply as applyDecision, type Step as HolidayStep, type Trouble } from '../sim/holiday';
 import { apply as applyStep, endOf, type Cause, type Step } from '../sim/yesterday';
 import type { CityDesign } from './city-design';
@@ -29,6 +30,7 @@ import { nextHint, noHints, type HintWork } from './help';
 import { holidayOf } from './holiday';
 import { directorOf, isDealOver, partOf, type IncidentStep } from './live';
 import { canSign, finished } from './morning';
+import { jobOf } from './part';
 import { creditsAfter, isSafe, snowMoney, type WeekPlan } from './week';
 import { firmOf } from './weeks';
 import { callOf } from './yesterday';
@@ -177,6 +179,16 @@ export interface HolidayWork {
   readonly solved: readonly Trouble[];
 }
 
+/** The wrong part: every step at Nora's, in order. */
+export interface PartWork {
+  /** Which season this is. The next one brings other requests. */
+  readonly run: number;
+  readonly steps: readonly PartStep[];
+  readonly finished: number;
+  /** Promises after which Nora went on. */
+  readonly kept: readonly PartPromise[];
+}
+
 /**
  * Opened with "?visit" in the address, as in the link on a CV. Every level is open and no mission is asked for.
  * A visit has its own save, so it never mixes with the player's real progress.
@@ -208,6 +220,7 @@ export interface Progress {
   readonly weeks: WeeksWork;
   readonly yesterday: YesterdayWork;
   readonly holiday: HolidayWork;
+  readonly part: PartWork;
   /** Tours that the player has finished or closed. They do not start by themselves again. */
   readonly toured: readonly TourId[];
   readonly hints: Readonly<Partial<Record<HintId, HintWork>>>;
@@ -253,6 +266,7 @@ export const newGame: Progress = {
   weeks: { run: 0, moves: [], piles: {}, finished: 0, best: { now: null, later: null } },
   yesterday: { run: 0, firm: null, steps: [], finished: 0, solved: [] },
   holiday: { run: 0, from: null, steps: [], finished: 0, solved: [] },
+  part: { run: 0, steps: [], finished: 0, kept: [] },
   toured: [],
   hints: {},
   passed: [],
@@ -263,16 +277,18 @@ export const newGame: Progress = {
 /**
  * Version 1 had only two levels, version 2 did not have the days at Frank's, version 3 had no contracts,
  * version 4 had no crisis, no deal and no firm, version 5 had no broken programs, version 6 had no help,
- * version 7 had no morning at Frank's, version 8 had no first four weeks, version 9 had no call in week 5.
+ * version 7 had no morning at Frank's, version 8 had no first four weeks, version 9 had no call in week 5,
+ * version 10 had no holiday, version 11 had no wrong part.
  */
 export function migrateGame(saved: unknown, version: number): Progress {
-  const { morning, weeks, yesterday, holiday } = newGame;
-  if (version >= 11) return saved as Progress;
-  if (version === 10) return { ...(saved as Progress), holiday };
-  if (version === 9) return { ...(saved as Progress), yesterday, holiday };
-  if (version === 8) return { ...(saved as Progress), weeks, yesterday, holiday };
-  if (version === 7) return { ...(saved as Progress), morning, weeks, yesterday, holiday };
-  const game = { ...migrateToSix(saved, version), morning, weeks, yesterday, holiday };
+  const { morning, weeks, yesterday, holiday, part } = newGame;
+  if (version >= 12) return saved as Progress;
+  if (version === 11) return { ...(saved as Progress), part };
+  if (version === 10) return { ...(saved as Progress), holiday, part };
+  if (version === 9) return { ...(saved as Progress), yesterday, holiday, part };
+  if (version === 8) return { ...(saved as Progress), weeks, yesterday, holiday, part };
+  if (version === 7) return { ...(saved as Progress), morning, weeks, yesterday, holiday, part };
+  const game = { ...migrateToSix(saved, version), morning, weeks, yesterday, holiday, part };
   // Nobody needs a tour of a screen they have already used.
   const known: Readonly<Record<TourId, boolean>> = {
     llm: game.coldAnswer !== null && game.hotAnswer !== null,
@@ -287,6 +303,7 @@ export function migrateGame(saved: unknown, version: number): Progress {
     weeks: false,
     yesterday: false,
     holiday: false,
+    part: false,
   };
   return { ...game, toured: TOURS.filter((id) => known[id]), hints: {} };
 }
@@ -309,7 +326,7 @@ function migrateToSix(saved: unknown, version: number): Progress {
 
 /** Saved in this browser only. */
 export const useGame = create<Progress>()(
-  persist(() => newGame, { name: isVisit ? 'agentopolis-visit' : 'agentopolis', version: 11, migrate: migrateGame }),
+  persist(() => newGame, { name: isVisit ? 'agentopolis-visit' : 'agentopolis', version: 12, migrate: migrateGame }),
 );
 
 export const updateGame = (change: Partial<Progress>) => useGame.setState(change);
@@ -621,4 +638,21 @@ export const decideHoliday = (step: HolidayStep) =>
 export const nextHoliday = (same: boolean) => {
   if (!same) forgetHints('holiday');
   useGame.setState(({ holiday }) => ({ holiday: { ...holiday, run: holiday.run + (same ? 0 : 1), steps: [] } }));
+};
+
+/** One step at Nora's. Nothing changes if it is not possible. */
+export const decidePart = (step: PartStep) =>
+  useGame.setState(({ part }) => {
+    const job = applyPart(jobOf(part), step);
+    if (!job) return {};
+    const result = endOfPart(job);
+    const { promise } = job;
+    const { finished, kept } = part;
+    return { part: { ...part, steps: [...part.steps, step], finished: finished + (result ? 1 : 0), kept: result?.renews && promise && !kept.includes(promise) ? [...kept, promise] : kept } };
+  });
+
+/** The same season once more, or the next one. */
+export const nextPart = (same: boolean) => {
+  if (!same) forgetHints('part');
+  useGame.setState(({ part }) => ({ part: { ...part, run: part.run + (same ? 0 : 1), steps: [] } }));
 };

@@ -3,7 +3,7 @@ import type { ContractId } from './contracts/contract';
 
 /** Help that the player can ask for. Tours explain the controls of a screen, hints help with one puzzle. */
 
-export const TOURS = ['llm', 'router', 'context', 'library', 'agent', 'evals', 'contract', 'debug', 'morning', 'weeks', 'yesterday', 'holiday'] as const;
+export const TOURS = ['llm', 'router', 'context', 'library', 'agent', 'evals', 'contract', 'debug', 'morning', 'weeks', 'yesterday', 'holiday', 'part'] as const;
 export type TourId = (typeof TOURS)[number];
 
 export interface TourStep {
@@ -98,10 +98,17 @@ export const tours: Readonly<Record<TourId, readonly TourStep[]>> = {
     { at: 'rehearse', side: 'above', title: 'Try a day', text: 'You stay out of it and watch one day. Then you change something and try again, as long as you have hours.' },
     { at: 'go', side: 'above', title: 'Then you leave', text: 'Five days go by, and you cannot change anything. You can also close for a week.' },
   ],
+  part: [
+    { at: 'line', side: 'below', title: 'Nora’s system', text: 'A request goes from the catalogs on the left to Nora on the right. A dashed place is empty.' },
+    { at: 'parts', side: 'right', title: 'Change something', text: 'Each row is one part of the system. What you have paid for once stays built, also when you switch it off.' },
+    { at: 'build', side: 'above', title: 'The agent builds it', text: 'Then the same twelve requests go through once more. Nora still uses the old version.' },
+    { at: 'replay', side: 'left', title: 'Better, worse, the same', text: 'Click a request to see every step. Yellow steps have changed. The orange corner means that Nora is repairing.' },
+    { at: 'steps', side: 'below', title: 'Go back at any time', text: 'You can look at the returned part again, or read the letter and the promises first.' },
+  ],
 };
 
 /** Level 6 has two puzzles, because Frank changes his mind in the middle. */
-export type HintId = 'llm' | 'router' | 'context' | 'library' | 'agent' | 'evals' | 'evals-wish' | 'morning' | 'weeks' | 'yesterday' | 'holiday' | ContractId | BugId;
+export type HintId = 'llm' | 'router' | 'context' | 'library' | 'agent' | 'evals' | 'evals-wish' | 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part' | ContractId | BugId;
 
 export interface Hints {
   /** Where to look. */
@@ -237,6 +244,15 @@ export const hints: Readonly<Record<HintId, Hints>> = {
       sam: 'People are careful, but they are slow. How many minutes does Sam have, and how many does this take?',
     },
   },
+  part: {
+    look: 'Open a request that got better and one that got worse after the same change. At which step do they part?',
+    ask: 'Count who asks for what: numbers, clear details, own words. Which of these come while Nora repairs, and what did you promise about them?',
+    not: {
+      nothing: 'It is free and it runs. But you know at least one request that it gets wrong, and you know at which step.',
+      large: 'It can read better, but only what it gets. How many pages reach it?',
+      all: 'It feels safe. But every part costs hours, and some of them undo what another one does. Which one changed nothing?',
+    },
+  },
   search: {
     look: 'Follow the question about BX-204, then click the buildings on the map. One of them tells you what such a code means to it.',
     ask: 'The right page was found, but never read. Is that a mistake of the model, or of the list it got?',
@@ -338,6 +354,11 @@ export const ideas: Readonly<Partial<Record<HintId, Readonly<Record<string, stri
     wait: 'Leaving work for yourself',
     alone: 'The system does everything',
     sam: 'Sam does everything',
+  },
+  part: {
+    nothing: 'Leaving the system as it is',
+    large: 'Only a larger model',
+    all: 'Everything at once',
   },
   llm: { mixed: 'A new temperature in the middle of an answer', middle: 'A temperature in between' },
   router: { small: 'Only the small model', large: 'Only the large model', both: 'Both models, without sorting' },

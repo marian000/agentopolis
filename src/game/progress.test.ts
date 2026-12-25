@@ -3,7 +3,7 @@ import { isDayOpen, isLiveDone, isOpen, isProjectLink, isWeekOver, nextLevel, st
 import { lossOf, partOf } from './live';
 import { exampleMoves } from './yesterday';
 import {
-  acceptCounter, anotherMorning, answerPhone, ask, backToCode, callAgain, chooseBuild, chooseRepair, closeDay, closeMonth, decide, decideCall, decideHoliday, decideWeek, goLive, LEVELS, meetAgain, migrateGame, newGame, newWeeks, nextCall, nextHoliday, noteSurprise, openBug, openClinic, packBags, planDay, planFirm, playLater, playSnow, prepare, propose, reopenDay, restartFirm,
+  acceptCounter, anotherMorning, answerPhone, ask, backToCode, callAgain, chooseBuild, chooseRepair, closeDay, closeMonth, decide, decideCall, decideHoliday, decidePart, decideWeek, goLive, LEVELS, meetAgain, migrateGame, newGame, newWeeks, nextCall, nextHoliday, nextPart, noteSurprise, openBug, openClinic, packBags, planDay, planFirm, playLater, playSnow, prepare, propose, reopenDay, restartFirm,
   restartWeek, shakeHands, sortCase, sortQuestion, tellFrank, tryAgain, useGame, walkAway, watchedPerson, watchRehearsal, type Progress,
 } from './store';
 
@@ -70,7 +70,9 @@ it('keeps a save from the version with two levels', () => {
   expect(migrateGame({ ...beforeYesterday, toured: ['weeks'] }, 9)).toEqual({ ...newGame, yesterday, toured: ['weeks'] });
   const { holiday, ...beforeHoliday } = newGame;
   expect(migrateGame({ ...beforeHoliday, toured: ['yesterday'] }, 10)).toEqual({ ...newGame, holiday, toured: ['yesterday'] });
-  expect(migrateGame(newGame, 11)).toBe(newGame);
+  const { part, ...beforePart } = newGame;
+  expect(migrateGame({ ...beforePart, toured: ['holiday'] }, 11)).toEqual({ ...newGame, part, toured: ['holiday'] });
+  expect(migrateGame(newGame, 12)).toBe(newGame);
 });
 
 it('opens every level for a visitor and never asks for a mission', () => {
@@ -358,4 +360,23 @@ it('takes the firm on holiday as it stands after the call', () => {
   nextHoliday(false);
   decideHoliday({ do: 'close' });
   expect(state()).toMatchObject({ run: 1, finished: 2, solved: ['prices'] });
+});
+
+it('plays the wrong part, and keeps which promise was kept', () => {
+  useGame.setState(newGame);
+  const state = () => useGame.getState().part;
+  decidePart({ do: 'open' });
+  expect(state().steps).toEqual([]);
+  decidePart({ do: 'build', version: { search: 'both', pages: 1, rerank: true, large: false, check: true, split: false } });
+  decidePart({ do: 'launch', promise: 'safe' });
+  expect(isLiveDone(useGame.getState(), 'part')).toBe(false);
+  decidePart({ do: 'open' });
+  expect(state()).toMatchObject({ run: 0, finished: 1, kept: ['safe'] });
+  expect(isLiveDone(useGame.getState(), 'part')).toBe(true);
+  nextPart(true);
+  expect(state()).toMatchObject({ run: 0, steps: [], finished: 1 });
+  nextPart(false);
+  decidePart({ do: 'launch', promise: 'quiet' });
+  decidePart({ do: 'open' });
+  expect(state()).toMatchObject({ run: 1, finished: 2, kept: ['safe'] });
 });

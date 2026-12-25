@@ -1,7 +1,7 @@
 # Capitolul 2: un trimestru
 
 - **Data:** 24 decembrie 2026
-- **Stare:** propunere. Versiunea 5 are [wireframe](../design/wireframe-wrong-part.md). Nimic nu e construit.
+- **Stare:** versiunea 5 e construită după [wireframe](../design/wireframe-wrong-part.md) și așteaptă să fie jucată. Restul e propunere.
 - **Se leagă de:** [Orașul, modul infinit](endless-city.md). Versiunile 7 și 10 trec acolo dacă planul lui e aprobat.
 - **Pornește de la:** cererea autorului de a face jocul mai complex și două runde cu Codex (`gpt-6.3-astra`), doar pe idei. Codex a primit planurile, codul, [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners) și [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook).
 - **Ce înlocuiește:** versiunea 5 din [simulator](simulator.md#15-versiunile), care cerea deodată un an întreg, opt clienți, trei drumuri și un model propriu.
@@ -71,7 +71,7 @@ Un singur client, Nora, 15–25 de minute, trei vizite în care sistemul rămân
 |---|---|---|
 | Nicio piesă greșită | Zero greșeli și cel puțin 8 din 12 corecte | Reranker și verificare: 10 ore |
 | Nu mă întrerupe când repar | Nicio întrebare în timpul reparațiilor, cel mult o greșeală | Patru pagini, model mare, verificare: 8 ore |
-| Gata mâine | Cel mult trei ore până la lansare, cel mult o greșeală | Doar căutare după cod: 1 oră, fără model |
+| Gata mâine | Cel mult trei ore până la lansare, cel puțin 3 din 12 corecte, cel mult o greșeală | Doar căutare după cod: 1 oră, fără model |
 
 Cifrele sunt cele din [wireframe](../design/wireframe-wrong-part.md), reglate după prima variantă a planului.
 
@@ -88,13 +88,13 @@ Am încercat toate cele 34 de variante din prima formă a planului, într-un cal
 - Prima variantă a lui Codex ținea modelul mic și nu spunea asta. Cu un model mare, alt sistem o bătea la toate. De aici vin locul lui pe banc și cele trei promisiuni.
 - Pe 1.000 de magazine făcute la întâmplare, primele două promisiuni au același câștigător în jumătate din cazuri. Nu e un singur răspuns bun, dar nici nu se pot promite trei la fiecare client.
 - **Rezolvat în wireframe:** împărțirea în două drumuri bătea tot restul. Acum dă cel mai bun scor la lansare, apoi greșește o lampă, fiindcă al doilea furnizor are piese electrice cu același nume.
-- Verificarea prinde azi orice greșeală. În joc va citi doar câmpuri care există în catalog, deci unele greșeli scapă.
+- **Rezolvat în joc:** verificarea citește doar câmpuri care există în catalog, deci o ghiceală trece când pagina nu spune nimic.
 
 ## 4. Versiunile
 
 Fiecare se joacă singură și se poate publica singură.
 
-- [ ] **5. Piesa greșită.** Ce am stricat când am îmbunătățit? Nora, bancul de lucru.
+- [ ] **5. Piesa greșită.** Ce am stricat când am îmbunătățit? Nora, bancul de lucru. *Construită pe 25 decembrie 2026, cu cifrele [din document](../design/wireframe-wrong-part.md#ce-a-ieșit-în-joc).*
 - [ ] **6. O construiești de două ori?** Ce pot împărți doi clienți fără risc? Frank și Nora, piese comune cu versiuni.
 - [ ] **7. Sună amândouă telefoanele.** Cine primește următoarea oră? Harbor Hotel, cozi, două necazuri deodată, șase săptămâni.
 - [ ] **8. Schimbarea altcuiva.** Care propunere merită citită și lansată? Sam și agenții care scriu cod.

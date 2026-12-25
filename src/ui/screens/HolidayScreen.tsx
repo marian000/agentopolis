@@ -380,8 +380,9 @@ function End({ firm, holiday, result, onAgain }: PartProps & { result: HolidayRe
       <section className="card whole-row">
         <h2>Chapter 1 is over</h2>
         <p>
-          You found a client, built something, repaired it, and went away. {guests(firm).length > 1 ? `The other client noticed nothing.` : `${person} was your first client.`} What will your firm be next? That is chapter 2, and it is not built yet.
+          You found a client, built something, repaired it, and went away. {guests(firm).length > 1 ? `The other client noticed nothing.` : `${person} was your first client.`} What will your firm be next? Chapter 2 starts with a part that does not fit.
         </p>
+        <div className="row"><LinkButton to="#/part">Start chapter 2</LinkButton></div>
       </section>
     </div>
   );

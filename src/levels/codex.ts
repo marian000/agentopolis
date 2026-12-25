@@ -2,7 +2,7 @@ import type { PlayableLevel } from '../game/store';
 import type { ContractId } from './contracts/contract';
 import type { Day } from './frank-week';
 
-export type LiveJob = 'incident' | 'deal' | 'firm' | 'debug' | 'morning' | 'weeks' | 'yesterday' | 'holiday';
+export type LiveJob = 'incident' | 'deal' | 'firm' | 'debug' | 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part';
 
 export interface CodexTerm {
   readonly term: string;
@@ -80,4 +80,7 @@ export const codex: readonly CodexTerm[] = [
   { term: 'Approval gate', live: 'holiday', explanation: 'A place in the program where nothing goes on without a yes from a person. In the code it holds. In a prompt it is only a request.' },
   { term: 'Automation bias', live: 'holiday', explanation: 'Trusting a machine because it is usually right. After many good answers people stop reading them.' },
   { term: 'Kill switch', live: 'holiday', explanation: 'A quick way to switch a system off. It only helps if somebody knows that they may use it, and what happens then.' },
+  { term: 'Trade-off', live: 'part', explanation: 'Getting more of one thing and less of another. Fewer mistakes can mean more questions, so first decide what matters.' },
+  { term: 'Test set', live: 'part', explanation: 'Examples that you replay after every change. Keep some that nobody has seen while building, or you only learn that it knows the old ones.' },
+  { term: 'Data drift', live: 'part', explanation: 'The program stays the same, but what goes into it changes: new pages, new words, new customers. Old tests stay green and say nothing about it.' },
 ];

@@ -65,3 +65,6 @@ Cele 50 de cartonașe, cu textul exact din joc. Un termen se deblochează la niv
 | Approval gate | The holiday | A place in the program where nothing goes on without a yes from a person. In the code it holds. In a prompt it is only a request. |
 | Automation bias | The holiday | Trusting a machine because it is usually right. After many good answers people stop reading them. |
 | Kill switch | The holiday | A quick way to switch a system off. It only helps if somebody knows that they may use it, and what happens then. |
+| Trade-off | The wrong part | Getting more of one thing and less of another. Fewer mistakes can mean more questions, so first decide what matters. |
+| Test set | The wrong part | Examples that you replay after every change. Keep some that nobody has seen while building, or you only learn that it knows the old ones. |
+| Data drift | The wrong part | The program stays the same, but what goes into it changes: new pages, new words, new customers. Old tests stay green and say nothing about it. |
