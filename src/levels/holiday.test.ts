@@ -108,10 +108,13 @@ describe.each(firms)('a holiday from %s', (_name, firm) => {
   });
 
   it('never rules out an idea of a best plan in a hint', () => {
-    for (const all of weeks) for (const { holiday: { handover }, result } of all.filter((one) => later(one) === later(best(all)))) {
-      const hands = Object.values(handover.hands);
-      expect(result.friend).toBe(true);
-      expect([hands.includes('you'), hands.every((hand) => hand === 'system'), hands.every((hand) => hand === 'sam')]).toEqual([false, false, false]);
+    for (const all of weeks) {
+      const top = later(best(all));
+      for (const { holiday: { handover }, result } of all.filter((one) => later(one) === top)) {
+        const hands = Object.values(handover.hands);
+        expect(result.friend).toBe(true);
+        expect([hands.includes('you'), hands.every((hand) => hand === 'system'), hands.every((hand) => hand === 'sam')]).toEqual([false, false, false]);
+      }
     }
     expect(Object.keys(hints.holiday.not)).toEqual(['wait', 'alone', 'sam']);
   });
