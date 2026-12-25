@@ -14,9 +14,6 @@ export const part: Dictionary = {
     'Două plăcuțe de frână arată la fel, iar sistemul tău a trimis-o pe cea greșită. Urmărește-o, schimbă un singur lucru și vezi ce se mai schimbă odată cu el. Apoi fă o promisiune și ține-o.',
   'Promises kept until the end: {n0} of {n1}.': 'Promisiuni ținute până la capăt: {n0} din {n1}.',
   'Look at the part': 'Uită-te la piesă',
-  'Start chapter 2': 'Începe capitolul 2',
-  'You found a client, built something, repaired it, and went away. {0} What will your firm be next? Chapter 2 starts with a part that does not fit.':
-    'Ai găsit un client, ai construit ceva, ai reparat și ai plecat. {0} Ce va fi firma ta de acum încolo? Capitolul 2 începe cu o piesă care nu se potrivește.',
 
   /* The screen */
   'Hours {n0}': 'Ore {n0}',

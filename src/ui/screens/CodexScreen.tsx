@@ -3,6 +3,7 @@ import { isContractDone, isLiveDone, isPassed } from '../../game/progress';
 import { useGame, type Progress } from '../../game/store';
 import { contracts } from '../../levels/contracts';
 import { codex, type CodexTerm, type LiveJob } from '../../levels/codex';
+import { levelInfo } from '../../levels/level-info';
 import { tr } from '../../i18n/translate';
 import { LinkButton, ScreenHead } from '../parts';
 
@@ -31,14 +32,14 @@ export function CodexScreen() {
       <div className="row">
         <label htmlFor="find-term">Find a term</label>
         <input id="find-term" type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
-        <span>White cards are yours: you finished their level, day or job. You can read the others ahead.</span>
+        <span>White cards are yours: you finished their lesson, day or job. You can read the others ahead.</span>
       </div>
       <ul className="terms">
         {found.map((one) => (
           <li key={one.term} className={isMine(game, one) ? 'mine' : ''}>
             <div>
               <b>{one.term}</b>
-              <span>{one.level ? `Level ${one.level}` : one.day ? `Day ${one.day}` : one.contract ? contracts[one.contract].client : jobs[one.live!]}</span>
+              <span>{one.level ? levelInfo[one.level - 1]!.name : one.day ? `Day ${one.day}` : one.contract ? contracts[one.contract].client : jobs[one.live!]}</span>
             </div>
             <p>{one.explanation}</p>
           </li>

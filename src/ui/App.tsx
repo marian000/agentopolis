@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
-import { isDayOpen, isOpen, isPassed, isWeekOver } from '../game/progress';
+import { lazy, Suspense, useEffect, useRef, type ComponentType } from 'react';
+import { isDayOpen, isPassed, isWeekOver } from '../game/progress';
 import { useGame, type PlayableLevel } from '../game/store';
 import { contracts } from '../levels/contracts';
 import { CONTRACTS, type ContractId } from '../levels/contracts/contract';
@@ -22,7 +22,7 @@ import { FirmScreen } from './screens/FirmScreen';
 import { IncidentScreen } from './screens/IncidentScreen';
 import { LibraryLevel } from './screens/LibraryLevel';
 import { LlmLevel } from './screens/LlmLevel';
-import { ClosedDay, ClosedLevel, NoReport, NothingToTrace } from './screens/LockedScreen';
+import { ClosedDay, NoReport, NothingToTrace } from './screens/LockedScreen';
 import { MorningScreen } from './screens/MorningScreen';
 import { ReportScreen } from './screens/ReportScreen';
 import { ReviewDay } from './screens/ReviewDay';
@@ -58,8 +58,8 @@ const titles: Readonly<Record<string, string>> = {
   ...Object.fromEntries(CONTRACTS.map((id) => [`#/contract/${id}`, contracts[id].client])),
   ...Object.fromEntries(
     levelInfo.flatMap(({ id, name }) => [
-      [`#/level/${id}`, `Level ${id}: ${name}`],
-      [`#/report/${id}`, `Level ${id} report`],
+      [`#/level/${id}`, name],
+      [`#/report/${id}`, `Report: ${name}`],
     ]),
   ),
 };
@@ -78,12 +78,8 @@ const dayScreens: Readonly<Record<Day, ComponentType>> = { 1: DeskDay, 2: Review
 export function App() {
   const hash = useHash();
   const game = useGame();
-  // Decided once, so the first screen does not change while the player is using it.
-  const [firstRoute] = useState<Route>(() => {
-    const isNew = game.facts.length === 0 && game.coldAnswer === null && game.hotAnswer === null;
-    return isNew ? '#/client' : '#/city';
-  });
-  const route: Route = Object.hasOwn(titles, hash) ? (hash as Route) : firstRoute;
+  // The city always knows what comes next, so it is the first screen for everybody.
+  const route: Route = Object.hasOwn(titles, hash) ? (hash as Route) : '#/city';
 
   const main = useRef<HTMLElement>(null);
   const previous = useRef(route);
@@ -142,7 +138,7 @@ export function App() {
       return isPassed(game, level) ? <ReportScreen key={level} level={level} /> : <NoReport level={level} />;
     }
     const Level = levelScreens[level];
-    return isOpen(game, level) ? <Level key={level} /> : <ClosedLevel level={level} />;
+    return <Level key={level} />;
   }
 
   return (

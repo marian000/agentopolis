@@ -8,6 +8,7 @@ import { live } from './live';
 import { morning } from './morning';
 import { part } from './part';
 import { quarter } from './quarter';
+import { road } from './road';
 import { same } from './same';
 import { screens } from './screens';
 import { weeks } from './weeks';
@@ -29,6 +30,7 @@ const dictionary: Dictionary = {
   ...morning,
   ...part,
   ...quarter,
+  ...road,
   ...screens,
   ...weeks,
   ...words,

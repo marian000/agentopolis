@@ -47,9 +47,9 @@ Four jobs have no plan for the whole of it. You decide, something happens, and y
 | Your firm | Three clients, three months, one bank account | Cost per answer, margins, regression tests, people who check |
 | Find the line | Three small Python programs at Willow Vet give wrong answers, or none | Reading code and API replies, root cause, validation, silent failures |
 
-## The six training levels
+## The six lessons on the road
 
-| Level | The client's problem | What it teaches |
+| Lesson | The client's problem | What it teaches |
 |---|---|---|
 | 1. Inside the LLM | "What is this thing?" | Tokens, next-token prediction, temperature, hallucination |
 | 2. Model router | 100 requests, 400 credits | Quality against cost, system prompts, routing |

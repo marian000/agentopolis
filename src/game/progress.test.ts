@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { isDayOpen, isLiveDone, isOpen, isProjectLink, isWeekOver, nextLevel, starsFor } from './progress';
+import { isDayOpen, isLiveDone, isProjectLink, isWeekOver, starsFor } from './progress';
 import { lossOf, partOf } from './live';
 import { exampleMoves } from './yesterday';
 import {
-  acceptCounter, anotherMorning, answerPhone, ask, backToCode, callAgain, chooseBuild, chooseRepair, closeDay, closeMonth, decide, decideCall, decideHoliday, decidePart, decideWeek, goLive, LEVELS, meetAgain, migrateGame, newGame, newWeeks, nextCall, nextHoliday, nextPart, noteSurprise, openBug, openClinic, packBags, planDay, planFirm, playLater, playSnow, prepare, propose, reopenDay, restartFirm,
+  acceptCounter, anotherMorning, answerPhone, ask, backToCode, callAgain, chooseBuild, chooseRepair, closeDay, closeMonth, decide, decideCall, decideHoliday, decidePart, decideWeek, goLive, meetAgain, migrateGame, newGame, newWeeks, nextCall, nextHoliday, nextPart, noteSurprise, openBug, openClinic, packBags, planDay, planFirm, playLater, playSnow, prepare, propose, reopenDay, restartFirm,
   restartWeek, shakeHands, sortCase, sortQuestion, tellFrank, tryAgain, useGame, walkAway, watchedPerson, watchRehearsal, type Progress,
 } from './store';
 
@@ -20,28 +20,9 @@ it.each([
   expect(isProjectLink(text)).toBe(valid);
 });
 
-it('opens level 2 when level 1 is passed, with or without a mission link', () => {
-  const link = { ...newGame.missions, 1: 'https://github.com/a/b' };
-  const passed = { ...newGame, coldAnswer: 'a', hotAnswer: 'b' };
-  expect(isOpen(newGame, 1)).toBe(true);
-  expect(isOpen({ ...newGame, missions: link }, 2)).toBe(false);
-  expect(isOpen(passed, 2)).toBe(true);
-  expect(isOpen(passed, 3)).toBe(false);
-});
-
 it('gives stars for learning, not for replaying', () => {
   expect(starsFor(newGame, 2).filter((star) => star.earned)).toHaveLength(0);
   expect(starsFor({ ...newGame, facts: ['a', 'b', 'c'], passed: [2] }, 2).map((s) => s.earned)).toEqual([true, true, false]);
-});
-
-it('opens the levels one by one', () => {
-  let game: Progress = newGame;
-  for (const level of LEVELS) {
-    expect(nextLevel(game)).toBe(level);
-    expect(LEVELS.filter((one) => isOpen(game, one))).toEqual(LEVELS.filter((one) => one <= level));
-    game = { ...game, coldAnswer: 'a', hotAnswer: 'b', passed: [...game.passed, level] };
-  }
-  expect(nextLevel(game)).toBeNull();
 });
 
 it('keeps a save from the version with two levels', () => {
@@ -72,12 +53,13 @@ it('keeps a save from the version with two levels', () => {
   expect(migrateGame({ ...beforeHoliday, toured: ['yesterday'] }, 10)).toEqual({ ...newGame, holiday, toured: ['yesterday'] });
   const { part, ...beforePart } = newGame;
   expect(migrateGame({ ...beforePart, toured: ['holiday'] }, 11)).toEqual({ ...newGame, part, toured: ['holiday'] });
-  expect(migrateGame(newGame, 12)).toBe(newGame);
+  const { later, ...beforeRoad } = newGame;
+  expect(migrateGame({ ...beforeRoad, toured: ['part'] }, 12)).toEqual({ ...newGame, later, toured: ['part'] });
+  expect(migrateGame(newGame, 13)).toBe(newGame);
 });
 
-it('opens every level for a visitor and never asks for a mission', () => {
+it('never asks a visitor for a mission', () => {
   const visit: Progress = { ...newGame, visiting: true };
-  expect(LEVELS.every((level) => isOpen(visit, level))).toBe(true);
   expect(starsFor(visit, 2)).toHaveLength(2);
   expect(newGame.visiting).toBe(false);
 });

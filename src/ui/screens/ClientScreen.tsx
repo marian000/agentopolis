@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CLIENT_QUESTIONS, nextLevel } from '../../game/progress';
+import { CLIENT_QUESTIONS } from '../../game/progress';
 import { updateGame, useGame } from '../../game/store';
 import { level2 } from '../../levels/level-2';
 import frank from '../art/frank.svg';
@@ -27,7 +27,6 @@ const questions = [
 
 export function ClientScreen() {
   const facts = useGame((game) => game.facts);
-  const next = useGame(nextLevel);
   const [open, setOpen] = useState<string | null>(null);
 
   function ask(id: string) {
@@ -42,13 +41,13 @@ export function ClientScreen() {
         <div className="client-intro">
           <img src={frank} alt="" />
           <div>
-            <h1>Frank needs your help</h1>
-            <p>Car repair garage, your first client</p>
+            <h1>Frank has a new wish</h1>
+            <p>Now everybody writes messages</p>
           </div>
         </div>
         <p className="quote">
-          “People message me all day and I have no time left to fix cars. Build me an AI that answers them. And what is
-          an AI, anyway?”
+          “People message me all day and I have no time left to fix cars. Build me an AI that answers them. But I pay for
+          every answer, so watch the bill.”
         </p>
         <h2 className="small">Ask before you build</h2>
         <div className="questions">
@@ -67,7 +66,7 @@ export function ClientScreen() {
           ))}
         </div>
         <div className="row">
-          {next && <LinkButton to={`#/level/${next}`}>Start level {next}</LinkButton>}
+          <LinkButton to="#/level/2">Build it</LinkButton>
           <span>
             Facts found: <b>{facts.length} of {CLIENT_QUESTIONS}</b>
           </span>

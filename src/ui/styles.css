@@ -1219,6 +1219,167 @@ details[open] > summary {
   font-size: 13px;
 }
 
+/* The road */
+.city {
+  gap: 14px;
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+/* Everything else on the page is about 480 pixels high, so the whole city fits in one window. */
+.city .districts svg {
+  height: clamp(200px, calc(100vh - 480px), 560px);
+}
+.now-card {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 18px 24px;
+}
+.now-card > img,
+.now-card > .portrait,
+.now-card > svg {
+  flex: none;
+  width: 84px;
+  height: auto;
+  border-radius: 22px;
+}
+.now-card > div:not(.now-buttons) {
+  flex: 1 1 380px;
+}
+.now-card small {
+  font-size: 15px;
+}
+.now-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 20px;
+}
+.now-buttons .button {
+  padding-inline: 32px;
+  font-size: 20px;
+}
+.road {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  font-size: 14px;
+  line-height: 1.25;
+  text-align: center;
+}
+.road li {
+  position: relative;
+  padding: 0 4px;
+}
+.road li + li::before {
+  content: '';
+  position: absolute;
+  top: 13px;
+  right: 50%;
+  width: 100%;
+  height: 4px;
+  background: #8696f5;
+}
+.road i {
+  position: relative;
+  z-index: 1;
+  width: 30px;
+  height: 30px;
+  margin: 0 auto 4px;
+  display: grid;
+  place-items: center;
+  border: 4px solid #8696f5;
+  border-radius: 10px;
+  background: var(--blue);
+  font-style: normal;
+  font-weight: 700;
+}
+.road .lesson i {
+  width: 22px;
+  height: 22px;
+  margin: 4px auto 8px;
+  border-radius: 50%;
+  font-size: 12px;
+}
+.road .done i {
+  border-color: #a9e5b4;
+  background: #a9e5b4;
+  color: var(--ink);
+}
+.road .now {
+  font-weight: 700;
+}
+.road .now i {
+  border-color: #fff;
+  background: var(--yellow);
+}
+.road .later i {
+  border-style: dashed;
+}
+.city-fold > summary,
+.city-fold[open] > summary {
+  border-radius: 16px;
+  background: rgb(0 0 0 / 18%);
+  font-weight: 400;
+}
+.city-fold > div {
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+@media (max-width: 700px) {
+  .city .districts svg {
+    height: auto;
+  }
+  .road {
+    grid-auto-flow: row;
+    gap: 2px;
+    font-size: 16px;
+    text-align: left;
+  }
+  .road li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .road i {
+    margin: 4px;
+  }
+  .road .lesson i {
+    margin: 8px;
+  }
+  .road li + li::before {
+    top: -50%;
+    left: 21px;
+    width: 4px;
+    height: 100%;
+  }
+}
+.next-stop {
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-radius: 18px;
+  background: var(--ink);
+  color: #fff;
+}
+.next-stop > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+}
+/* The name on its own line, the reason below it. */
+.next-stop > div b {
+  display: block;
+}
+.next-stop > div p {
+  flex: 1 1 240px;
+}
+
 /* The days at Frank's */
 .frank-card {
   flex-direction: row;

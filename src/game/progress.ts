@@ -1,7 +1,7 @@
 import type { ContractId } from '../levels/contracts/contract';
 import type { LiveJob } from '../levels/codex';
 import { DAYS, type Day } from '../levels/frank-week';
-import { LEVELS, type PlayableLevel, type Progress } from './store';
+import { type PlayableLevel, type Progress } from './store';
 
 export const CLIENT_QUESTIONS = 3;
 
@@ -15,13 +15,6 @@ export function isProjectLink(text: string): boolean {
 export function isPassed(game: Progress, level: PlayableLevel): boolean {
   return level === 1 ? game.coldAnswer !== null && game.hotAnswer !== null : game.passed.includes(level);
 }
-
-/** Passing a level opens the next one. The real missions are extra. Visitors can go anywhere. */
-export const isOpen = (game: Progress, level: PlayableLevel) =>
-  game.visiting || LEVELS.filter((earlier) => earlier < level).every((earlier) => isPassed(game, earlier));
-
-/** The first level that is not passed, or null when the whole city is done. */
-export const nextLevel = (game: Progress) => LEVELS.find((level) => !isPassed(game, level)) ?? null;
 
 /** A day at Frank's opens when the ones before it are over. */
 export const isDayOpen = ({ frank }: Progress, day: Day) =>
@@ -85,7 +78,7 @@ function curiosityStar(game: Progress, level: PlayableLevel): Star {
 
 export function starsFor(game: Progress, level: PlayableLevel): readonly Star[] {
   return [
-    { label: 'Level passed', earned: isPassed(game, level) },
+    { label: 'Lesson passed', earned: isPassed(game, level) },
     curiosityStar(game, level),
     ...(game.visiting ? [] : [{ label: 'Real mission done', earned: isProjectLink(game.missions[level]) }]),
   ];

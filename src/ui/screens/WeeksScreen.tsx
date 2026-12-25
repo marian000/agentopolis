@@ -23,6 +23,7 @@ import { Garage } from '../morning/Garage';
 import { LinkButton } from '../parts';
 import { BikeShop } from '../weeks/Shop';
 import { Town } from '../weeks/Town';
+import { NextStop } from '../road/NextStop';
 
 const dollars = (amount: number) => (amount < 0 ? `−$${-amount}` : `$${amount}`);
 const roomNames: Readonly<Record<Room, string>> = { watch: 'Visit', meeting: 'Offer', workshop: 'Workshop', after: 'After the start' };
@@ -615,12 +616,9 @@ function End({ work, firm, onNew }: { work: WeeksWork; firm: Firm; onNew: () => 
         <p>You decided until week {WEEKS}. After that, the same promises went on.</p>
         <div className="foot">
           {callers(firm).length > 0 ? (
-            <>
-              <p><b>And if something changes?</b> It is Monday of week {WEEKS + 1}, and your phone rings.</p>
-              <a className="button yellow" href="#/yesterday" onClick={answerPhone}>Answer the phone</a>
-            </>
+            <p><b>And if something changes?</b> In week {WEEKS + 1} a client of yours will call.</p>
           ) : (
-            <p>In week {WEEKS + 1} nobody calls you. That takes a client who pays every week, and a system that keeps its promise.</p>
+            <p>In week {WEEKS + 1} nobody will call you. That takes a client who pays every week, and a system that keeps its promise. The road goes on with an example.</p>
           )}
         </div>
       </section>
@@ -656,10 +654,11 @@ function End({ work, firm, onNew }: { work: WeeksWork; firm: Firm; onNew: () => 
         <p>
           Your records: <b>{dollars(work.best.now ?? 0)}</b> after week {WEEKS}, <b>{dollars(work.best.later ?? 0)}</b> after week 12.
         </p>
+        <NextStop after="weeks" onLeave={answerPhone} />
         <HintsUsed puzzles={['weeks']} />
         <Simplified text={weeksSimplified} />
         <div className="row">
-          <button type="button" className="button yellow" onClick={again(false)}>Four other weeks</button>
+          <button type="button" className="button pale" onClick={again(false)}>Four other weeks</button>
           <button type="button" className="button pale" onClick={again(true)}>The same ones again</button>
           <LinkButton to="#/city">Your city</LinkButton>
         </div>

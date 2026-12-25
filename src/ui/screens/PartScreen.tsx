@@ -18,6 +18,7 @@ import { LinkButton } from '../parts';
 import { Line } from '../part/Line';
 import { Pads } from '../part/Pads';
 import { Replay } from '../part/Replay';
+import { NextStop } from '../road/NextStop';
 
 const ROOMS = ['part', 'bench', 'promise', 'second'] as const;
 type Room = (typeof ROOMS)[number];
@@ -342,9 +343,10 @@ function End({ work, job, result, onAgain }: { work: PartWork; job: Job; result:
         <p>You promised: <b>{promiseInfo[job.promise!].name}</b></p>
         <Rules rules={second.rules} />
         <p><b>Think about it:</b> {story.think}</p>
+        <NextStop after="part" />
         <HintsUsed puzzles={['part']} />
         <div className="row">
-          <button type="button" className="button yellow" onClick={() => onAgain(false)}>Another season</button>
+          <button type="button" className="button pale" onClick={() => onAgain(false)}>Another season</button>
           <button type="button" className="button pale" onClick={() => onAgain(true)}>The same season again</button>
           <LinkButton to="#/city">Your city</LinkButton>
         </div>

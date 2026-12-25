@@ -14,6 +14,7 @@ import { Help, HintsUsed } from '../help/Help';
 import { Choice, Simplified } from '../live/LiveHead';
 import { clockText, Controls, Minutes, Strip, StripHours, useMorningClock } from '../morning/clock';
 import { Garage } from '../morning/Garage';
+import { NextStop } from '../road/NextStop';
 
 const STEPS = ['Watch', 'Questions', 'Problem', 'Build', 'Proof'] as const;
 type Step = 0 | 1 | 2 | 3 | 4;
@@ -531,10 +532,11 @@ function NextMorning({ work, end: { problem, build, pledge, proof }, go }: { wor
               <p>
                 After {WEEKS} weeks: <b>${money}</b> for {hours} hours of your time, <b>${hourly}</b> an hour. A bigger promise earns more, a smaller system leaves you time for the next client.
               </p>
+              <NextStop after="morning" />
               <HintsUsed puzzles={['morning']} />
               <Simplified text={morningSimplified} />
               <div className="row">
-                <button type="button" className="button yellow" onClick={() => { anotherMorning(false); go(0); }}>
+                <button type="button" className="button pale" onClick={() => { anotherMorning(false); go(0); }}>
                   Another morning
                 </button>
                 <button type="button" className="button pale" onClick={() => { anotherMorning(true); go(0); }}>
@@ -553,6 +555,7 @@ function NextMorning({ work, end: { problem, build, pledge, proof }, go }: { wor
                   Make another promise
                 </button>
               </div>
+              <NextStop after="morning" tone="light" />
             </>
           )}
         </div>

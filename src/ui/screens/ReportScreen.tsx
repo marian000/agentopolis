@@ -1,5 +1,5 @@
 import { isProjectLink, starsFor } from '../../game/progress';
-import { LEVELS, updateGame, useGame, type PlayableLevel } from '../../game/store';
+import { updateGame, useGame, type PlayableLevel } from '../../game/store';
 import { codex } from '../../levels/codex';
 import { level2 } from '../../levels/level-2';
 import { reports } from '../../levels/reports';
@@ -7,6 +7,7 @@ import type { BuildingKind, CityMap } from '../../sim/city';
 import { expectedScore, meetsGoal } from '../../sim/simulation';
 import { credits, percent } from '../format';
 import { LinkButton, Star } from '../parts';
+import { NextStop } from '../road/NextStop';
 
 const BRIEFS = 'https://github.com/marian000/agentopolis/blob/main/';
 
@@ -16,7 +17,6 @@ export function ReportScreen({ level }: { level: PlayableLevel }) {
   const stars = starsFor(game, level);
   const terms = codex.filter((term) => term.level === level).map((term) => term.term);
   const link = game.missions[level];
-  const next = LEVELS.find((one) => one > level);
 
   return (
     <div className="screen on-green">
@@ -83,16 +83,14 @@ export function ReportScreen({ level }: { level: PlayableLevel }) {
                 ? 'Saved. This is a real project you can show to people.'
                 : link.trim()
                   ? 'That is not a full link yet. It should look like https://github.com/you/project.'
-                  : 'You can do this later. It earns a star, and the next level is open anyway.'}
+                  : 'You can do this later. It earns a star, and your road goes on without it.'}
             </p>
           )}
         </section>
       </div>
 
+      <NextStop />
       <nav className="row">
-        <LinkButton to={next ? `#/level/${next}` : '#/frank/1'} tone="yellow">
-          {next ? `Open level ${next}` : 'Spend a week at Frank’s'}
-        </LinkButton>
         <LinkButton to={`#/level/${level}`} tone="light">Play again</LinkButton>
         <LinkButton to="#/city" tone="light">Your city</LinkButton>
         <LinkButton to="#/codex" tone="light">Open the Codex</LinkButton>

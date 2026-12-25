@@ -9,7 +9,6 @@ export const holiday: Dictionary = {
     'Cinci zile la un lac fără semnal. Sistemul tău merge, dar cât din muncă faci tot tu? Predă munca, repetă o zi, apoi pleacă.',
   'Weeks away that went well: {n0} of {n1}.': 'Plecări care au mers bine: {n0} din {n1}.',
   'Pack your bags': 'Fă-ți bagajele',
-  'And if you are not there?': 'Și dacă nu ești acolo?',
   '{0} In week 7 you want to go to a lake, for five days, without signal.': '{0} În săptămâna 7 vrei să pleci la un lac, cinci zile, fără semnal.',
   'A lake with a small boat': 'Un lac cu o barcă mică',
 

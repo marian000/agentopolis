@@ -1,14 +1,14 @@
-import { useState } from 'react';
-import { callOf } from '../../game/yesterday';
-import { isOpen, isPassed, nextDay, nextLevel, starsFor } from '../../game/progress';
-import { LEVELS, newGame, packBags, updateGame, useGame, type PlayableLevel, type Progress } from '../../game/store';
+import { useState, type ReactNode } from 'react';
+import { isPassed, nextDay, starsFor } from '../../game/progress';
+import { canWait, doorOf, enter, isDone, nextStop, putOff } from '../../game/road';
+import { LEVELS, newGame, updateGame, useGame, type Progress } from '../../game/store';
 import { contracts } from '../../levels/contracts';
 import { debugPerson, debugPlace } from '../../levels/debug';
 import { directors } from '../../levels/deal';
 import { firmPortrait } from '../../levels/firm';
 import { incidentPlace } from '../../levels/incident';
 import { CONTRACTS } from '../../levels/contracts/contract';
-import { levelInfo } from '../../levels/level-info';
+import { road, type Stop } from '../../levels/road';
 import { noraLook } from '../../levels/weeks';
 import { currentLanguage, tr } from '../../i18n/translate';
 import { signed } from '../format';
@@ -20,6 +20,9 @@ import frank from '../art/frank.svg';
 import { Portrait } from '../contracts/Portrait';
 import { Lake } from '../holiday/Lake';
 import { LanguageSwitch, LinkButton, ScreenHead } from '../parts';
+import { StopButton } from '../road/NextStop';
+
+const dollars = (amount: number) => (amount < 0 ? `−$${-amount}` : `$${amount}`);
 
 /** The names of the districts are part of the drawing, so they are translated here, together with the size of their signs. */
 const districtsHere = currentLanguage() === 'en' ? districts : districts.replace(
@@ -31,20 +34,28 @@ const districtsHere = currentLanguage() === 'en' ? districts : districts.replace
   },
 );
 
-const countStars = (game: Progress, level: PlayableLevel) => starsFor(game, level).filter((star) => star.earned).length;
+/** Which lists are open. It stays while the player visits a job and comes back. */
+const opened = { practice: false, all: false };
+
+const Fold = ({ id, title, note, children }: { id: keyof typeof opened; title: string; note: string; children: ReactNode }) => (
+  <details className="city-fold" open={opened[id]} onToggle={(event) => { opened[id] = event.currentTarget.open; }}>
+    <summary><b>{title}</b> <span>{note}</span></summary>
+    <div>{children}</div>
+  </details>
+);
 
 export function CityOverview() {
   const game = useGame();
   const [confirming, setConfirming] = useState(false);
   const built = LEVELS.filter((level) => isPassed(game, level)).map((level) => `built-${level}`);
-  const stars = LEVELS.reduce((sum, level) => sum + countStars(game, level), 0);
-  const starsPerLevel = starsFor(game, 1).length;
+  const now = nextStop(game);
+  const done = road.filter((stop) => isDone(game, stop));
+  const number = now ? road.indexOf(now) + 1 : road.length;
 
   return (
-    <div className="screen on-blue">
-      <ScreenHead title="Your city" note={`${built.length} of 6 districts, ${stars} of ${LEVELS.length * starsPerLevel} stars${game.visiting ? '. You are visiting: every level is open.' : ''}`}>
+    <div className="screen on-blue city">
+      <ScreenHead title="Your city" note={game.visiting ? 'You are visiting. Nothing here touches your own game.' : ''}>
         <LanguageSwitch />
-        <LinkButton to="#/client" tone="light">Client brief</LinkButton>
         <LinkButton to="#/codex" tone="light">AI Codex</LinkButton>
       </ScreenHead>
       <div
@@ -54,163 +65,121 @@ export function CityOverview() {
         // Our own drawing, bundled with the game.
         dangerouslySetInnerHTML={{ __html: districtsHere }}
       />
-      <MorningCard />
-      <WeeksCard />
-      <YesterdayCard />
-      <HolidayCard />
-      <PartCard />
-      <FrankCard />
-      <Contracts />
-      <Live />
-      <section className="card yellow frank-card">
-        <div>
-          <h2>The city in 3D: a first look</h2>
-          <p>How your city could look one day. Walk around, wait for the evening, follow one request. It is only a test of the look, without rules.</p>
-        </div>
-        <LinkButton to="#/quarter">Look around</LinkButton>
+      <section className="card now-card" aria-label="What comes next">
+        {now ? (
+          <>
+            <StopFace stop={now} />
+            <div>
+              <small>{'level' in now ? 'Lesson' : 'Your story'}, stop {number} of {road.length}</small>
+              <h2>{now.title}</h2>
+              <p>{now.why}</p>
+            </div>
+            <div className="now-buttons">
+              <StopButton stop={now} />
+              {'level' in now && canWait(game, now) && <button type="button" className="text-button" onClick={() => putOff(now.id)}>Later</button>}
+            </div>
+          </>
+        ) : (
+          <div>
+            <h2>You have reached the end of the road, for now</h2>
+            <p>You found clients, built for them, repaired it and kept your promises, or you know why not. Play any stop again, or help the other clients.</p>
+          </div>
+        )}
       </section>
-      <h2>Training</h2>
-      <ol className="levels">
-        {levelInfo.map(({ id, name, problem }) => {
-          const passed = isPassed(game, id);
-          const open = isOpen(game, id);
-          const earned = countStars(game, id);
+      <ol className="road" aria-label="Your road">
+        {road.map((stop) => {
+          const state = stop === now ? 'now' : isDone(game, stop) ? 'done' : game.later.includes(stop.id) ? 'later' : 'ahead';
           return (
-            <li key={id}>
-              <a href={`#/level/${id}`} className={passed ? 'passed' : open ? 'open' : ''}>
-                <b>
-                  {id}. {name}
-                </b>
-                <span>{problem}</span>
-                <strong>
-                  {passed ? `Passed, ${earned} of ${starsPerLevel} stars` : open ? 'Play' : `Closed: finish level ${id - 1}`}
-                </strong>
-              </a>
+            <li key={stop.id} className={`${state} ${'level' in stop ? 'lesson' : 'story-stop'}`} aria-current={stop === now ? 'step' : undefined}>
+              <i aria-hidden="true">{state === 'done' ? '✓' : ''}</i>
+              <span>{stop.title}</span>
+              <span className="visually-hidden">{stateNames[state]}</span>
             </li>
           );
         })}
       </ol>
-      {nextLevel(game) === null && (
-        <section className="card yellow">
-          <h2>The whole city works</h2>
-          <p>
-            You know what a token is, what fits in a context window, when to look things up and when to let an agent act.
-            {!game.visiting && ' The six real missions are yours to build whenever you like. Show those to people, not this game.'}
-          </p>
-        </section>
+      {(done.length > 0 || game.visiting) && (
+        <Fold id="practice" title="Practice" note="Other clients, whenever you like. Their money does not reach your firm.">
+          <FrankCard />
+          <Contracts />
+          <Live />
+        </Fold>
       )}
-      <div className="row reset">
-        {confirming ? (
-          <>
-            <span>This deletes your progress, your city and your links. It cannot be undone.</span>
-            <button
-              type="button"
-              className="button yellow"
-              onClick={() => {
-                updateGame(newGame);
-                setConfirming(false);
-              }}
-            >
-              Delete everything
+      <Fold id="all" title="Every stop" note="Play one again, or jump ahead.">
+        <ol className="levels">
+          {road.map((stop) => (
+            <li key={stop.id}>
+              <a href={doorOf(game, stop)} onClick={() => enter(stop)} className={isDone(game, stop) ? 'passed' : stop === now ? 'open' : ''}>
+                <b>{stop.title}</b>
+                <span>{'level' in stop ? 'Lesson' : 'Your story'}</span>
+                <strong><StopState game={game} stop={stop} /></strong>
+              </a>
+            </li>
+          ))}
+          <li>
+            <a href="#/quarter">
+              <b>The city in 3D: a first look</b>
+              <span>How your city could look one day. It has no rules yet.</span>
+              <strong>Look around</strong>
+            </a>
+          </li>
+        </ol>
+        <div className="row reset">
+          {confirming ? (
+            <>
+              <span>This deletes your progress, your city and your links. It cannot be undone.</span>
+              <button
+                type="button"
+                className="button yellow"
+                onClick={() => {
+                  updateGame(newGame);
+                  setConfirming(false);
+                }}
+              >
+                Delete everything
+              </button>
+              <button type="button" className="button light" onClick={() => setConfirming(false)}>
+                Keep it
+              </button>
+            </>
+          ) : (
+            <button type="button" className="text-button" onClick={() => setConfirming(true)}>
+              Start the game over
             </button>
-            <button type="button" className="button light" onClick={() => setConfirming(false)}>
-              Keep it
-            </button>
-          </>
-        ) : (
-          <button type="button" className="text-button" onClick={() => setConfirming(true)}>
-            Start the game over
-          </button>
-        )}
-      </div>
+          )}
+        </div>
+      </Fold>
     </div>
   );
 }
 
-/** The first step of a firm of your own. */
-function MorningCard() {
-  const { solved, best, run, watched, signed } = useGame((game) => game.morning);
-  return (
-    <section className="card mint frank-card">
-      <img src={frank} alt="" />
-      <div>
-        <h2>Your first client: a morning at Frank’s</h2>
-        <p>You start with $0. Nobody tells you what is wrong: watch the garage, find the problem, sell a solution, build it and prove that it works.</p>
-        {best.money !== null && best.hourly !== null && (
-          <p>
-            Your records after ten weeks: <b>${best.money}</b> in all, <b>${best.hourly}</b> an hour. Problems solved: {solved.length} of 2.
-          </p>
-        )}
-      </div>
-      <LinkButton to="#/morning">{signed || watched.length || run > 0 ? 'Go on' : 'Walk in'}</LinkButton>
-    </section>
-  );
+const stateNames = { now: 'You are here', done: 'Done', later: 'Put off', ahead: 'Ahead' } as const;
+
+function StopFace({ stop }: { stop: Stop }) {
+  if (stop.id === 'holiday') return <Lake />;
+  if (stop.id === 'weeks' || stop.id === 'yesterday' || stop.id === 'part') return <Portrait name="Nora" look={noraLook} />;
+  return <img src={frank} alt="" />;
 }
 
-/** Two clients, four weeks and a rent. */
-function YesterdayCard() {
-  const { steps, finished, solved } = useGame((game) => game.yesterday);
-  return (
-    <section className="card mint frank-card">
-      <Portrait name="Nora" look={noraLook} />
-      <div>
-        <h2>Week 5: it worked yesterday</h2>
-        <p>A client calls. The test is green, you changed nothing, and still the day was lost. Find out what changed, read the repair and decide when it may start again.</p>
-        {finished > 0 && <p>Reasons found: {solved.length} of {CAUSES.length}.</p>}
-      </div>
-      <LinkButton to="#/yesterday">{steps.length || finished > 0 ? 'Go on' : 'Answer the phone'}</LinkButton>
-    </section>
-  );
-}
-
-function HolidayCard() {
-  const { steps, finished, solved } = useGame((game) => game.holiday);
-  const isPacked = useGame((game) => game.holiday.from !== null || !callOf(game.yesterday).result);
-  return (
-    <section className="card mint frank-card">
-      <Lake />
-      <div>
-        <h2>Week 7: the holiday</h2>
-        <p>Five days at a lake without signal. Your system works, but how much of the work is still you? Hand it over, rehearse a day, and then leave.</p>
-        {finished > 0 && <p>Weeks away that went well: {solved.length} of {TROUBLES.length}.</p>}
-      </div>
-      <a className="button dark" href="#/holiday" onClick={isPacked ? undefined : packBags}>{steps.length || finished > 0 ? 'Go on' : 'Pack your bags'}</a>
-    </section>
-  );
-}
-
-function PartCard() {
-  const { steps, finished, kept } = useGame((game) => game.part);
-  return (
-    <section className="card mint frank-card">
-      <Portrait name="Nora" look={noraLook} />
-      <div>
-        <h2>Chapter 2: the wrong part</h2>
-        <p>Two brake pads look the same, and your system sent the wrong one. Follow it, change one thing, and see what else changes with it. Then make a promise and keep it.</p>
-        {finished > 0 && <p>Promises kept until the end: {kept.length} of {PROMISES.length}.</p>}
-      </div>
-      <LinkButton to="#/part">{steps.length || finished > 0 ? 'Go on' : 'Look at the part'}</LinkButton>
-    </section>
-  );
-}
-
-function WeeksCard() {
-  const { moves, finished, best } = useGame((game) => game.weeks);
-  return (
-    <section className="card mint frank-card">
-      <Portrait name="Nora" look={noraLook} />
-      <div>
-        <h2>Your first four weeks</h2>
-        <p>Two shops, 30 hours a week and no money. Choose whom to visit, what to sell and what to refuse. Then see if your firm still stands in week 12.</p>
-        {best.now !== null && best.later !== null && (
-          <p>
-            Your records: <b>{best.now < 0 ? `−$${-best.now}` : `$${best.now}`}</b> after week 4, <b>{best.later < 0 ? `−$${-best.later}` : `$${best.later}`}</b> after week 12.
-          </p>
-        )}
-      </div>
-      <LinkButton to="#/weeks">{moves.length || finished > 0 ? 'Go on' : 'Open your firm'}</LinkButton>
-    </section>
-  );
+/** Finished is one thing, how well it went is another. */
+function StopState({ game, stop }: { game: Progress; stop: Stop }) {
+  if (!isDone(game, stop)) return game.later.includes(stop.id) ? 'Put off' : 'Not yet';
+  switch (stop.id) {
+    case 'morning':
+      return <>Done. Problems solved: {game.morning.solved.length} of 2</>;
+    case 'weeks':
+      return <>Done. Best: {dollars(game.weeks.best.later ?? 0)} after week 12</>;
+    case 'yesterday':
+      return <>Done. Reasons found: {game.yesterday.solved.length} of {CAUSES.length}</>;
+    case 'holiday':
+      return <>Done. Weeks away that went well: {game.holiday.solved.length} of {TROUBLES.length}</>;
+    case 'part':
+      return <>Done. Promises kept until the end: {game.part.kept.length} of {PROMISES.length}</>;
+    default: {
+      const stars = starsFor(game, stop.level);
+      return <>Done, {stars.filter((star) => star.earned).length} of {stars.length} stars</>;
+    }
+  }
 }
 
 function FrankCard() {
@@ -246,8 +215,8 @@ function Contracts() {
   const work = useGame((game) => game.contracts);
   return (
     <section className="contracts" aria-label="Contracts">
-      <h2>More clients</h2>
-      <p>Each one has another kind of problem. Take them in any order, but a week at Frank’s is a good warm-up.</p>
+      <h2>One plan, two seasons</h2>
+      <p>Each one has another kind of problem. Take them in any order.</p>
       <ul>
         {CONTRACTS.map((id) => {
           const { client, person, portrait, title } = contracts[id];

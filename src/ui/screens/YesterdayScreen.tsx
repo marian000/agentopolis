@@ -18,6 +18,7 @@ import { Help, HintsUsed } from '../help/Help';
 import { Choice, Simplified } from '../live/LiveHead';
 import { LinkButton } from '../parts';
 import { Place } from '../yesterday/Place';
+import { NextStop } from '../road/NextStop';
 
 const dollars = (amount: number) => (amount < 0 ? `−$${-amount}` : `$${amount}`);
 const ROOMS = ['look', 'repair', 'pilot'] as const;
@@ -418,11 +419,10 @@ function End({ firm, call, result, onNew }: { firm: Firm; call: Call; result: Ca
         <p>
           <b>Think about it:</b> {story.think}
         </p>
+        <NextStop after="yesterday" onLeave={packBags} />
         <HintsUsed puzzles={['yesterday']} />
         <Simplified text={yesterdaySimplified} />
-        <p><b>And if you are not there?</b> In week 7 you want to go to a lake, for five days, without signal.</p>
         <div className="row">
-          <a className="button yellow" href="#/holiday" onClick={packBags}>Pack your bags</a>
           <button type="button" className="button pale" onClick={again(false)}>Another call</button>
           <button type="button" className="button pale" onClick={again(true)}>The same call again</button>
           <LinkButton to="#/city">Your city</LinkButton>

@@ -62,7 +62,7 @@ export function LlmLevel() {
 
   return (
     <div className="screen on-lilac">
-      <ScreenHead title="Inside the LLM" note="Level 1">
+      <ScreenHead title="Inside the LLM" note="Lesson">
         <LinkButton to="#/city" tone="light">Your city</LinkButton>
         {passed && <LinkButton to="#/report/1">See the report</LinkButton>}
       </ScreenHead>

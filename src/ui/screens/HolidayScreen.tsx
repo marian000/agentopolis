@@ -17,6 +17,7 @@ import { Lake } from '../holiday/Lake';
 import { Office } from '../holiday/Office';
 import { Simplified } from '../live/LiveHead';
 import { LinkButton } from '../parts';
+import { NextStop } from '../road/NextStop';
 
 const dollars = (amount: number) => (amount < 0 ? `−$${-amount}` : `$${amount}`);
 /** Milliseconds for one request: when the player watches one day, and in the week away. */
@@ -369,10 +370,11 @@ function End({ firm, holiday, result, onAgain }: PartProps & { result: HolidayRe
         <p>{story.text}</p>
         <p><b>Think about it:</b> {story.think}</p>
         <p><b>New word: automation bias.</b> When a machine is right many times, people stop reading. An approval is only worth something if somebody still has the time and the calm to say no.</p>
+        <NextStop after="holiday" />
         <HintsUsed puzzles={['holiday']} />
         <Simplified text={holidaySimplified} />
         <div className="row">
-          <button type="button" className="button yellow" onClick={() => onAgain(false)}>Another holiday</button>
+          <button type="button" className="button pale" onClick={() => onAgain(false)}>Another holiday</button>
           <button type="button" className="button pale" onClick={() => onAgain(true)}>The same week again</button>
           <LinkButton to="#/city">Your city</LinkButton>
         </div>
@@ -380,9 +382,8 @@ function End({ firm, holiday, result, onAgain }: PartProps & { result: HolidayRe
       <section className="card whole-row">
         <h2>Chapter 1 is over</h2>
         <p>
-          You found a client, built something, repaired it, and went away. {guests(firm).length > 1 ? `The other client noticed nothing.` : `${person} was your first client.`} What will your firm be next? Chapter 2 starts with a part that does not fit.
+          You found a client, built something, repaired it, and went away. {guests(firm).length > 1 ? `The other client noticed nothing.` : `${person} was your first client.`} What will your firm be next? In chapter 2 you open the system itself.
         </p>
-        <div className="row"><LinkButton to="#/part">Start chapter 2</LinkButton></div>
       </section>
     </div>
   );

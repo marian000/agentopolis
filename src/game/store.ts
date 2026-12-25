@@ -14,6 +14,7 @@ import type { ContractId } from '../levels/contracts/contract';
 import { DAYS, type Day } from '../levels/frank-week';
 import { creditsFor, isSafe as isSafeJob, type Season } from '../sim/contracts/contract';
 import { BUGS, debugCredits, isRepaired, repair, type BugId } from '../sim/debug';
+import type { StopId } from '../levels/road';
 import { TOURS, type HintId, type TourId } from '../levels/help';
 import type { Offer, Question, Director } from '../sim/deal';
 import { QUESTIONS_ASKED, dealCredits, reply } from '../sim/deal';
@@ -221,6 +222,8 @@ export interface Progress {
   readonly yesterday: YesterdayWork;
   readonly holiday: HolidayWork;
   readonly part: PartWork;
+  /** Stops on the road that the player has put off. They come back at the end. */
+  readonly later: readonly StopId[];
   /** Tours that the player has finished or closed. They do not start by themselves again. */
   readonly toured: readonly TourId[];
   readonly hints: Readonly<Partial<Record<HintId, HintWork>>>;
@@ -267,6 +270,7 @@ export const newGame: Progress = {
   yesterday: { run: 0, firm: null, steps: [], finished: 0, solved: [] },
   holiday: { run: 0, from: null, steps: [], finished: 0, solved: [] },
   part: { run: 0, steps: [], finished: 0, kept: [] },
+  later: [],
   toured: [],
   hints: {},
   passed: [],
@@ -278,17 +282,18 @@ export const newGame: Progress = {
  * Version 1 had only two levels, version 2 did not have the days at Frank's, version 3 had no contracts,
  * version 4 had no crisis, no deal and no firm, version 5 had no broken programs, version 6 had no help,
  * version 7 had no morning at Frank's, version 8 had no first four weeks, version 9 had no call in week 5,
- * version 10 had no holiday, version 11 had no wrong part.
+ * version 10 had no holiday, version 11 had no wrong part, version 12 had no road.
  */
 export function migrateGame(saved: unknown, version: number): Progress {
-  const { morning, weeks, yesterday, holiday, part } = newGame;
-  if (version >= 12) return saved as Progress;
-  if (version === 11) return { ...(saved as Progress), part };
-  if (version === 10) return { ...(saved as Progress), holiday, part };
-  if (version === 9) return { ...(saved as Progress), yesterday, holiday, part };
-  if (version === 8) return { ...(saved as Progress), weeks, yesterday, holiday, part };
-  if (version === 7) return { ...(saved as Progress), morning, weeks, yesterday, holiday, part };
-  const game = { ...migrateToSix(saved, version), morning, weeks, yesterday, holiday, part };
+  const { morning, weeks, yesterday, holiday, part, later } = newGame;
+  if (version >= 13) return saved as Progress;
+  if (version === 12) return { ...(saved as Progress), later };
+  if (version === 11) return { ...(saved as Progress), part, later };
+  if (version === 10) return { ...(saved as Progress), holiday, part, later };
+  if (version === 9) return { ...(saved as Progress), yesterday, holiday, part, later };
+  if (version === 8) return { ...(saved as Progress), weeks, yesterday, holiday, part, later };
+  if (version === 7) return { ...(saved as Progress), morning, weeks, yesterday, holiday, part, later };
+  const game = { ...migrateToSix(saved, version), morning, weeks, yesterday, holiday, part, later };
   // Nobody needs a tour of a screen they have already used.
   const known: Readonly<Record<TourId, boolean>> = {
     llm: game.coldAnswer !== null && game.hotAnswer !== null,
@@ -326,7 +331,7 @@ function migrateToSix(saved: unknown, version: number): Progress {
 
 /** Saved in this browser only. */
 export const useGame = create<Progress>()(
-  persist(() => newGame, { name: isVisit ? 'agentopolis-visit' : 'agentopolis', version: 12, migrate: migrateGame }),
+  persist(() => newGame, { name: isVisit ? 'agentopolis-visit' : 'agentopolis', version: 13, migrate: migrateGame }),
 );
 
 export const updateGame = (change: Partial<Progress>) => useGame.setState(change);

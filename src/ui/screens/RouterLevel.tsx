@@ -169,7 +169,7 @@ export default function RouterLevel() {
     [hover?.x, hover?.y, hoverOnMap, ghostKind, ghostFits],
   );
 
-  const title = running ? 'Running' : current?.finished ? (passes ? 'Level passed' : 'Try again') : 'Estimate';
+  const title = running ? 'Running' : current?.finished ? (passes ? 'Lesson passed' : 'Try again') : 'Estimate';
 
   const isWon = current?.finished === true && passes;
   const story = isWon
@@ -181,10 +181,9 @@ export default function RouterLevel() {
   return (
     <div className="day level">
       <header className="day-head">
-        <h1>Level 2: one model for all?</h1>
-        <nav aria-label="Level 2">
+        <h1>One model for all?</h1>
+        <nav aria-label="Lesson">
           <a href="#/client">Client brief</a>
-          <a href="#/level/1">Inside the LLM</a>
           {hasRun && <a href="#/trace">Trace one request</a>}
           {passed && !isWon && <a href="#/report/2">Report</a>}
           <a href="#/codex">Codex</a>

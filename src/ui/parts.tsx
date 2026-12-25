@@ -79,7 +79,7 @@ export function LevelHead({ level, title, quote, questions }: {
   const passed = useGame((game) => isPassed(game, level));
   return (
     <>
-      <ScreenHead title={title} note={`Level ${level}`}>
+      <ScreenHead title={title} note="Lesson">
         <LinkButton to="#/city" tone="light">Your city</LinkButton>
         {passed && <LinkButton to={`#/report/${level}`}>See the report</LinkButton>}
       </ScreenHead>
