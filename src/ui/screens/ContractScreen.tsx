@@ -12,6 +12,8 @@ import { Hours, Money, PlanCard, PlayFrame, Playing, useScene } from '../frank/D
 import { signed } from '../format';
 import { Help, useHintsUsed } from '../help/Help';
 import { LinkButton } from '../parts';
+import { openJobs } from '../../game/practice';
+import { NextStop } from '../road/NextStop';
 
 type Phase = 'plan' | 'playing' | 'result';
 
@@ -168,6 +170,9 @@ export function ContractScreen({ id }: { id: ContractId }) {
 }
 
 function Head({ contract, work: { picked, played } }: { contract: Contract; work: ContractWork }) {
+  const game = useGame();
+  // Only the clients the player has met. The one on the screen is always there.
+  const tabs = CONTRACTS.filter((one) => one === contract.id || openJobs(game).some(({ id }) => id === one));
   const credits = played ? creditsFor(contract, picked)[played] : contract.start;
   return (
     <header className="day-head">
@@ -176,7 +181,7 @@ function Head({ contract, work: { picked, played } }: { contract: Contract; work
         Credits <b>{signed(credits)}</b>
       </span>
       <nav aria-label="Contracts">
-        {CONTRACTS.map((one, i) => (
+        {tabs.length > 1 && tabs.map((one, i) => (
           <a key={one} href={`#/contract/${one}`} aria-label={`Contract ${i + 1}: ${contracts[one].client}`} title={contracts[one].client} aria-current={one === contract.id ? 'page' : undefined}>
             {i + 1}
           </a>
@@ -319,17 +324,20 @@ function Result({ contract, work: { picked, best }, season, onLater, onAgain }: 
         )}
       </div>
       <Money lines={runJob(contract, picked, season).money} />
-      <div className="row">
-        {season === 'now' ? (
-          <button type="button" className="button yellow" onClick={onLater}>
-            Play next month
+      <div className="ending">
+        {season === 'later' && <NextStop after={contract.id} />}
+        <div className="row">
+          {season === 'now' ? (
+            <button type="button" className="button yellow" onClick={onLater}>
+              Play next month
+            </button>
+          ) : (
+            <LinkButton to="#/city">Your city</LinkButton>
+          )}
+          <button type="button" className="button light-blue" onClick={onAgain}>
+            I have a better idea
           </button>
-        ) : (
-          <LinkButton to="#/city" tone="yellow">Your city</LinkButton>
-        )}
-        <button type="button" className="button light-blue" onClick={onAgain}>
-          I have a better idea
-        </button>
+        </div>
       </div>
     </div>
   );

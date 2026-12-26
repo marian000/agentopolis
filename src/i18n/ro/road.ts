@@ -67,8 +67,6 @@ export const road: Dictionary = {
   'Done. Weeks away that went well: {0} of {1}': 'Gata. Concedii reușite: {0} din {1}',
   'Done. Promises kept until the end: {0} of {1}': 'Gata. Promisiuni ținute până la capăt: {0} din {1}',
   'Done, {0} of {1} stars': 'Gata, {0} din {1} stele',
-  'One plan, two seasons': 'Un plan, două sezoane',
-  'Each one has another kind of problem. Take them in any order.': 'Fiecare are alt fel de problemă. Ia-i în orice ordine.',
 
   'Frank has a new wish': 'Frank are o dorință nouă',
   'Now everybody writes messages': 'Acum toată lumea scrie mesaje',
@@ -88,4 +86,22 @@ export const road: Dictionary = {
   '{0} In week {1} a client of yours will call.': '{0} În săptămâna {1} te va suna un client de-al tău.',
   'In week {0} nobody will call you. That takes a client who pays every week, and a system that keeps its promise. The road goes on with an example.':
     'În săptămâna {0} nu te va suna nimeni. Pentru asta îți trebuie un client care plătește în fiecare săptămână și un sistem care își ține promisiunea. Drumul merge înainte cu un exemplu.',
+
+  '{0} new': '{0} noi',
+  'After “{0}”: {1}.': 'După „{0}”: {1}.',
+  'Show them all now': 'Arată-i pe toți acum',
+  'Three days, one plan, then it snows': 'Trei zile, un plan, apoi ninge',
+  'New in Practice:': 'Nou la Antrenament:',
+  'For now. You have worked for everybody in the city.': 'Deocamdată. Ai lucrat pentru toată lumea din oraș.',
+  'A plan that works on a quiet day still has to survive the busy one.': 'Un plan care merge într-o zi liniștită trebuie să reziste și în cea aglomerată.',
+  'Write down what is in the promise and what is not, before anybody signs.': 'Scrie ce intră în promisiune și ce nu, înainte să semneze cineva.',
+  'Before you change something for everybody, know how you would take it back.': 'Înainte să schimbi ceva pentru toți, află cum ai da înapoi.',
+  'In a crisis, limit the damage first. Then look for the cause.': 'Într-o criză, limitează întâi paguba. Apoi caută cauza.',
+  'The line that stops is often not the line that is wrong. Walk back to where the wrong value began.':
+    'Linia la care se oprește programul nu e mereu cea greșită. Mergi înapoi până unde a apărut valoarea greșită.',
+  'What the model never receives, nobody can talk out of it.': 'Ce nu primește modelul, nimeni nu poate scoate de la el.',
+  'Ask first if the job needs an agent at all.': 'Întreabă întâi dacă treaba are nevoie de un agent.',
+  'A client is worth what is left after the costs, not the price on the contract.': 'Un client valorează cât rămâne după costuri, nu cât scrie în contract.',
+  'Measure what the search found before you blame the model.': 'Măsoară ce a găsit căutarea înainte să dai vina pe model.',
+  'A model that grades answers needs a test too.': 'Și un model care notează răspunsuri are nevoie de un test.',
 };

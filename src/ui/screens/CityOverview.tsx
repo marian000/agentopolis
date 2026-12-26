@@ -1,13 +1,9 @@
 import { useState, type ReactNode } from 'react';
-import { isPassed, nextDay, starsFor } from '../../game/progress';
+import { clientsOf, doorOfJob, isContract, jobState, newJobs, nextGroup, openJobs } from '../../game/practice';
+import { isPassed, starsFor } from '../../game/progress';
 import { canWait, doorOf, enter, isDone, nextStop, putOff } from '../../game/road';
 import { LEVELS, newGame, updateGame, useGame, type Progress } from '../../game/store';
-import { contracts } from '../../levels/contracts';
-import { debugPerson, debugPlace } from '../../levels/debug';
-import { directors } from '../../levels/deal';
-import { firmPortrait } from '../../levels/firm';
-import { incidentPlace } from '../../levels/incident';
-import { CONTRACTS } from '../../levels/contracts/contract';
+import { practice, type JobId } from '../../levels/practice';
 import { road, type Stop } from '../../levels/road';
 import { noraLook } from '../../levels/weeks';
 import { currentLanguage, tr } from '../../i18n/translate';
@@ -35,11 +31,11 @@ const districtsHere = currentLanguage() === 'en' ? districts : districts.replace
 );
 
 /** Which lists are open. It stays while the player visits a job and comes back. */
-const opened = { practice: false, all: false };
+const opened = { practice: false, all: false, everything: false };
 
-const Fold = ({ id, title, note, children }: { id: keyof typeof opened; title: string; note: string; children: ReactNode }) => (
+const Fold = ({ id, title, badge, note, children }: { id: 'practice' | 'all'; title: string; badge?: string; note: string; children: ReactNode }) => (
   <details className="city-fold" open={opened[id]} onToggle={(event) => { opened[id] = event.currentTarget.open; }}>
-    <summary><b>{title}</b> <span>{note}</span></summary>
+    <summary><b>{title}</b> {badge && <strong>{badge}</strong>} <span>{note}</span></summary>
     <div>{children}</div>
   </details>
 );
@@ -50,6 +46,7 @@ export function CityOverview() {
   const built = LEVELS.filter((level) => isPassed(game, level)).map((level) => `built-${level}`);
   const now = nextStop(game);
   const done = road.filter((stop) => isDone(game, stop));
+  const fresh = newJobs(game).length;
   const number = now ? road.indexOf(now) + 1 : road.length;
 
   return (
@@ -99,10 +96,8 @@ export function CityOverview() {
         })}
       </ol>
       {(done.length > 0 || game.visiting) && (
-        <Fold id="practice" title="Practice" note="Other clients, whenever you like. Their money does not reach your firm.">
-          <FrankCard />
-          <Contracts />
-          <Live />
+        <Fold id="practice" title="Practice" badge={fresh ? `${fresh} new` : undefined} note="Other clients, whenever you like. Their money does not reach your firm.">
+          <Practice />
         </Fold>
       )}
       <Fold id="all" title="Every stop" note="Play one again, or jump ahead.">
@@ -182,107 +177,54 @@ function StopState({ game, stop }: { game: Progress; stop: Stop }) {
   }
 }
 
-function FrankCard() {
+/** The other clients. New ones open after an episode, but nobody has to wait for them. */
+function Practice() {
   const game = useGame();
-  const day = nextDay(game);
-  const { best, closed } = game.frank;
+  const [everything, setEverything] = useState(opened.everything);
+  const group = everything ? null : nextGroup(game);
   return (
-    <section className="card yellow frank-card">
-      <img src={frank} alt="" />
-      <div>
-        <h2>A week at Frank’s</h2>
-        <p>Your agents write the code. You decide what they should do, check their work and pay the bill. Three days, then it snows.</p>
-        {best.week !== null && (
-          <p>
-            Your records: <b>{best.week}</b> after the first week
-            {best.snow !== null && (
-              <>
-                , <b>{best.snow}</b> after the snow
-              </>
-            )}
-            .
-          </p>
-        )}
-      </div>
-      <LinkButton to={day ? `#/frank/${day}` : '#/frank/week'}>
-        {day === null ? 'See your week' : closed.length || best.week !== null ? `Play day ${day}` : 'Start day 1'}
-      </LinkButton>
-    </section>
-  );
-}
-
-function Contracts() {
-  const work = useGame((game) => game.contracts);
-  return (
-    <section className="contracts" aria-label="Contracts">
-      <h2>One plan, two seasons</h2>
-      <p>Each one has another kind of problem. Take them in any order.</p>
-      <ul>
-        {CONTRACTS.map((id) => {
-          const { client, person, portrait, title } = contracts[id];
-          const best = work[id]?.best;
-          const isDone = best !== undefined && best.now !== null;
-          return (
-            <li key={id}>
-              <a href={`#/contract/${id}`}>
-                <Portrait name={person} look={portrait} />
-                <span>
-                  <b>{client}</b>
-                  <span>{title}</span>
-                  <strong>
-                    {isDone ? `Best: ${signed(best.now!)} now${best.later === null ? '' : `, ${signed(best.later)} later`}` : work[id] ? 'Started' : 'New'}
-                  </strong>
-                </span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
-
-/** Decisions that follow each other, instead of one plan. */
-function Live() {
-  const { incident, deal, firm, debug } = useGame();
-  const repaired = Object.values(debug.best).filter((one) => one !== null).length;
-  const deals = Object.values(deal.best).filter((one) => one !== null).length;
-  const items = [
-    {
-      to: '#/incident', name: 'Grace', look: incidentPlace.portrait, client: 'Harbor Hotel', title: 'The phone rings: a crisis, quarter by quarter',
-      state: incident.finished ? `${incident.finished} ${incident.finished === 1 ? 'call' : 'calls'} finished` : incident.first.length ? 'Started' : 'New',
-    },
-    {
-      to: '#/deal', name: directors.board.name, look: directors.board.portrait, client: 'Sky Travel', title: 'What do you promise?',
-      state: deals ? `Deals with ${deals} of 2 directors` : deal.asked.length || deal.offers.length ? 'Started' : 'New',
-    },
-    {
-      to: '#/firm', name: 'Sofia', look: firmPortrait, client: 'Your firm', title: 'Three months, three clients, one bank',
-      state: firm.best.now !== null ? `Best: ${signed(firm.best.now)} now${firm.best.later === null ? '' : `, ${signed(firm.best.later)} later`}` : firm.closed || firm.plan.signed.length ? 'Started' : 'New',
-    },
-    {
-      to: '#/debug', name: debugPerson, look: debugPlace.portrait, client: 'Willow Vet', title: 'Find the line: three broken programs',
-      state: repaired ? `Repaired: ${repaired} of 3` : debug.fixes.length || Object.values(debug.badDays).some(Boolean) ? 'Started' : 'New',
-    },
-  ];
-  return (
-    <section className="contracts" aria-label="Decide step by step">
-      <h2>Decide step by step</h2>
-      <p>No plan for the whole job here. You decide, something happens, you decide again. Best after a few clients.</p>
-      <ul>
-        {items.map(({ to, name, look, client, title, state }) => (
-          <li key={to}>
-            <a href={to}>
-              <Portrait name={name} look={look} />
+    <>
+      <ul className="jobs">
+        {(everything ? practice : openJobs(game)).map(({ id, client, title, person, look }) => (
+          <li key={id}>
+            <a href={doorOfJob(game, id)}>
+              {look ? <Portrait name={person} look={look} /> : <img className="portrait" src={frank} alt="" />}
               <span>
                 <b>{client}</b>
                 <span>{title}</span>
-                <strong>{state}</strong>
+                <strong>{jobNote(game, id)}</strong>
               </span>
             </a>
           </li>
         ))}
       </ul>
-    </section>
+      {group && (
+        <div className="row">
+          <p>After “{group.stop.title}”: {clientsOf(group.jobs).join(', ')}.</p>
+          <button type="button" className="text-button" onClick={() => { opened.everything = true; setEverything(true); }}>Show them all now</button>
+        </div>
+      )}
+    </>
   );
+}
+
+const nowAndLater = ({ now, later }: { now: number | null; later: number | null }) => `Best: ${signed(now ?? 0)} now${later === null ? '' : `, ${signed(later)} later`}`;
+
+function jobNote(game: Progress, id: JobId): string {
+  const state = jobState(game, id);
+  if (state !== 'done') return state === 'new' ? 'New' : 'Started';
+  if (isContract(id)) return nowAndLater(game.contracts[id]!.best);
+  const played = (best: object) => Object.values(best).filter((one) => one !== null).length;
+  switch (id) {
+    case 'frank':
+      return nowAndLater({ now: game.frank.best.week, later: game.frank.best.snow });
+    case 'firm':
+      return nowAndLater(game.firm.best);
+    case 'incident':
+      return `${game.incident.finished} ${game.incident.finished === 1 ? 'call' : 'calls'} finished`;
+    case 'deal':
+      return `Deals with ${played(game.deal.best)} of 2 directors`;
+    case 'debug':
+      return `Repaired: ${played(game.debug.best)} of 3`;
+  }
 }

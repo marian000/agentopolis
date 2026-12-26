@@ -4,7 +4,7 @@ import { weekRow } from '../../levels/frank-stories';
 import { DAYS, money, simplified, snowWeek } from '../../levels/frank-week';
 import frank from '../art/frank.svg';
 import { FrankHead, Money } from '../frank/DayFrame';
-import { LinkButton } from '../parts';
+import { NextStop } from '../road/NextStop';
 
 export function WeekScreen() {
   const { plan, snow, best } = useGame((game) => game.frank);
@@ -60,6 +60,8 @@ export function WeekScreen() {
           )}
         </section>
 
+        {snow && <NextStop after="frank" />}
+
         <ol className="week-days">
           {DAYS.map((day) => {
             const { decided, happened, think } = weekRow(plan, day, season);
@@ -104,9 +106,6 @@ export function WeekScreen() {
                 <dd>{best.snow ?? '–'}</dd>
               </div>
             </dl>
-            <div className="row">
-              <LinkButton to="#/codex">Open the Codex</LinkButton>
-            </div>
           </section>
           <section className="card">
             <h2>What we simplified</h2>

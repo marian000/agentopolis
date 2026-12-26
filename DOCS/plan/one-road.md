@@ -1,7 +1,7 @@
 # Un singur drum
 
 - **Data:** 26 decembrie 2026
-- **Stare:** pasul A e construit pe 26 decembrie 2026 și așteaptă să fie jucat. B și C nu sunt începute.
+- **Stare:** pașii A și B sunt construiți pe 26 decembrie 2026 și așteaptă să fie jucați. C nu e început.
 - **Pornește de la:** cererea autorului: jocul să fie liniar și intuitiv.
 - **Cum s-a făcut:** ecranele jucate ca un jucător nou și o rundă cu Codex (`gpt-6.3-astra`), doar pe idei. Codex a primit [codul](https://github.com/marian000/agentopolis) la commitul `bb2d669`.
 
@@ -94,6 +94,13 @@ Orașul tău                                   EN RO   AI Codex
   - Antrenamentul apare după prima oprire, tot odată, într-o listă închisă. Deschiderea pe rând rămâne la pasul B.
   - „Toate opririle” ține locul listei „Toate activitățile”: rejucare, salt înainte, cartierul 3D și ștergerea jocului.
 - [ ] **B. Antrenamentul.** Joburile se deschid pe rând. Același final și la ele.
+  Construit pe 26 decembrie 2026. Ce s-a hotărât pe parcurs:
+  - Lista „Antrenament” arată doar clienții deschiși, cu numărul celor noi. Sub ei scrie după ce episod vin următorii.
+  - Nimic nu e încuiat: „Arată-i pe toți acum” îi deschide pe loc, iar adresele directe merg mereu.
+  - Un job început nu se mai închide, nici într-o salvare veche. Nu se salvează nimic în plus.
+  - Butoanele de sus dintr-un job arată numai joburile deschise, ca să nu ocolească ordinea.
+  - Finalul unui episod spune ce clienți noi au apărut. Finalul unui job spune ce iei cu tine și următoarea oprire, fără motiv, care rămâne în oraș.
+  - La programele stricate, „Alt program” rămâne butonul principal până sunt reparate toate trei.
 - [ ] **C. Același cap de ecran** și aceleași cuvinte pentru progres peste tot.
 
 Versiunea 6 din [capitolul 2](chapter-2.md) așteaptă până după pasul A.

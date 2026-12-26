@@ -11,9 +11,12 @@ import { signed } from '../format';
 import { Help, useHintsUsed } from '../help/Help';
 import { Choice, LiveHead, Simplified } from '../live/LiveHead';
 import { LinkButton } from '../parts';
+import { NextStop } from '../road/NextStop';
 
 export function DebugScreen() {
   const { bug, fixes, live, badDays: allBadDays, best } = useGame((game) => game.debug);
+  // Another program is the next thing to do until all three are repaired.
+  const left = Object.values(best).some((one) => one === null);
   const badDays = allBadDays[bug];
   const info = bugInfo[bug];
   const { scene, play, skip, clear } = useScene();
@@ -139,7 +142,6 @@ export function DebugScreen() {
                   <b>New word: {info.concept.toLowerCase()}.</b> {info.learned}
                 </p>
                 <p>{info.think}</p>
-                <Simplified text={debugSimplified} />
               </>
             ) : (
               <p>Real owners met this program, so the day stays on your bill. Look at the ones who read something wrong, or nothing at all. What do they have in common?</p>
@@ -147,7 +149,7 @@ export function DebugScreen() {
             <div className="row">
               {isGood ? (
                 <>
-                  <button type="button" className="button yellow" onClick={() => { reset(); openBug(nextBug(bug)); }}>
+                  <button type="button" className={left ? 'button yellow' : 'button light-blue'} onClick={() => { reset(); openBug(nextBug(bug)); }}>
                     Another program
                   </button>
                   <button type="button" className="button light-blue" onClick={() => { reset(); openBug(bug); }}>
@@ -161,6 +163,12 @@ export function DebugScreen() {
                 </button>
               )}
             </div>
+            {isGood && (
+              <>
+                <NextStop after="debug" tone={left ? 'light' : 'yellow'} />
+                <Simplified text={debugSimplified} />
+              </>
+            )}
           </div>
         </>
       ) : (

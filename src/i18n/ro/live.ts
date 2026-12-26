@@ -378,6 +378,8 @@ export const live: Dictionary = {
   'Was it a good decision, or good luck?': 'A fost o decizie bună sau noroc?',
   'Your first decision costs {0} on average on a night like this, and the best one {1}. You had to decide before you knew.': 'Prima ta decizie costă în medie {0} într-o noapte ca asta, iar cea mai bună {1}. A trebuit să hotărăști înainte să știi.',
   'This time it was {0}. In 100 calls with the same clues it would be {1}.': 'De data asta era {0}. La 100 de apeluri cu aceleași indicii ar fi {1}.',
+  'This time it was {0}. In 100 calls with the same clues it would be {1} {n2} times, {3} {n4} times, {5} {n6} times.':
+    'De data asta era {0}. La 100 de apeluri cu aceleași indicii ar fi {1} de {n2:oară|ori}, {3} de {n4:oară|ori} și {5} de {n6:oară|ori}.',
   '{0} {1} times': '{0} de {1} ori',
   'Two nights, {n0} credits lost': 'Două nopți, {n0:credit pierdut|credite pierdute}',
   '{0}{1}{2} With your preparation a month like this costs {3} on average, without any {4}.': '{0}{1}{2} Cu pregătirea ta, o lună ca asta costă în medie {3}, iar fără niciuna {4}.',

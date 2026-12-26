@@ -9,7 +9,7 @@ import { dealStory, offerText } from '../levels/deal';
 import { firmWarning, laterStory, monthStory } from '../levels/firm';
 import { agentReport, dayStory, frankTime, questionStory, replayStory, visitStory, weekRow } from '../levels/frank-stories';
 import { customers, DAYS, fixInfo, questionInfo, ruleInfo, toolInfo } from '../levels/frank-week';
-import { quarterStory } from '../levels/incident';
+import { guards, quarterStory } from '../levels/incident';
 import { CLAIMS, frankSays, gusSays, NOTES, noteText, pledgeNote, proofStory, readText, sayText, sheetInfo, sheetStory, pileStory, tripInfo } from '../levels/morning';
 import { contractOf, endStory, lineText, noraPiles, ownerSays, proofText, searchInfo, slipText, startStory, stopNames, stopSays, testRows, wishNames, wishNote } from '../levels/weeks';
 import {
@@ -129,6 +129,13 @@ describe('texts put together by the code', () => {
       ...Object.keys(bugRules[bug].messages).flatMap((message) => [`2 × ${bugInfo[bug].messages[message]!.pet}, ${bugInfo[bug].messages[message]!.day}`, `${bugInfo[bug].messages[message]!.pet}, ${bugInfo[bug].messages[message]!.day}`, endOf(runMessage(bug, fixes, message)), ...told(messageStory(bug, fixes, message))]),
     ]));
     expect(unknown(texts)).toEqual([]);
+  });
+
+  it('knows the last words of the crisis, a sentence made of five', () => {
+    const luck = 'This time it was the model. In 100 calls with the same clues it would be the new version 20 times, the model 70 times, the calendar 10 times.';
+    expect(say(luck)).toBe('De data asta era modelul. La 100 de apeluri cu aceleași indicii ar fi versiunea nouă de 20 de ori, modelul de 70 de ori și calendarul de 10 ori.');
+    const texts = Object.values(guards).flatMap(({ name }) => ['', 'That was enough this time. '].map((stopped) => `You had prepared: ${name.toLowerCase()} and alarm. ${stopped}${luck}`));
+    expect(unknown(['You had prepared nothing. ' + luck, ...texts])).toEqual([]);
   });
 
   it('knows every story of the crisis, the promise and the firm', () => {

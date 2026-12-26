@@ -13,6 +13,7 @@ import { Money, PlayFrame, Playing, useScene } from '../frank/DayFrame';
 import { signed } from '../format';
 import { Choice, LiveHead, Simplified } from '../live/LiveHead';
 import { LinkButton, Options, switchItem } from '../parts';
+import { NextStop } from '../road/NextStop';
 
 const sentence = (text: string) => `${text[0]!.toUpperCase()}${text.slice(1)}.`;
 
@@ -111,14 +112,17 @@ export function DealScreen() {
             <Simplified text={dealSimplified} />
           </div>
           {agreed && <Money lines={dealMoney(agreed)} />}
-          <div className="row">
-            <button type="button" className="button yellow" onClick={() => again(false)}>
-              Meet the other director
-            </button>
-            <button type="button" className="button light-blue" onClick={() => again(true)}>
-              The same meeting again
-            </button>
-            <LinkButton to="#/city">Your city</LinkButton>
+          <div className="ending">
+            <NextStop after="deal" />
+            <div className="row">
+              <button type="button" className="button light-blue" onClick={() => again(false)}>
+                Meet the other director
+              </button>
+              <button type="button" className="button light-blue" onClick={() => again(true)}>
+                The same meeting again
+              </button>
+              <LinkButton to="#/city">Your city</LinkButton>
+            </div>
           </div>
         </div>
       ) : (

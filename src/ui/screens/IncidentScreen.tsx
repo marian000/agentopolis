@@ -13,6 +13,7 @@ import { Portrait } from '../contracts/Portrait';
 import { PlayFrame, Playing, useScene } from '../frank/DayFrame';
 import { Choice, LiveHead, Simplified } from '../live/LiveHead';
 import { LinkButton } from '../parts';
+import { NextStop } from '../road/NextStop';
 
 const causeNames = { version: 'the new version', model: 'the model', calendar: 'the calendar' } as const;
 const times = ['12:00', '12:15', '12:30', '12:45'] as const;
@@ -305,14 +306,17 @@ function Done({ forecast, guards, incident, stopped, loss, onAgain }: {
         </p>
         <Simplified text={incidentSimplified} />
       </div>
-      <div className="row">
-        <button type="button" className="button yellow" onClick={() => onAgain(false)}>
-          Another call
-        </button>
-        <button type="button" className="button light-blue" onClick={() => onAgain(true)}>
-          The same call again
-        </button>
-        <LinkButton to="#/city">Your city</LinkButton>
+      <div className="ending">
+        <NextStop after="incident" />
+        <div className="row">
+          <button type="button" className="button light-blue" onClick={() => onAgain(false)}>
+            Another call
+          </button>
+          <button type="button" className="button light-blue" onClick={() => onAgain(true)}>
+            The same call again
+          </button>
+          <LinkButton to="#/city">Your city</LinkButton>
+        </div>
       </div>
     </div>
   );

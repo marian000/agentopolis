@@ -13,6 +13,7 @@ import { PlayFrame, Playing, useScene } from '../frank/DayFrame';
 import { signed } from '../format';
 import { Choice, LiveHead, Simplified } from '../live/LiveHead';
 import { LinkButton } from '../parts';
+import { NextStop } from '../road/NextStop';
 
 type Shown = Month | 'later';
 
@@ -105,6 +106,7 @@ export function FirmScreen() {
                 <p>
                   Your records: <b>{signed(best.now ?? 0)}</b> after month 3, <b>{signed(best.later ?? 0)}</b> after six months.
                 </p>
+                <NextStop after="firm" />
                 <Simplified text={firmSimplified} />
               </>
             ) : month === 3 && isPaid ? (
@@ -130,7 +132,7 @@ export function FirmScreen() {
               {isPaid && shown !== 'later' && month < 3 && <button type="button" className="button yellow" onClick={() => goOn((month + 1) as Month)}>Go to month {month + 1}</button>}
               {isPaid && shown === 3 && <button type="button" className="button yellow" onClick={() => run('later')}>Play three more months</button>}
               {(shown === 'later' || (!isPaid && month > 1)) && (
-                <button type="button" className={shown === 'later' ? 'button yellow' : 'button light-blue'} onClick={() => { restartFirm(); goOn(1); }}>
+                <button type="button" className="button light-blue" onClick={() => { restartFirm(); goOn(1); }}>
                   Start again from month 1
                 </button>
               )}
