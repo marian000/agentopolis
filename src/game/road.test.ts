@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { codex } from '../levels/codex';
+import { practice } from '../levels/practice';
 import { road, type Stop } from '../levels/road';
 import { isOver, play } from '../sim/weeks';
-import { canWait, doorOf, enter, isDone, nextStop, putOff } from './road';
+import { doorOfJob } from './practice';
+import { canWait, doorOf, enter, isDone, nextStop, placeOf, putOff } from './road';
 import { chooseBuild, decideCall, decideWeek, goLive, LEVELS, newGame, newWeeks, noteSurprise, passLevel, shakeHands, tellFrank, tryAgain, updateGame, useGame } from './store';
 import { callOf, exampleMoves, isExample } from './yesterday';
 
@@ -120,5 +122,12 @@ describe('the firm on the road', () => {
     enter(yesterday);
     expect(isExample(game().yesterday)).toBe(true);
     expect(callOf(game().yesterday).firm.week).toBeGreaterThan(4);
+  });
+
+  it('says on every screen where the player is', () => {
+    for (const stop of road) expect(placeOf(doorOf(newGame, stop))).toBe(stop);
+    for (const { id } of practice) expect(placeOf(doorOfJob(newGame, id)), id).toBe('practice');
+    for (const address of ['#/client', '#/trace', '#/report/2']) expect(placeOf(address)).toBe(road.find(({ id }) => id === 'router'));
+    for (const address of ['#/city', '#/codex', '#/quarter']) expect(placeOf(address)).toBeNull();
   });
 });

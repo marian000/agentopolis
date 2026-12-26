@@ -286,7 +286,5 @@ export const frank: Dictionary = {
   'You decided': 'Tu ai hotărât',
   'The city answered': 'Orașul a răspuns',
   'Change day {0}': 'Schimbă ziua {0}',
-  'Your records': 'Recordurile tale',
-  'Best first week': 'Cea mai bună primă săptămână',
-  'Best after the snow': 'Cel mai bine după zăpadă',
+  'Best': 'Recorduri',
 };

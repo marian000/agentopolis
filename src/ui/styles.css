@@ -4,6 +4,7 @@
   --yellow: #ffd02e;
   --pale: #fff0b8;
   --mist: #e4eaff;
+  --strip: 44px;
   --display: 'Unbounded Variable', 'Lexend Variable', sans-serif;
   color: var(--ink);
   font: 17px/1.5 'Lexend Variable', system-ui, sans-serif;
@@ -18,6 +19,60 @@ body {
 }
 main:focus {
   outline: none;
+}
+
+/* The same strip on top of every screen */
+.top-strip {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  min-height: var(--strip);
+  padding: 4px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 15px;
+}
+.top-strip p > span {
+  margin-left: 6px;
+}
+.top-strip nav {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.top-strip nav > a,
+.help > button {
+  min-height: 36px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 12px;
+  background: #2c3264;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.top-strip nav > [aria-current] {
+  background: #fff;
+  color: var(--ink);
+}
+.top-strip > :focus-visible,
+.top-strip nav > :focus-visible,
+.help > :focus-visible {
+  outline-color: #fff;
+}
+.top-strip .language {
+  padding: 2px;
+}
+.top-strip .language button {
+  min-height: 32px;
 }
 h1,
 h2,
@@ -107,7 +162,7 @@ input[type='range'] {
 
 /* Shared pieces */
 .screen {
-  min-height: 100vh;
+  min-height: calc(100vh - var(--strip));
   padding: 32px max(24px, calc((100vw - 1360px) / 2)) 40px;
   display: flex;
   flex-direction: column;
@@ -1225,9 +1280,9 @@ details[open] > summary {
   padding-top: 20px;
   padding-bottom: 20px;
 }
-/* Everything else on the page is about 480 pixels high, so the whole city fits in one window. */
+/* Everything else on the page is about 505 pixels high, so the whole city fits in one window. */
 .city .districts svg {
-  height: clamp(200px, calc(100vh - 480px), 560px);
+  height: clamp(180px, calc(100vh - 505px), 560px);
 }
 .now-card {
   flex-direction: row;
@@ -1400,7 +1455,7 @@ details[open] > summary {
 
 /* The days at Frank's */
 .day {
-  min-height: 100vh;
+  min-height: calc(100vh - var(--strip));
   display: flex;
   flex-direction: column;
   background: #d5dff8;
@@ -1411,7 +1466,8 @@ details[open] > summary {
   font: 700 16px/1.35 'Lexend Variable', sans-serif;
 }
 .day-head {
-  padding: 12px 24px;
+  min-height: 54px;
+  padding: 5px 24px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1457,8 +1513,8 @@ details[open] > summary {
 }
 .day-map {
   position: relative;
-  flex: 1 1 350px;
-  min-height: 350px;
+  flex: 1 1 320px;
+  min-height: 320px;
 }
 .district {
   position: absolute;
@@ -2262,14 +2318,6 @@ details[open] > summary {
 .morning-side p + p {
   margin-top: 8px;
 }
-.morning .corner.help {
-  right: auto;
-  left: 24px;
-}
-.morning .corner.hints {
-  right: auto;
-  left: 24px;
-}
 .morning-pay {
   left: 24px;
   top: 20px;
@@ -2574,13 +2622,13 @@ details[open] > summary {
   flex-wrap: wrap;
   align-items: center;
 }
-.flow > div:not(.help) {
+.flow > div {
   position: relative;
   flex: 1 1 150px;
   padding: 8px 14px;
   border-radius: 14px;
 }
-.flow > div:not(.help) + div:not(.help)::before {
+.flow > div + div::before {
   content: '';
   position: absolute;
   left: -9px;
@@ -2614,60 +2662,31 @@ details[open] > summary {
 }
 
 /* Help: hints over the map, and the tour over everything */
-.lead-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 24px;
-}
-.lead-row .lead {
-  flex: 1 1 420px;
-}
+/* The help of the screen, in the strip on top */
 .help {
+  position: relative;
   display: flex;
   gap: 6px;
 }
-.card.hints {
-  flex: 1 0 100%;
+.help:empty {
+  display: none;
 }
-.corner.help {
-  right: 340px;
-  bottom: 20px;
-  padding: 0;
-  display: flex;
-  gap: 6px;
-  background: none;
-}
-.level .corner.help {
-  right: 24px;
-}
-.help button {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 14px;
-  border-radius: 14px;
-  background: var(--ink);
-  color: #fff;
-  font-size: 15px;
-  font-weight: 700;
-}
-.help button[aria-expanded='true'] {
+.help > button[aria-expanded='true'] {
   background: var(--yellow);
   color: var(--ink);
 }
-.corner.hints {
+.hints {
+  position: absolute;
   z-index: 5;
-  right: 24px;
-  bottom: 76px;
-  width: 520px;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(520px, calc(100vw - 24px));
+  padding: 16px;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--ink);
   font-size: 15px;
   box-shadow: 0 6px 30px rgb(18 22 58 / 0.3);
-}
-/* The map is lower here. */
-@media (min-width: 1181px) {
-  .day:has(.debug-side) .corner.hints {
-    width: 640px;
-  }
 }
 .hints ol {
   display: flex;
@@ -3632,25 +3651,14 @@ details[open] > summary {
 
 /* The first look at the city in 3D */
 .quarter {
-  height: 100vh;
-  height: 100dvh;
-  min-height: 560px;
+  height: calc(100vh - var(--strip));
+  height: calc(100dvh - var(--strip));
+  min-height: 516px;
   display: flex;
   flex-direction: column;
 }
 .quarter .day-head {
   flex: none;
-}
-.quarter .language {
-  background: #fff;
-}
-.quarter .language button {
-  min-height: 36px;
-  color: var(--ink);
-}
-.quarter .language button[aria-pressed='true'] {
-  background: var(--ink);
-  color: #fff;
 }
 .quarter-stage {
   position: relative;
@@ -3809,11 +3817,10 @@ details[open] > summary {
 @media (max-width: 700px) and (min-height: 501px) {
   .quarter {
     height: auto;
-    min-height: 100dvh;
+    min-height: calc(100dvh - var(--strip));
   }
   .quarter .day-head {
     padding: 8px 12px;
-    padding-top: max(8px, env(safe-area-inset-top));
     gap: 2px 14px;
     font-size: 15px;
   }
@@ -4029,5 +4036,57 @@ details[open] > summary {
   .quarter-map .map-label {
     padding: 2px 8px;
     font-size: 12px;
+  }
+}
+
+/* The strip on a phone: where you are on one line, the buttons on the next. On its side the map needs every pixel. */
+@media (max-width: 700px) {
+  :root {
+    --strip: 82px;
+  }
+  .top-strip {
+    position: relative;
+    padding: max(4px, env(safe-area-inset-top)) 12px 6px;
+    font-size: 14px;
+  }
+  .top-strip p {
+    flex: 1 1 100%;
+  }
+  .top-strip nav {
+    margin-left: 0;
+  }
+  .top-strip nav,
+  .help {
+    gap: 5px;
+  }
+  .top-strip nav > a,
+  .help > button {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+  .help {
+    position: static;
+  }
+  .hints {
+    right: 12px;
+  }
+  .show-around::before {
+    content: '?';
+  }
+  .show-around span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (max-height: 500px) {
+  .quarter .day-head {
+    min-height: 0;
+  }
+  .top-strip {
+    position: relative;
+    padding-inline: max(12px, env(safe-area-inset-left));
   }
 }

@@ -1,3 +1,4 @@
+import { practice } from '../levels/practice';
 import { road, type Stop, type StopId } from '../levels/road';
 import { isPassed } from './progress';
 import { answerPhone, packBags, useGame, type Progress } from './store';
@@ -32,6 +33,14 @@ export function nextStop(game: Progress): Stop | null {
 /** Putting off the last stop that is left would change nothing. */
 export const canWait = (game: Progress, stop: Stop) =>
   road.some((one) => one.id !== stop.id && !isDone(game, one) && !game.later.includes(one.id));
+
+/** What a screen belongs to: a stop on the road, practice, or nothing. A lesson keeps its brief, its trace and its report. */
+export function placeOf(address: string): Stop | 'practice' | null {
+  const [, name, part] = address.split('/');
+  if (name === 'frank' || practice.some(({ id }) => id === (name === 'contract' ? part : name))) return 'practice';
+  const level = name === 'client' || name === 'trace' ? 2 : name === 'level' || name === 'report' ? Number(part) : null;
+  return road.find((stop) => ('level' in stop ? stop.level === level : stop.id === name)) ?? null;
+}
 
 export const putOff = (id: StopId) => useGame.setState(({ later }) => (later.includes(id) ? {} : { later: [...later, id] }));
 

@@ -95,14 +95,14 @@ export function WeekScreen() {
 
         <div className="week-bottom">
           <section className="card">
-            <h2>Your records</h2>
+            <h2>Best</h2>
             <dl className="records">
               <div>
-                <dt>Best first week</dt>
+                <dt>After the first week</dt>
                 <dd>{best.week ?? week}</dd>
               </div>
               <div>
-                <dt>Best after the snow</dt>
+                <dt>After the snow</dt>
                 <dd>{best.snow ?? '–'}</dd>
               </div>
             </dl>

@@ -42,20 +42,17 @@ export function ContextLevel() {
     <div className="screen on-orange">
       <LevelHead
         level={3}
-        title="The context window"
         quote="Emily has been writing to us for two weeks. Today the AI asked which car she has. She told it in her first message!"
         questions={[
           ['What does Emily want today?', 'Three things. An oil change, an answer about some shaking, and winter tires for two cars.'],
           ['Why not send everything?', 'It doesn’t fit. And I pay for every token, again, with every question.'],
         ]}
       />
-      <div className="lead-row">
-        <p className="lead">
-          The <b>context window</b> is everything the model can see at once, counted in tokens. If something is not in
-          there, the model doesn’t know it. Get three right answers in a row.
-        </p>
-        <Help inPage tour="context" puzzle="context" picked={contextIdeas(chosen)} signals={{ chosen, asked }} />
-      </div>
+      <p className="lead">
+        The <b>context window</b> is everything the model can see at once, counted in tokens. If something is not in
+        there, the model doesn’t know it. Get three right answers in a row.
+      </p>
+      <Help tour="context" puzzle="context" picked={contextIdeas(chosen)} signals={{ chosen, asked }} />
 
       <div className="columns three">
         <WindowView filled={turns[viewed]!} question={viewed + 1} />

@@ -73,20 +73,17 @@ export function LibraryLevel() {
     <div className="screen on-sand">
       <LevelHead
         level={4}
-        title="The RAG library"
         quote="It told someone an oil change is $45. Where did it get that? Here is my folder with everything. It’s a bit messy."
         questions={[
           ['Is everything in the folder still true?', 'Mostly. I changed the prices this year. I never throw the old papers away.'],
           ['What if the answer isn’t in there?', 'Then it should say so and ask me. Better no answer than a wrong price.'],
         ]}
       />
-      <div className="lead-row">
-        <p className="lead">
-          <b>RAG</b> means: look it up before you answer. Your code finds the pieces closest to the question, and the model
-          reads only those. Set up the library, then test it with {questions.length} real questions.
-        </p>
-        <Help inPage tour="library" puzzle="library" picked={libraryIdeas(setup)} signals={{ documents: setup.documents, answers }} />
-      </div>
+      <p className="lead">
+        <b>RAG</b> means: look it up before you answer. Your code finds the pieces closest to the question, and the model
+        reads only those. Set up the library, then test it with {questions.length} real questions.
+      </p>
+      <Help tour="library" puzzle="library" picked={libraryIdeas(setup)} signals={{ documents: setup.documents, answers }} />
 
       <div className="columns three">
         <section className="card" data-tour="folder">

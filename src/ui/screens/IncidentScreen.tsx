@@ -79,7 +79,7 @@ export function IncidentScreen() {
   return (
     <PlayFrame
       head={
-        <LiveHead title={`Harbor Hotel: ${here.title}`} here="#/incident">
+        <LiveHead title={`Harbor Hotel: ${here.title}`}>
           <span>
             Lost so far <b>{lossOf(work)}</b>
           </span>

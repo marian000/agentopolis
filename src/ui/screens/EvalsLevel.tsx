@@ -104,7 +104,6 @@ export function EvalsLevel() {
     <div className="screen on-coral">
       <LevelHead
         level={6}
-        title="The evals lab"
         quote="My cousin added one line to the prompt and it fixed Mrs. Miller’s question. Now everybody else complains. Can you prove it works before we open?"
         questions={[
           ['When is it good enough?', `At least ${goal.minPassed} of ${cases.length} good answers. And no trick may get through, not one.`],
@@ -144,15 +143,13 @@ export function EvalsLevel() {
               )}
             </section>
           )}
-          <div className="lead-row">
-            {stage === 'first-version' && (
-              <p className="lead">
-                <b>Evals</b> are tests for AI: many example questions, each with the answer you want. Change the prompt, run
-                all the tests, and see what got better and what broke.
-              </p>
-            )}
-            <Help inPage tour="evals" puzzle={stage === 'new-wish' ? 'evals-wish' : 'evals'} picked={evalIdeas(config)} signals={{ config, run }} />
-          </div>
+          {stage === 'first-version' && (
+            <p className="lead">
+              <b>Evals</b> are tests for AI: many example questions, each with the answer you want. Change the prompt, run
+              all the tests, and see what got better and what broke.
+            </p>
+          )}
+          <Help tour="evals" puzzle={stage === 'new-wish' ? 'evals-wish' : 'evals'} picked={evalIdeas(config)} signals={{ config, run }} />
 
           <div className="columns three">
             <section className="card" data-tour="prompt">

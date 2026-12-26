@@ -92,8 +92,6 @@ export function ReportScreen({ level }: { level: PlayableLevel }) {
       <NextStop />
       <nav className="row">
         <LinkButton to={`#/level/${level}`} tone="light">Play again</LinkButton>
-        <LinkButton to="#/city" tone="light">Your city</LinkButton>
-        <LinkButton to="#/codex" tone="light">Open the Codex</LinkButton>
       </nav>
     </div>
   );

@@ -51,7 +51,6 @@ export function YesterdayScreen() {
               {roomNames[one]}
             </button>
           ))}
-          <a href="#/city">Your city</a>
         </nav>
       </header>
       {result ? <End firm={firm} call={call} result={result} onNew={() => go('look')} /> : room === 'look' ? <LookAround key={work.run} {...props} /> : room === 'repair' ? <Repair {...props} /> : <Pilot {...props} />}
@@ -216,7 +215,7 @@ function Repair({ work, firm, call, go }: RoomProps) {
       <section className="card yesterday-left">
         <div className="row spread">
           <h2>What should the agent change?</h2>
-          <Help puzzle="yesterday" picked={yesterdayIdeas(work)} inPage signals={{}} />
+          <Help puzzle="yesterday" picked={yesterdayIdeas(work)} signals={{}} />
         </div>
         <div className="stack">
           {FIXES.map((one) => <Choice key={one} {...fixInfo[shop][one]} side={fixes[one] ? 'In place' : `${fixHours[one]} h`} on={fix === one} onClick={() => pick(one)} />)}
@@ -283,7 +282,7 @@ function Pilot({ work, call, go }: RoomProps) {
       <section className="card">
         <div className="row spread">
           <h2>1. When may it start again?</h2>
-          <Help puzzle="yesterday" picked={yesterdayIdeas(work)} inPage signals={{}} />
+          <Help puzzle="yesterday" picked={yesterdayIdeas(work)} signals={{}} />
         </div>
         {RULES.map((part) => (
           <div key={part} className="yesterday-rule" role="group" aria-label={names[part]}>

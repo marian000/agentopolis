@@ -3,7 +3,7 @@ import { dayTimes, placeInfo, requestStory, stopPlaces } from '../../levels/quar
 import { MOST_WAITING, PLACES, type PlaceId } from '../../map/quarter/plan';
 import { bigCity, QuarterView, type QuarterNews } from '../../map/quarter/quarter-view';
 import { prefersReducedMotion, isTouchScreen } from '../browser';
-import { LanguageSwitch, Toggle } from '../parts';
+import { Toggle } from '../parts';
 
 const signs = Object.fromEntries(PLACES.filter((id) => id !== 'home').map((id) => [id, placeInfo[id].name]));
 const SPEEDS = [[0, 'Pause'], [1, 'Normal'], [4, 'Fast']] as const;
@@ -123,11 +123,6 @@ export default function QuarterScreen() {
         <span>
           Waiting at Nora’s <b>{news.waiting}</b>
         </span>
-        <nav aria-label="More screens">
-          <LanguageSwitch />
-          <a href="#/codex">Codex</a>
-          <a href="#/city">Your city</a>
-        </nav>
       </header>
       <div className="quarter-stage">
         {/* The map takes the keys, and every building is also a button. */}

@@ -6,6 +6,7 @@ import { CONTRACTS, type ContractId } from '../levels/contracts/contract';
 import { dayInfo, DAYS, type Day } from '../levels/frank-week';
 import { levelInfo } from '../levels/level-info';
 import { tr } from '../i18n/translate';
+import { Strip } from './Strip';
 import { useHash, type Route } from './route';
 import { AgentLevel } from './screens/AgentLevel';
 import { BillDay } from './screens/BillDay';
@@ -142,8 +143,11 @@ export function App() {
   }
 
   return (
-    <main ref={main} tabIndex={-1}>
-      <Suspense fallback={<div className="screen on-blue">Loading the city…</div>}>{screen()}</Suspense>
-    </main>
+    <>
+      <Strip route={route} />
+      <main ref={main} tabIndex={-1}>
+        <Suspense fallback={<div className="screen on-blue">Loading the city…</div>}>{screen()}</Suspense>
+      </main>
+    </>
   );
 }

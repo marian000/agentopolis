@@ -83,9 +83,9 @@ export function DebugScreen() {
   return (
     <PlayFrame
       head={
-        <LiveHead title="Willow Vet: find the line" here="#/debug">
+        <LiveHead title="Willow Vet: find the line">
           <span>
-            Best here <b>{best[bug] === null ? 'none' : signed(best[bug])}</b>
+            Best <b>{best[bug] === null ? 'none' : signed(best[bug])}</b>
           </span>
         </LiveHead>
       }

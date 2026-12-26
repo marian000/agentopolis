@@ -169,7 +169,7 @@ export default function RouterLevel() {
     [hover?.x, hover?.y, hoverOnMap, ghostKind, ghostFits],
   );
 
-  const title = running ? 'Running' : current?.finished ? (passes ? 'Lesson passed' : 'Try again') : 'Estimate';
+  const title = running ? 'Running' : current?.finished ? (passes ? 'It works' : 'Try again') : 'Estimate';
 
   const isWon = current?.finished === true && passes;
   const story = isWon
@@ -181,13 +181,11 @@ export default function RouterLevel() {
   return (
     <div className="day level">
       <header className="day-head">
-        <h1>One model for all?</h1>
+        <h1>Model router</h1>
         <nav aria-label="Lesson">
           <a href="#/client">Client brief</a>
           {hasRun && <a href="#/trace">Trace one request</a>}
-          {passed && !isWon && <a href="#/report/2">Report</a>}
-          <a href="#/codex">Codex</a>
-          <a href="#/city">Your city</a>
+          {passed && !isWon && <a href="#/report/2">See the report</a>}
         </nav>
       </header>
 
@@ -313,7 +311,7 @@ export default function RouterLevel() {
             </div>
           ) : (
             <div className="row">
-              {isWon && <LinkButton to="#/report/2" tone="yellow">See report</LinkButton>}
+              {isWon && <LinkButton to="#/report/2" tone="yellow">See the report</LinkButton>}
               <button type="button" className={isWon ? 'button light-blue' : 'button yellow'} data-tour="run" disabled={!canRun} onClick={start}>
                 {current?.finished ? 'Run again' : 'Run simulation'}
               </button>

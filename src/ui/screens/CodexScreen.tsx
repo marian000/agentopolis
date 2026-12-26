@@ -5,7 +5,7 @@ import { contracts } from '../../levels/contracts';
 import { codex, type CodexTerm, type LiveJob } from '../../levels/codex';
 import { levelInfo } from '../../levels/level-info';
 import { tr } from '../../i18n/translate';
-import { LinkButton, ScreenHead } from '../parts';
+import { ScreenHead } from '../parts';
 
 const jobs: Readonly<Record<LiveJob, string>> = { incident: 'Harbor Hotel', deal: 'Sky Travel', firm: 'Your firm', debug: 'Willow Vet', morning: 'Frank’s Garage', weeks: 'Your first four weeks', yesterday: 'It worked yesterday', holiday: 'The holiday', part: 'The wrong part' };
 
@@ -26,9 +26,7 @@ export function CodexScreen() {
 
   return (
     <div className="screen on-pale">
-      <ScreenHead title="AI Codex" note={`${collected} of ${codex.length} collected`}>
-        <LinkButton to="#/city">Your city</LinkButton>
-      </ScreenHead>
+      <ScreenHead title="AI Codex" note={`${collected} of ${codex.length} collected`} />
       <div className="row">
         <label htmlFor="find-term">Find a term</label>
         <input id="find-term" type="search" value={query} onChange={(event) => setQuery(event.target.value)} />

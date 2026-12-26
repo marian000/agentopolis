@@ -62,17 +62,14 @@ export function LlmLevel() {
 
   return (
     <div className="screen on-lilac">
-      <ScreenHead title="Inside the LLM" note="Lesson">
-        <LinkButton to="#/city" tone="light">Your city</LinkButton>
+      <ScreenHead title="Inside the LLM">
         {passed && <LinkButton to="#/report/1">See the report</LinkButton>}
       </ScreenHead>
-      <div className="lead-row">
-        <p className="lead">
-          A large language model does one thing: it guesses the next <b>token</b>, a small piece of text. Then it adds that
-          token and guesses again.
-        </p>
-        <Help inPage tour="llm" puzzle="llm" picked={answerIdeas(written.map((one) => one.temperature), goal)} signals={{ written: written.length }} />
-      </div>
+      <p className="lead">
+        A large language model does one thing: it guesses the next <b>token</b>, a small piece of text. Then it adds that
+        token and guesses again.
+      </p>
+      <Help tour="llm" puzzle="llm" picked={answerIdeas(written.map((one) => one.temperature), goal)} signals={{ written: written.length }} />
 
       <ul className="goals" data-tour="goals" aria-label="Goals">
         <li className={game.coldAnswer ? 'done' : ''}>

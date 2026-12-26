@@ -8,10 +8,7 @@ function Locked({ title, text, to, action }: { title: string; text: string; to: 
     <div className="screen on-blue locked">
       <h1>{title}</h1>
       <p>{text}</p>
-      <div className="row">
-        <LinkButton to={to} tone="yellow">{action}</LinkButton>
-        <LinkButton to="#/city" tone="light">Your city</LinkButton>
-      </div>
+      <LinkButton to={to} tone="yellow">{action}</LinkButton>
     </div>
   );
 }

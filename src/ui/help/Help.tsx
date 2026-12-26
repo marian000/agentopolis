@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { create } from 'zustand';
 import { noHints } from '../../game/help';
 import { askHint, finishTour, useGame } from '../../game/store';
 import { hints, ideas, HINTS_PER_PUZZLE, tours, type HintId, type TourId } from '../../levels/help';
@@ -8,8 +9,13 @@ import { placeCard, type Box } from './place';
 /** What the player has just done, for the steps that wait for it. A step is over when its value changes to something. */
 export type Signals = Readonly<Record<string, unknown>>;
 
-/** The buttons for help on a screen: the tour of its controls, and hints for the puzzle that is open. */
-export function Help({ tour, puzzle, picked, nameOf = (idea) => ideas[puzzle]![idea]!, active = true, inPage = false, signals }: {
+/** The place in the strip where the help of the screen appears, so it is always in the same corner. */
+const useSlot = create<{ slot: HTMLElement | null }>(() => ({ slot: null }));
+const setSlot = (slot: HTMLElement | null) => useSlot.setState({ slot });
+export const HelpSlot = () => <div className="help" ref={setSlot} />;
+
+/** The buttons for help on a screen: the tour of its controls, and hints for the puzzle that is open. They stand in the strip. */
+export function Help({ tour, puzzle, picked, nameOf = (idea) => ideas[puzzle]![idea]!, active = true, signals }: {
   /** Only on the screen whose parts the tour shows. */
   tour?: TourId;
   puzzle: HintId;
@@ -18,8 +24,6 @@ export function Help({ tour, puzzle, picked, nameOf = (idea) => ideas[puzzle]![i
   nameOf?: (idea: string) => string;
   /** Can the player change something now? */
   active?: boolean;
-  /** On a page, not in the corner of a map. */
-  inPage?: boolean;
   signals: Signals;
 }) {
   const isNew = useGame(({ toured }) => tour !== undefined && !toured.includes(tour));
@@ -29,6 +33,7 @@ export function Help({ tour, puzzle, picked, nameOf = (idea) => ideas[puzzle]![i
   const tourButton = useRef<HTMLButtonElement>(null);
   const hintButton = useRef<HTMLButtonElement>(null);
   const panel = useId();
+  const slot = useSlot((state) => state.slot);
   const isOpen = shown === puzzle;
 
   // Starting the run in the middle of a tour ends it.
@@ -38,7 +43,7 @@ export function Help({ tour, puzzle, picked, nameOf = (idea) => ideas[puzzle]![i
     if (tour) finishTour(tour);
   }, [active, step, tour]);
 
-  if (!active) return null;
+  if (!active || !slot) return null;
 
   function endTour() {
     setStep(null);
@@ -61,20 +66,18 @@ export function Help({ tour, puzzle, picked, nameOf = (idea) => ideas[puzzle]![i
   }
 
   const { look, ask, not } = hints[puzzle];
-  return (
+  return createPortal(
     <>
-      <div className={inPage ? 'help' : 'corner help'}>
-        {tour && (
-          <button ref={tourButton} type="button" aria-label="How this screen works" title="How this screen works" onClick={() => { setShown(null); setStep(0); }}>
-            ?
-          </button>
-        )}
-        <button ref={hintButton} type="button" aria-expanded={isOpen} aria-controls={panel} onClick={toggleHints}>
-          {work.open ? 'Your hints' : 'Give me a hint'}
+      {tour && (
+        <button ref={tourButton} type="button" className="show-around" onClick={() => { setShown(null); setStep(0); }}>
+          <span>Show me around</span>
         </button>
-      </div>
+      )}
+      <button ref={hintButton} type="button" aria-expanded={isOpen} aria-controls={panel} onClick={toggleHints}>
+        {work.open ? 'Your hints' : 'Give me a hint'}
+      </button>
       {isOpen && (
-        <section id={panel} className={inPage ? 'card hints' : 'corner hints'} aria-label="Hints" onKeyDown={(event) => event.key === 'Escape' && closeHints()}>
+        <section id={panel} className="hints" aria-label="Hints" onKeyDown={(event) => event.key === 'Escape' && closeHints()}>
           <div aria-live="polite">
             <ol>
               {work.open > 0 && <li>{look}</li>}
@@ -101,7 +104,8 @@ export function Help({ tour, puzzle, picked, nameOf = (idea) => ideas[puzzle]![i
         </section>
       )}
       {tour && step !== null && <Tour id={tour} step={step} signals={signals} isFirst={step === 0} onStep={setStep} onEnd={endTour} />}
-    </>
+    </>,
+    slot,
   );
 }
 

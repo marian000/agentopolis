@@ -1,7 +1,7 @@
 # Un singur drum
 
 - **Data:** 26 decembrie 2026
-- **Stare:** pașii A și B sunt construiți pe 26 decembrie 2026 și așteaptă să fie jucați. C nu e început.
+- **Stare:** pașii A, B și C sunt construiți pe 26 decembrie 2026 și așteaptă să fie jucați.
 - **Pornește de la:** cererea autorului: jocul să fie liniar și intuitiv.
 - **Cum s-a făcut:** ecranele jucate ca un jucător nou și o rundă cu Codex (`gpt-6.3-astra`), doar pe idei. Codex a primit [codul](https://github.com/marian000/agentopolis) la commitul `bb2d669`.
 
@@ -102,6 +102,12 @@ Orașul tău                                   EN RO   AI Codex
   - Finalul unui episod spune ce clienți noi au apărut. Finalul unui job spune ce iei cu tine și următoarea oprire, fără motiv, care rămâne în oraș.
   - La programele stricate, „Alt program” rămâne butonul principal până sunt reparate toate trei.
 - [ ] **C. Același cap de ecran** și aceleași cuvinte pentru progres peste tot.
+  Construit pe 26 decembrie 2026, după încă o rundă cu Codex. Ce s-a hotărât pe parcurs:
+  - Sus de tot e o bandă îngustă, aceeași pe orice ecran: unde ești („Povestea ta, oprirea 4 din 11”, „Lecție” sau „Antrenament”), ajutorul, AI Codex și orașul. Sub ea rămâne rândul jobului: titlul, banii, orele și pașii lui.
+  - Ajutorul s-a mutat din colțul hărții în bandă. Eu îl voiam lângă problemă, Codex în antet. **Rămâne varianta lui:** cine s-a încurcat știe deja unde să caute.
+  - La antrenament scrie sus că banii nu ajung în firma ta.
+  - Butoanele care săreau de la un client la altul au dispărut din antet. Clienții se aleg din „Antrenament”, în oraș.
+  - Cuvintele pentru progres sunt șase: nou, în lucru, gata, mai târziu, urmează, record. Cât de bine a ieșit se arată separat, cu numele faptei: „Gata. Reparate: 2 din 3”.
 
 Versiunea 6 din [capitolul 2](chapter-2.md) așteaptă până după pasul A.
 

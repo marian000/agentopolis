@@ -4,6 +4,7 @@ import { useGame, type PlayableLevel } from '../game/store';
 import { chooseLanguage } from '../i18n/language';
 import { currentLanguage } from '../i18n/translate';
 import frank from './art/frank.svg';
+import { road } from '../levels/road';
 import type { Route } from './route';
 
 export function LinkButton({ to, tone = 'dark', children }: { to: Route; tone?: 'dark' | 'light' | 'yellow'; children: ReactNode }) {
@@ -69,18 +70,16 @@ export function Star({ earned }: { earned: boolean }) {
   );
 }
 
-/** The top of levels 3 to 6: the title, then what Frank wants and what he says if you ask. */
-export function LevelHead({ level, title, quote, questions }: {
+/** The top of levels 3 to 6: the name it has on the road, then what Frank wants and what he says if you ask. */
+export function LevelHead({ level, quote, questions }: {
   level: PlayableLevel;
-  title: string;
   quote: string;
   questions: readonly (readonly [question: string, answer: string])[];
 }) {
   const passed = useGame((game) => isPassed(game, level));
   return (
     <>
-      <ScreenHead title={title} note="Lesson">
-        <LinkButton to="#/city" tone="light">Your city</LinkButton>
+      <ScreenHead title={road.find((stop) => 'level' in stop && stop.level === level)!.title}>
         {passed && <LinkButton to={`#/report/${level}`}>See the report</LinkButton>}
       </ScreenHead>
       <section className="brief" aria-label="What Frank wants">

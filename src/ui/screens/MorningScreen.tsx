@@ -46,7 +46,6 @@ export function MorningScreen() {
               {name}
             </button>
           ))}
-          <a href="#/city">Your city</a>
         </nav>
       </header>
       {step === 0 && <Watch work={work} onNext={() => go(1)} />}
@@ -58,7 +57,7 @@ export function MorningScreen() {
   );
 }
 
-const MorningHelp = ({ work }: { work: MorningWork }) => <Help puzzle="morning" picked={morningIdeas(work)} active={!work.live} inPage signals={{}} />;
+const MorningHelp = ({ work }: { work: MorningWork }) => <Help puzzle="morning" picked={morningIdeas(work)} active={!work.live} signals={{}} />;
 
 const Frank = ({ children }: { children: ReactNode }) => (
   <div className="frank-says">

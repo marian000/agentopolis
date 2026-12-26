@@ -195,7 +195,7 @@ export const morning: Dictionary = {
   'Your first client: a morning at Frank’s': 'Primul tău client: o dimineață la Frank',
   'You start with $0. Nobody tells you what is wrong: watch the garage, find the problem, sell a solution, build it and prove that it works.':
     'Pornești cu 0 $. Nimeni nu-ți spune ce nu merge: privește atelierul, găsește problema, vinde o soluție, construiește-o și dovedește că merge.',
-  'Your records after ten weeks: {n0} in all, {n1} an hour. Problems solved: {n2} of 2.': 'Recordurile tale după zece săptămâni: {n0} în total, {n1} pe oră. Probleme rezolvate: {n2} din 2.',
+  'Best after ten weeks: {n0} in all, {n1} an hour. Problems solved: {n2} of 2.': 'Recordurile tale după zece săptămâni: {n0} în total, {n1} pe oră. Probleme rezolvate: {n2} din 2.',
   'Walk in': 'Intră',
 
   'Watch': 'Privește',

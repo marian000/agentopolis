@@ -408,7 +408,6 @@ export const contracts: Dictionary = {
   'Run it': 'Pornește',
   'One car or truck stands for a few cases. A tick is good, a cross is harm, a clock is somebody who waits.': 'O mașină sau un camion ține loc de câteva cazuri. Bifa e bine, crucea e un rău făcut, ceasul e cineva care așteaptă.',
   'Saturday': 'Sâmbătă',
-  'Contract {0}: {1}': 'Contractul {0}: {1}',
   'Your decisions': 'Deciziile tale',
   'What the agents changed': 'Ce au schimbat agenții',
   'The program, line by line': 'Programul, rând cu rând',
@@ -418,6 +417,6 @@ export const contracts: Dictionary = {
   '{0} stopped it. Nothing is lost: change your plan and run it again.': '{0}: oprit aici. Nu se pierde nimic: schimbă planul și pornește din nou.',
   'It works today': 'Azi merge',
   'Think about it': 'De gândit',
-  'Your records: {0} now, {1} later. The plan that earns most now is not the one that earns most later.': 'Recordurile tale: {0} acum, {1} mai târziu. Planul care câștigă cel mai mult acum nu e cel care câștigă cel mai mult mai târziu.',
+  'Best: {0} now, {1} later. The plan that earns most now is not the one that earns most later.': 'Recordurile tale: {0} acum, {1} mai târziu. Planul care câștigă cel mai mult acum nu e cel care câștigă cel mai mult mai târziu.',
   'Play next month': 'Joacă luna viitoare',
 };

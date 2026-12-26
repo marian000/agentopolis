@@ -74,9 +74,9 @@ export function DealScreen() {
   return (
     <PlayFrame
       head={
-        <LiveHead title="Sky Travel: what do you promise?" here="#/deal">
+        <LiveHead title="Sky Travel: what do you promise?">
           <span>
-            Best here <b>{best[director] === null ? 'none' : signed(best[director])}</b>
+            Best <b>{best[director] === null ? 'none' : signed(best[director])}</b>
           </span>
         </LiveHead>
       }

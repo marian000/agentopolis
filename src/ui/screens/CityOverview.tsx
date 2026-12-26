@@ -15,7 +15,7 @@ import districts from '../art/districts.svg?raw';
 import frank from '../art/frank.svg';
 import { Portrait } from '../contracts/Portrait';
 import { Lake } from '../holiday/Lake';
-import { LanguageSwitch, LinkButton, ScreenHead } from '../parts';
+import { ScreenHead } from '../parts';
 import { StopButton } from '../road/NextStop';
 
 const dollars = (amount: number) => (amount < 0 ? `−$${-amount}` : `$${amount}`);
@@ -51,10 +51,7 @@ export function CityOverview() {
 
   return (
     <div className="screen on-blue city">
-      <ScreenHead title="Your city" note={game.visiting ? 'You are visiting. Nothing here touches your own game.' : ''}>
-        <LanguageSwitch />
-        <LinkButton to="#/codex" tone="light">AI Codex</LinkButton>
-      </ScreenHead>
+      <ScreenHead title="Your city" note={game.visiting ? 'You are visiting. Nothing here touches your own game.' : ''} />
       <div
         className={`districts ${built.join(' ')}`}
         role="img"
@@ -85,7 +82,7 @@ export function CityOverview() {
       </section>
       <ol className="road" aria-label="Your road">
         {road.map((stop) => {
-          const state = stop === now ? 'now' : isDone(game, stop) ? 'done' : game.later.includes(stop.id) ? 'later' : 'ahead';
+          const state = stateOf(game, stop, now);
           return (
             <li key={stop.id} className={`${state} ${'level' in stop ? 'lesson' : 'story-stop'}`} aria-current={stop === now ? 'step' : undefined}>
               <i aria-hidden="true">{state === 'done' ? '✓' : ''}</i>
@@ -107,7 +104,7 @@ export function CityOverview() {
               <a href={doorOf(game, stop)} onClick={() => enter(stop)} className={isDone(game, stop) ? 'passed' : stop === now ? 'open' : ''}>
                 <b>{stop.title}</b>
                 <span>{'level' in stop ? 'Lesson' : 'Your story'}</span>
-                <strong><StopState game={game} stop={stop} /></strong>
+                <strong><StopState game={game} stop={stop} now={now} /></strong>
               </a>
             </li>
           ))}
@@ -148,7 +145,10 @@ export function CityOverview() {
   );
 }
 
-const stateNames = { now: 'You are here', done: 'Done', later: 'Put off', ahead: 'Ahead' } as const;
+const stateOf = (game: Progress, stop: Stop, now: Stop | null) =>
+  stop === now ? 'now' : isDone(game, stop) ? 'done' : game.later.includes(stop.id) ? 'later' : 'ahead';
+/** The same few words for every stop and every job. */
+const stateNames = { now: 'Next stop', done: 'Done', later: 'Later', ahead: 'New' } as const;
 
 function StopFace({ stop }: { stop: Stop }) {
   if (stop.id === 'holiday') return <Lake />;
@@ -157,8 +157,8 @@ function StopFace({ stop }: { stop: Stop }) {
 }
 
 /** Finished is one thing, how well it went is another. */
-function StopState({ game, stop }: { game: Progress; stop: Stop }) {
-  if (!isDone(game, stop)) return <>{game.later.includes(stop.id) ? 'Put off' : 'Not yet'}</>;
+function StopState({ game, stop, now }: { game: Progress; stop: Stop; now: Stop | null }) {
+  if (!isDone(game, stop)) return <>{stateNames[stateOf(game, stop, now)]}</>;
   switch (stop.id) {
     case 'morning':
       return <>Done. Problems solved: {game.morning.solved.length} of 2</>;
@@ -172,7 +172,7 @@ function StopState({ game, stop }: { game: Progress; stop: Stop }) {
       return <>Done. Promises kept until the end: {game.part.kept.length} of {PROMISES.length}</>;
     default: {
       const stars = starsFor(game, stop.level);
-      return <>Done, {stars.filter((star) => star.earned).length} of {stars.length} stars</>;
+      return <>Done. Stars: {stars.filter((star) => star.earned).length} of {stars.length}</>;
     }
   }
 }
@@ -208,11 +208,11 @@ function Practice() {
   );
 }
 
-const nowAndLater = ({ now, later }: { now: number | null; later: number | null }) => `Best: ${signed(now ?? 0)} now${later === null ? '' : `, ${signed(later)} later`}`;
+const nowAndLater = ({ now, later }: { now: number | null; later: number | null }) => `Done. Best: ${signed(now ?? 0)} now${later === null ? '' : `, ${signed(later)} later`}`;
 
 function jobNote(game: Progress, id: JobId): string {
   const state = jobState(game, id);
-  if (state !== 'done') return state === 'new' ? 'New' : 'Started';
+  if (state !== 'done') return state === 'new' ? 'New' : 'In progress';
   if (isContract(id)) return nowAndLater(game.contracts[id]!.best);
   const played = (best: object) => Object.values(best).filter((one) => one !== null).length;
   switch (id) {
@@ -221,10 +221,10 @@ function jobNote(game: Progress, id: JobId): string {
     case 'firm':
       return nowAndLater(game.firm.best);
     case 'incident':
-      return `${game.incident.finished} ${game.incident.finished === 1 ? 'call' : 'calls'} finished`;
+      return `Done. Phone calls: ${game.incident.finished}`;
     case 'deal':
-      return `Deals with ${played(game.deal.best)} of 2 directors`;
+      return `Done. Deals: ${played(game.deal.best)} of 2`;
     case 'debug':
-      return `Repaired: ${played(game.debug.best)} of 3`;
+      return `Done. Repaired: ${played(game.debug.best)} of 3`;
   }
 }

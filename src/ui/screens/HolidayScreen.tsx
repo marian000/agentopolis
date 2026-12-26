@@ -55,10 +55,6 @@ export function HolidayScreen() {
           <span>Week <b>{{ prepare: PREPARE, away: AWAY, back: BACK, end: 12 }[phase]}</b></span>
           {phase === 'prepare' && <span>Hours before you leave <b>{holiday.hours}</b></span>}
         </div>
-        <nav aria-label="More screens">
-          <a href="#/codex">Codex</a>
-          <a href="#/city">Your city</a>
-        </nav>
       </header>
       {phase === 'prepare' && <Prepare key={work.run} {...props} />}
       {phase === 'away' && <Away {...props} onBack={() => setBack(true)} />}

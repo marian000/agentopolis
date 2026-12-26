@@ -69,7 +69,6 @@ export function FrankHead({ title, here }: { title: string; here: Day | 'week' }
         ) : (
           <span>Week</span>
         )}
-        <a href="#/city">Your city</a>
       </nav>
     </header>
   );

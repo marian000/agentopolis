@@ -143,7 +143,6 @@ export const holiday: Dictionary = {
   'Answered while you were away': 'Cu răspuns cât ai lipsit',
   'On your desk': 'Pe biroul tău',
   'From next door': 'De alături',
-  'More screens': 'Alte ecrane',
   'Nobody was here. The system went on, and the rest lies on your desk.': 'N-a fost nimeni aici. Sistemul a mers mai departe, iar restul e pe biroul tău.',
   'The prices were old, so I switched the system off. It is still off.': 'Prețurile erau vechi, așa că am oprit sistemul. E oprit și acum.',
   'The prices were old, so I switched the system off. On Thursday they were right again, and I switched it on.':

@@ -55,20 +55,17 @@ export function AgentLevel() {
     <div className="screen on-sky-light">
       <LevelHead
         level={5}
-        title="Tools and agents"
         quote="Good answers! But people don’t want advice, they want an appointment. Can the AI book it by itself?"
         questions={[
           ['May it write in your calendar?', 'Only after I say yes. I don’t want surprises at 8 in the morning.'],
           ['How often can we ask you?', `About ${goal.maxApprovals} times a day. My hands are full of oil.`],
         ]}
       />
-      <div className="lead-row">
-        <p className="lead">
-          An <b>agent</b> is an LLM in a loop. It asks for a <b>tool</b>, your code runs it, the model reads the result and
-          decides again. The model only asks. Your code makes the rules.
-        </p>
-        <Help inPage tour="agent" puzzle="agent" picked={agentIdeas(setup)} signals={{ tools: setup.tools, runs }} />
-      </div>
+      <p className="lead">
+        An <b>agent</b> is an LLM in a loop. It asks for a <b>tool</b>, your code runs it, the model reads the result and
+        decides again. The model only asks. Your code makes the rules.
+      </p>
+      <Help tour="agent" puzzle="agent" picked={agentIdeas(setup)} signals={{ tools: setup.tools, runs }} />
 
       <div className="columns three">
         <section className="card" data-tour="tools">

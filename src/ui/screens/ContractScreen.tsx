@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { closeSeason, contractWork, pickOptions, reopenContract, useGame, watchCase, type ContractWork } from '../../game/store';
 import { contracts } from '../../levels/contracts';
-import { CONTRACTS, programOf, questionFor, TESTS_PER_TRY, type Contract, type ContractId } from '../../levels/contracts/contract';
+import { programOf, questionFor, TESTS_PER_TRY, type Contract, type ContractId } from '../../levels/contracts/contract';
 import { clientSays, seasonStory } from '../../levels/contracts/story';
 import type { Story } from '../../levels/frank-stories';
 import { caseScene, seasonScene, visitOf } from '../../map/job';
@@ -12,7 +12,6 @@ import { Hours, Money, PlanCard, PlayFrame, Playing, useScene } from '../frank/D
 import { signed } from '../format';
 import { Help, useHintsUsed } from '../help/Help';
 import { LinkButton } from '../parts';
-import { openJobs } from '../../game/practice';
 import { NextStop } from '../road/NextStop';
 
 type Phase = 'plan' | 'playing' | 'result';
@@ -170,9 +169,6 @@ export function ContractScreen({ id }: { id: ContractId }) {
 }
 
 function Head({ contract, work: { picked, played } }: { contract: Contract; work: ContractWork }) {
-  const game = useGame();
-  // Only the clients the player has met. The one on the screen is always there.
-  const tabs = CONTRACTS.filter((one) => one === contract.id || openJobs(game).some(({ id }) => id === one));
   const credits = played ? creditsFor(contract, picked)[played] : contract.start;
   return (
     <header className="day-head">
@@ -180,15 +176,6 @@ function Head({ contract, work: { picked, played } }: { contract: Contract; work
       <span>
         Credits <b>{signed(credits)}</b>
       </span>
-      <nav aria-label="Contracts">
-        {tabs.length > 1 && tabs.map((one, i) => (
-          <a key={one} href={`#/contract/${one}`} aria-label={`Contract ${i + 1}: ${contracts[one].client}`} title={contracts[one].client} aria-current={one === contract.id ? 'page' : undefined}>
-            {i + 1}
-          </a>
-        ))}
-        <a href="#/codex">Codex</a>
-        <a href="#/city">Your city</a>
-      </nav>
     </header>
   );
 }
@@ -314,7 +301,7 @@ function Result({ contract, work: { picked, best }, season, onLater, onAgain }: 
             <h2>Think about it</h2>
             <p>{questionFor(contract, picked)}</p>
             <p>
-              Your records: <b>{signed(best.now ?? 0)}</b> now, <b>{signed(best.later ?? 0)}</b> later. The plan that earns most now is not the one that earns most later.
+              Best: <b>{signed(best.now ?? 0)}</b> now, <b>{signed(best.later ?? 0)}</b> later. The plan that earns most now is not the one that earns most later.
             </p>
             <details>
               <summary>What we simplified</summary>

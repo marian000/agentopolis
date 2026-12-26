@@ -71,20 +71,16 @@ export function WeeksScreen() {
           </span>
           {!over && <span>Hours left <b>{firm.hours}</b></span>}
         </div>
-        <nav aria-label="Rooms">
-          {place && !over ? (
-            <>
-              <button type="button" onClick={() => go(null)}>Back to town</button>
-              {rooms.map((one) => (
-                <button key={one} type="button" aria-current={one === room ? 'step' : undefined} onClick={() => go(place.shop, one)}>
-                  {roomNames[one]}
-                </button>
-              ))}
-            </>
-          ) : (
-            <a href="#/city">Your city</a>
-          )}
-        </nav>
+        {place && !over && (
+          <nav aria-label="Rooms">
+            <button type="button" onClick={() => go(null)}>Back to the map</button>
+            {rooms.map((one) => (
+              <button key={one} type="button" aria-current={one === room ? 'step' : undefined} onClick={() => go(place.shop, one)}>
+                {roomNames[one]}
+              </button>
+            ))}
+          </nav>
+        )}
       </header>
       {over ? (
         <End work={work} firm={firm} onNew={() => go(null)} />
@@ -97,7 +93,7 @@ export function WeeksScreen() {
   );
 }
 
-const WeeksHelp = ({ work }: { work: WeeksWork }) => <Help puzzle="weeks" picked={weeksIdeas(work)} inPage signals={{}} />;
+const WeeksHelp = ({ work }: { work: WeeksWork }) => <Help puzzle="weeks" picked={weeksIdeas(work)} signals={{}} />;
 
 const Face = ({ shop }: { shop: Shop }) => (shop === 'frank' ? <img src={frank} alt="Frank" /> : <Portrait name="Nora" look={noraLook} />);
 
@@ -652,7 +648,7 @@ function End({ work, firm, onNew }: { work: WeeksWork; firm: Firm; onNew: () => 
           <b>Think about it:</b> {story.think}
         </p>
         <p>
-          Your records: <b>{dollars(work.best.now ?? 0)}</b> after week {WEEKS}, <b>{dollars(work.best.later ?? 0)}</b> after week 12.
+          Best: <b>{dollars(work.best.now ?? 0)}</b> after week {WEEKS}, <b>{dollars(work.best.later ?? 0)}</b> after week 12.
         </p>
         <NextStop after="weeks" onLeave={answerPhone} />
         <HintsUsed puzzles={['weeks']} />

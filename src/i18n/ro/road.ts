@@ -58,15 +58,13 @@ export const road: Dictionary = {
   'Every stop': 'Toate opririle',
   'Play one again, or jump ahead.': 'Joacă una din nou sau sari înainte.',
   'How your city could look one day. It has no rules yet.': 'Cum ar putea arăta orașul tău într-o zi. Încă nu are reguli.',
-  'You are here': 'Ești aici',
-  'Put off': 'Pe mai târziu',
+  'Next stop': 'Urmează',
   Ahead: 'Urmează',
   'Done. Problems solved: {0} of 2': 'Gata. Probleme rezolvate: {0} din 2',
   'Done. Best: {0} after week 12': 'Gata. Record: {0} după săptămâna 12',
   'Done. Reasons found: {0} of {1}': 'Gata. Cauze găsite: {0} din {1}',
   'Done. Weeks away that went well: {0} of {1}': 'Gata. Concedii reușite: {0} din {1}',
   'Done. Promises kept until the end: {0} of {1}': 'Gata. Promisiuni ținute până la capăt: {0} din {1}',
-  'Done, {0} of {1} stars': 'Gata, {0} din {1} stele',
 
   'Frank has a new wish': 'Frank are o dorință nouă',
   'Now everybody writes messages': 'Acum toată lumea scrie mesaje',
@@ -82,7 +80,6 @@ export const road: Dictionary = {
   'Run the simulation in the lesson about the model router first. Then you can follow any truck, step by step.':
     'Pornește întâi simularea din lecția despre model router. Apoi poți urmări orice camion, pas cu pas.',
   'You can do this later. It earns a star, and your road goes on without it.': 'Poți face asta mai târziu. Aduce o stea, iar drumul merge înainte și fără ea.',
-  'One model for all?': 'Un singur model pentru toate?',
   '{0} In week {1} a client of yours will call.': '{0} În săptămâna {1} te va suna un client de-al tău.',
   'In week {0} nobody will call you. That takes a client who pays every week, and a system that keeps its promise. The road goes on with an example.':
     'În săptămâna {0} nu te va suna nimeni. Pentru asta îți trebuie un client care plătește în fiecare săptămână și un sistem care își ține promisiunea. Drumul merge înainte cu un exemplu.',
@@ -104,4 +101,12 @@ export const road: Dictionary = {
   'A client is worth what is left after the costs, not the price on the contract.': 'Un client valorează cât rămâne după costuri, nu cât scrie în contract.',
   'Measure what the search found before you blame the model.': 'Măsoară ce a găsit căutarea înainte să dai vina pe model.',
   'A model that grades answers needs a test too.': 'Și un model care notează răspunsuri are nevoie de un test.',
+  // The strip on top of every screen, and the words for progress
+  'This money does not reach your firm.': 'Banii de aici nu ajung în firma ta.',
+  'Stop {0} of {1}': 'Oprirea {0} din {1}',
+  'On every screen': 'Pe fiecare ecran',
+  'How this screen works': 'Cum merge ecranul acesta',
+  'Show me around': 'Arată-mi ecranul',
+  'Done. Stars: {0} of {1}': 'Gata. Stele: {0} din {1}',
+  'Done. Phone calls: {0}': 'Gata. Apeluri: {0}',
 };

@@ -202,8 +202,8 @@ export const weeks: Dictionary = {
 
   'Your first four weeks': 'Primele tale patru săptămâni',
   'Two shops, 30 hours a week and no money. Choose whom to visit, what to sell and what to refuse. Then see if your firm still stands in week 12.': 'Două ateliere, 30 de ore pe săptămână și niciun ban. Alege pe cine vizitezi, ce vinzi și ce refuzi. Apoi vezi dacă firma ta mai rezistă în săptămâna 12.',
-  'Your records: {n0} after week 4, {n1} after week 12.': 'Recordurile tale: {n0} după săptămâna 4, {n1} după săptămâna 12.',
-  'Your records: {n0} after week {n1}, {n2} after week 12.': 'Recordurile tale: {n0} după săptămâna {n1}, {n2} după săptămâna 12.',
+  'Best: {n0} after week 4, {n1} after week 12.': 'Recordurile tale: {n0} după săptămâna 4, {n1} după săptămâna 12.',
+  'Best: {n0} after week {n1}, {n2} after week 12.': 'Recordurile tale: {n0} după săptămâna {n1}, {n2} după săptămâna 12.',
   'Open your firm': 'Deschide-ți firma',
 
   'Visit': 'Vizită',
@@ -222,7 +222,7 @@ export const weeks: Dictionary = {
   'It is over': 'S-a încheiat',
   'Week {n0} of {n1}': 'Săptămâna {n0} din {n1}',
   'Rooms': 'Camere',
-  'Back to town': 'Înapoi în oraș',
+  'Back to the map': 'Înapoi la hartă',
   'The town': 'Orașul',
   'The same morning again': 'Aceeași dimineață, încă o dată',
   'Week {n0} is over': 'Săptămâna {n0} s-a încheiat',

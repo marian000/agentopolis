@@ -75,7 +75,6 @@ export const help: Dictionary = {
   'Only the small model': 'Doar modelul mic',
   'Only the large model': 'Doar modelul mare',
   'Both models, without sorting': 'Ambele modele, fără sortare',
-  'How this screen works': 'Cum merge ecranul acesta',
   'Give me a hint': 'Dă-mi un indiciu',
   'Your hints': 'Indiciile tale',
   'Hints': 'Indicii',

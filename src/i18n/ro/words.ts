@@ -27,8 +27,6 @@ export const words: Dictionary = {
   'On the first day {n0} tricks got through. {1}': 'În prima zi au trecut {n0:truc|trucuri}. {1}',
   '1 time': 'o dată',
   '{n0} times': 'de {n0} ori',
-  '{n0} call finished': '{n0:apel încheiat|apeluri încheiate}',
-  '{n0} calls finished': '{n0:apel încheiat|apeluri încheiate}',
   '{n0} token.': '{n0:token|tokens}.',
   '{n0} tokens.': '{n0:token|tokens}.',
   'hard': 'grea',

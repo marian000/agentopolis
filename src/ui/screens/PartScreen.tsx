@@ -65,7 +65,6 @@ export function PartScreen() {
               {roomNames[one]}
             </button>
           ))}
-          <a href="#/city">Your city</a>
         </nav>
       </header>
       {result ? <End work={work} job={job} result={result} onAgain={(same) => { nextPart(same); go('part'); }} />
@@ -170,7 +169,7 @@ function Bench({ work, job, go }: RoomProps) {
       <section className="card" aria-label="The same requests again" data-tour="replay">
         <div className="row spread">
           <h2>{bench ? 'The same morning again' : 'This morning'}</h2>
-          <Help key="bench" tour="part" puzzle="part" picked={partIdeas(work)} inPage signals={{}} />
+          <Help key="bench" tour="part" puzzle="part" picked={partIdeas(work)} signals={{}} />
         </div>
         <Replay requests={requests} version={bench ?? live} before={bench ? live : undefined} isSecond={isSecond} start={pads.id}>
           <div className="row spread">
@@ -225,7 +224,7 @@ function ThePromise({ work, job, go }: RoomProps) {
         <div className="foot">
           <button type="button" className="button yellow" disabled={!promise} onClick={() => { if (promise) decidePart({ do: 'launch', promise }); go('promise'); }}>{promise ? 'Launch it' : 'Choose a promise first'}</button>
           <button type="button" className="button pale" onClick={() => go('bench')}>Back to the bench</button>
-          <Help puzzle="part" picked={partIdeas(work)} inPage signals={{}} />
+          <Help puzzle="part" picked={partIdeas(work)} signals={{}} />
         </div>
       </section>
     </div>
@@ -284,7 +283,7 @@ function Second({ work, job, go }: RoomProps) {
         <div className="foot">
           <button type="button" className="button yellow" onClick={() => decidePart({ do: 'open' })}>Open it for both suppliers</button>
           <button type="button" className="button pale" onClick={() => go('bench')}>Back to the bench</button>
-          <Help puzzle="part" picked={partIdeas(work)} inPage signals={{}} />
+          <Help puzzle="part" picked={partIdeas(work)} signals={{}} />
         </div>
       </section>
       <section className="card">
