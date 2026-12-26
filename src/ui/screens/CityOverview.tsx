@@ -158,7 +158,7 @@ function StopFace({ stop }: { stop: Stop }) {
 
 /** Finished is one thing, how well it went is another. */
 function StopState({ game, stop }: { game: Progress; stop: Stop }) {
-  if (!isDone(game, stop)) return game.later.includes(stop.id) ? 'Put off' : 'Not yet';
+  if (!isDone(game, stop)) return <>{game.later.includes(stop.id) ? 'Put off' : 'Not yet'}</>;
   switch (stop.id) {
     case 'morning':
       return <>Done. Problems solved: {game.morning.solved.length} of 2</>;

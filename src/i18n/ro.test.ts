@@ -60,6 +60,15 @@ describe('Romanian', () => {
     expect(missing).toEqual([]);
   });
 
+  it('never gives a component a bare string to return, because only an element is translated', () => {
+    const files = Object.entries(import.meta.glob<string>('../ui/**/*.tsx', { query: '?raw', import: 'default', eager: true }));
+    const bare = files.flatMap(([file, code]) =>
+      [...code.matchAll(/^(?:export )?function ([A-Z]\w*)[\s\S]*?^}$/gm)].flatMap(([body, name]) =>
+        [...body.matchAll(/^ {2}(?: {2})?(?:if \(.*\) )?return ((?:[^<({\n][^<{\n]*\? )?['`].*);$/gm)].map((found) => `${file} ${name}: ${found[1]}`)));
+    expect(files.length).toBeGreaterThan(20);
+    expect(bare.filter((text) => !text.includes('`translate('))).toEqual([]);
+  });
+
   it('uses only places that the English text has', () => {
     const wrong = Object.entries(dictionary).filter(([key, text]) => places(text).some((place) => !places(key).includes(place)));
     expect(wrong).toEqual([]);
