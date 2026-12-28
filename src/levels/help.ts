@@ -3,7 +3,7 @@ import type { ContractId } from './contracts/contract';
 
 /** Help that the player can ask for. Tours explain the controls of a screen, hints help with one puzzle. */
 
-export const TOURS = ['llm', 'router', 'context', 'library', 'agent', 'evals', 'contract', 'debug', 'morning', 'weeks', 'yesterday', 'holiday', 'part', 'twice', 'phones'] as const;
+export const TOURS = ['llm', 'router', 'context', 'library', 'agent', 'evals', 'contract', 'debug', 'morning', 'weeks', 'yesterday', 'holiday', 'part', 'twice', 'phones', 'change'] as const;
 export type TourId = (typeof TOURS)[number];
 
 export interface TourStep {
@@ -119,10 +119,16 @@ export const tours: Readonly<Record<TourId, readonly TourStep[]>> = {
     { at: 'lost', side: 'below', title: 'What it has cost', text: 'The clock runs only while you work or watch. This is what all three have lost until now.' },
     { at: 'line', side: 'above', title: 'Your four hours', text: 'Every job takes its place here. At 17:00 the Friday is over, and on Monday you decide what stays for the next one.' },
   ],
+  change: [
+    { at: 'changes', side: 'right', title: 'Five changes', text: 'Each card says what an agent promises and what it has tried. “Add” puts a change into tonight’s release. You can take it out again.', until: 'added' },
+    { at: 'evidence', side: 'left', title: 'Look for yourself', text: 'Here you see which old messages you have. A replay sends them through everything that you have added.' },
+    { at: 'time', side: 'below', title: 'Three half hours', text: 'Reading a change, adding a test, a replay or more requests at Nora’s: each of them takes one.' },
+    { at: 'sign', side: 'above', title: 'One signature', text: 'It sends the whole release to the clients and ends the evening. After that you can check nothing more.' },
+  ],
 };
 
 /** Level 6 has two puzzles, because Frank changes his mind in the middle. */
-export type HintId = 'llm' | 'router' | 'context' | 'library' | 'agent' | 'evals' | 'evals-wish' | 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part' | 'twice' | 'phones' | ContractId | BugId;
+export type HintId = 'llm' | 'router' | 'context' | 'library' | 'agent' | 'evals' | 'evals-wish' | 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part' | 'twice' | 'phones' | 'change' | ContractId | BugId;
 
 export interface Hints {
   /** Where to look. */
@@ -285,6 +291,14 @@ export const hints: Readonly<Record<HintId, Hints>> = {
       one: 'One client is happy. What did the other two lose while you never looked at them?',
     },
   },
+  change: {
+    look: 'Every card says what the agent has tried. Compare that with the messages that come tomorrow, and with the ones in your box.',
+    ask: 'What does each change leave for somebody else to do? And is that somebody still there when all of them are live?',
+    not: {
+      blind: 'Green says only that every agent has tried what it thought of. Who has seen the whole release at work?',
+      nothing: 'Nobody gets hurt, and nobody is helped. Is there really nothing here that you would put your name under?',
+    },
+  },
   search: {
     look: 'Follow the question about BX-204, then click the buildings on the map. One of them tells you what such a code means to it.',
     ask: 'The right page was found, but never read. Is that a mistake of the model, or of the list it got?',
@@ -401,6 +415,10 @@ export const ideas: Readonly<Partial<Record<HintId, Readonly<Record<string, stri
     today: 'Only things that help today',
     fires: 'First something quick for all three',
     one: 'The whole Friday for one client',
+  },
+  change: {
+    blind: 'Signing without a single check',
+    nothing: 'Releasing nothing',
   },
   llm: { mixed: 'A new temperature in the middle of an answer', middle: 'A temperature in between' },
   router: { small: 'Only the small model', large: 'Only the large model', both: 'Both models, without sorting' },

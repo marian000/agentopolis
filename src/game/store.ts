@@ -24,6 +24,7 @@ import type { Claim, Note } from '../levels/morning';
 import { afterWeeks, type Build, type Person, type Pile, type Pledge, type Problem } from '../sim/morning';
 import { apply, isOver, resultOf, type Move } from '../sim/weeks';
 import { apply as applyPart, endOf as endOfPart, type Promise as PartPromise, type Step as PartStep } from '../sim/part';
+import { apply as applyChange, endOf as endOfChange, play as playChange, type Step as ChangeStep } from '../sim/change';
 import { apply as applyPhones, endOf as endOfPhones, play as playPhones, type Step as PhonesStep } from '../sim/phones';
 import { idleLoss, type PaperId } from './phones';
 import { apply as applyTwice, endOf as endOfTwice, play as playTwice, type Step as TwiceStep } from '../sim/twice';
@@ -216,6 +217,16 @@ export interface PhonesWork {
   readonly best: number | null;
 }
 
+/** Someone else's change. What was checked, and what was signed. */
+export interface ChangeWork {
+  /** Which evening this is. */
+  readonly run: number;
+  readonly steps: readonly ChangeStep[];
+  readonly finished: number;
+  /** The most that an evening has brought. */
+  readonly best: number | null;
+}
+
 /**
  * Opened with "?visit" in the address, as in the link on a CV. Every level is open and no mission is asked for.
  * A visit has its own save, so it never mixes with the player's real progress.
@@ -250,6 +261,7 @@ export interface Progress {
   readonly part: PartWork;
   readonly twice: TwiceWork;
   readonly phones: PhonesWork;
+  readonly change: ChangeWork;
   /** Stops on the road that the player has put off. They come back at the end. */
   readonly later: readonly StopId[];
   /** Tours that the player has finished or closed. They do not start by themselves again. */
@@ -300,6 +312,7 @@ export const newGame: Progress = {
   part: { run: 0, steps: [], finished: 0, kept: [] },
   twice: { run: 0, steps: [], finished: 0, best: null },
   phones: { run: 0, steps: [], opened: [], before: null, finished: 0, best: null },
+  change: { run: 0, steps: [], finished: 0, best: null },
   later: [],
   toured: [],
   hints: {},
@@ -313,20 +326,22 @@ export const newGame: Progress = {
  * version 4 had no crisis, no deal and no firm, version 5 had no broken programs, version 6 had no help,
  * version 7 had no morning at Frank's, version 8 had no first four weeks, version 9 had no call in week 5,
  * version 10 had no holiday, version 11 had no wrong part, version 12 had no road,
- * version 13 had no second client for the same reader, version 14 had no Friday with two phones.
+ * version 13 had no second client for the same reader, version 14 had no Friday with two phones,
+ * version 15 had no evening with five changes.
  */
 export function migrateGame(saved: unknown, version: number): Progress {
-  const { morning, weeks, yesterday, holiday, part, twice, phones, later } = newGame;
-  if (version >= 15) return saved as Progress;
-  if (version === 14) return { ...(saved as Progress), phones };
-  if (version === 13) return { ...(saved as Progress), twice, phones };
-  if (version === 12) return { ...(saved as Progress), twice, phones, later };
-  if (version === 11) return { ...(saved as Progress), part, twice, phones, later };
-  if (version === 10) return { ...(saved as Progress), holiday, part, twice, phones, later };
-  if (version === 9) return { ...(saved as Progress), yesterday, holiday, part, twice, phones, later };
-  if (version === 8) return { ...(saved as Progress), weeks, yesterday, holiday, part, twice, phones, later };
-  if (version === 7) return { ...(saved as Progress), morning, weeks, yesterday, holiday, part, twice, phones, later };
-  const game = { ...migrateToSix(saved, version), morning, weeks, yesterday, holiday, part, twice, phones, later };
+  const { morning, weeks, yesterday, holiday, part, twice, phones, change, later } = newGame;
+  if (version >= 16) return saved as Progress;
+  if (version === 15) return { ...(saved as Progress), change };
+  if (version === 14) return { ...(saved as Progress), phones, change };
+  if (version === 13) return { ...(saved as Progress), twice, phones, change };
+  if (version === 12) return { ...(saved as Progress), twice, phones, change, later };
+  if (version === 11) return { ...(saved as Progress), part, twice, phones, change, later };
+  if (version === 10) return { ...(saved as Progress), holiday, part, twice, phones, change, later };
+  if (version === 9) return { ...(saved as Progress), yesterday, holiday, part, twice, phones, change, later };
+  if (version === 8) return { ...(saved as Progress), weeks, yesterday, holiday, part, twice, phones, change, later };
+  if (version === 7) return { ...(saved as Progress), morning, weeks, yesterday, holiday, part, twice, phones, change, later };
+  const game = { ...migrateToSix(saved, version), morning, weeks, yesterday, holiday, part, twice, phones, change, later };
   // Nobody needs a tour of a screen they have already used.
   const known: Readonly<Record<TourId, boolean>> = {
     llm: game.coldAnswer !== null && game.hotAnswer !== null,
@@ -344,6 +359,7 @@ export function migrateGame(saved: unknown, version: number): Progress {
     part: false,
     twice: false,
     phones: false,
+    change: false,
   };
   return { ...game, toured: TOURS.filter((id) => known[id]), hints: {} };
 }
@@ -366,7 +382,7 @@ function migrateToSix(saved: unknown, version: number): Progress {
 
 /** Saved in this browser only. */
 export const useGame = create<Progress>()(
-  persist(() => newGame, { name: isVisit ? 'agentopolis-visit' : 'agentopolis', version: 15, migrate: migrateGame }),
+  persist(() => newGame, { name: isVisit ? 'agentopolis-visit' : 'agentopolis', version: 16, migrate: migrateGame }),
 );
 
 export const updateGame = (change: Partial<Progress>) => useGame.setState(change);
@@ -737,4 +753,21 @@ export const decidePhones = (step: PhonesStep) =>
 export const nextPhones = (same: boolean) => {
   if (!same) forgetHints('phones');
   useGame.setState(({ phones }) => ({ phones: { ...phones, run: phones.run + (same ? 0 : 1), steps: [], opened: [], before: null } }));
+};
+
+/** Every check takes a half hour, and the signature ends the evening. */
+export const decideChange = (step: ChangeStep) =>
+  useGame.setState(({ change }) => {
+    const before = playChange(change.run, change.steps);
+    const next = applyChange(before, step);
+    if (next === before) return {};
+    const end = endOfChange(next);
+    const { finished, best } = change;
+    return { change: { ...change, steps: [...change.steps, step], finished: finished + (end ? 1 : 0), best: end ? Math.max(best ?? end.earned, end.earned) : best } };
+  });
+
+/** The same evening once more, or another one. */
+export const nextChange = (same: boolean) => {
+  if (!same) forgetHints('change');
+  useGame.setState(({ change }) => ({ change: { ...change, run: change.run + (same ? 0 : 1), steps: [] } }));
 };

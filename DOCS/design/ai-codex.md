@@ -74,3 +74,6 @@ Cele 70 de cartonașe, cu textul exact din joc. Un termen se deblochează la niv
 | Bottleneck | Both phones ring | The slowest step, where everything has to wait. Making another step faster changes nothing for the person in line. |
 | Prompt caching | Both phones ring | The model remembers the beginning of a prompt that stays the same, so it does not have to read it again. Reading gets faster and cheaper, writing does not. |
 | Workaround | Both phones ring | A quick way around a problem that does not remove it. It buys time today, and somebody has to remember that the real repair is still to come. |
+| Code review | Someone else’s change | Somebody other than the author reads a change before it goes live. It shows what the code does, but not how a model will behave. |
+| Integration test | Someone else’s change | A test of several parts working together. Each of them can be right alone and still break something with the others. |
+| Sample size | Someone else’s change | How many examples a result stands on. When two models differ on only a few of them, the better score can be luck. |

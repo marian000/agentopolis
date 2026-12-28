@@ -3,7 +3,7 @@ import { isDayOpen, isLiveDone, isProjectLink, isWeekOver, starsFor } from './pr
 import { lossOf, partOf } from './live';
 import { exampleMoves } from './yesterday';
 import {
-  acceptCounter, anotherMorning, answerPhone, ask, askHint, backToCode, callAgain, chooseBuild, chooseRepair, closeDay, closeMonth, decide, decideCall, decideHoliday, decidePart, decidePhones, decideTwice, decideWeek, goLive, meetAgain, migrateGame, newGame, newWeeks, nextCall, nextHoliday, nextPart, nextPhones, nextTwice, noteSurprise, openBug, openClinic, openPaper, packBags, planDay, planFirm, playLater, playSnow, prepare, propose, reopenDay, restartFirm,
+  acceptCounter, anotherMorning, answerPhone, ask, askHint, backToCode, callAgain, chooseBuild, chooseRepair, closeDay, closeMonth, decide, decideCall, decideChange, decideHoliday, decidePart, decidePhones, decideTwice, decideWeek, goLive, meetAgain, migrateGame, newGame, newWeeks, nextCall, nextChange, nextHoliday, nextPart, nextPhones, nextTwice, noteSurprise, openBug, openClinic, openPaper, packBags, planDay, planFirm, playLater, playSnow, prepare, propose, reopenDay, restartFirm,
   restartWeek, shakeHands, sortCase, sortQuestion, tellFrank, tryAgain, useGame, walkAway, watchedPerson, watchRehearsal, type Progress,
 } from './store';
 
@@ -59,7 +59,9 @@ it('keeps a save from the version with two levels', () => {
   expect(migrateGame({ ...beforeTwice, toured: ['part'] }, 13)).toEqual({ ...newGame, twice, toured: ['part'] });
   const { phones, ...beforePhones } = newGame;
   expect(migrateGame({ ...beforePhones, toured: ['twice'] }, 14)).toEqual({ ...newGame, phones, toured: ['twice'] });
-  expect(migrateGame(newGame, 15)).toBe(newGame);
+  const { change, ...beforeChange } = newGame;
+  expect(migrateGame({ ...beforeChange, toured: ['phones'] }, 15)).toEqual({ ...newGame, change, toured: ['phones'] });
+  expect(migrateGame(newGame, 16)).toBe(newGame);
 });
 
 it('never asks a visitor for a mission', () => {
@@ -416,4 +418,32 @@ it('plays the Friday with two phones, and counts the papers before the first dec
   nextPhones(false);
   expect(useGame.getState().hints.phones?.open).toBe(0);
   expect(state().run).toBe(1);
+});
+
+it('plays the evening with five changes, and keeps the best one', () => {
+  useGame.setState(newGame);
+  const state = () => useGame.getState().change;
+  decideChange({ do: 'read', change: 'prepare' });
+  // What was read stays read, and there is no fourth half hour.
+  decideChange({ do: 'read', change: 'prepare' });
+  expect(state().steps).toHaveLength(1);
+  decideChange({ do: 'test', kind: 'move' });
+  decideChange({ do: 'replay', release: ['prepare', 'send'] });
+  decideChange({ do: 'retry' });
+  expect(state().steps).toHaveLength(3);
+  expect(state()).toMatchObject({ finished: 0, best: null });
+  decideChange({ do: 'sign', release: ['send', 'memory'] });
+  const { best } = state();
+  expect(best).toBeGreaterThan(0);
+  expect(state().finished).toBe(1);
+  expect(isLiveDone(useGame.getState(), 'change')).toBe(true);
+  askHint('change', []);
+  nextChange(true);
+  expect(useGame.getState().hints.change?.open).toBe(1);
+  expect(state()).toMatchObject({ run: 0, steps: [], best });
+  decideChange({ do: 'sign', release: ['prepare', 'send'] });
+  expect(state()).toMatchObject({ finished: 2, best });
+  nextChange(false);
+  expect(useGame.getState().hints.change?.open).toBe(0);
+  expect(state()).toMatchObject({ run: 1, steps: [] });
 });

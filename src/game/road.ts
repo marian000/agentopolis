@@ -23,6 +23,8 @@ export function isDone(game: Progress, stop: Stop): boolean {
       return game.twice.finished > 0;
     case 'phones':
       return game.phones.finished > 0;
+    case 'change':
+      return game.change.finished > 0;
     default:
       return isPassed(game, stop.level);
   }

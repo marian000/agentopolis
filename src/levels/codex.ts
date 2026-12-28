@@ -2,7 +2,7 @@ import type { PlayableLevel } from '../game/store';
 import type { ContractId } from './contracts/contract';
 import type { Day } from './frank-week';
 
-export type LiveJob = 'incident' | 'deal' | 'firm' | 'debug' | 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part' | 'twice' | 'phones';
+export type LiveJob = 'incident' | 'deal' | 'firm' | 'debug' | 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part' | 'twice' | 'phones' | 'change';
 
 export interface CodexTerm {
   readonly term: string;
@@ -89,4 +89,7 @@ export const codex: readonly CodexTerm[] = [
   { term: 'Bottleneck', live: 'phones', explanation: 'The slowest step, where everything has to wait. Making another step faster changes nothing for the person in line.' },
   { term: 'Prompt caching', live: 'phones', explanation: 'The model remembers the beginning of a prompt that stays the same, so it does not have to read it again. Reading gets faster and cheaper, writing does not.' },
   { term: 'Workaround', live: 'phones', explanation: 'A quick way around a problem that does not remove it. It buys time today, and somebody has to remember that the real repair is still to come.' },
+  { term: 'Code review', live: 'change', explanation: 'Somebody other than the author reads a change before it goes live. It shows what the code does, but not how a model will behave.' },
+  { term: 'Integration test', live: 'change', explanation: 'A test of several parts working together. Each of them can be right alone and still break something with the others.' },
+  { term: 'Sample size', live: 'change', explanation: 'How many examples a result stands on. When two models differ on only a few of them, the better score can be luck.' },
 ];

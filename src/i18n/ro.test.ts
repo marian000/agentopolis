@@ -38,6 +38,9 @@ import { crowd, letters, partStory, stopTexts, testsText, versionText } from '..
 import { againColumn, dayRows, fridayLeft, guestKind, guestMail, guestStory, beforeText, clock, jobsFor, mondayText, paperText, phonesStory, refusal, savedText, stateOf } from '../levels/phones';
 import { PAPERS, pickedGuests, replayed } from '../game/phones';
 import { apply as applyPhones, CLOSING, clientOf, clockOf as phonesClock, endOf as endOfPhones, friday, fridays, HALF_HOUR, LASTING, spent, startPhones, type Phones } from '../sim/phones';
+import { rowsOf } from '../game/change';
+import { boxText, eveningStory, happenedTexts, hindsight, mailText, numbers, reasonTexts, rowText, timeLeft, tomorrowText, triedText } from '../levels/change';
+import { boxCounts, CHANGES, dayCounts, endOf as endOfChange, eveningOf, everyRelease, play as playChange, reasonsFor, replayed as replayedChange } from '../sim/change';
 import { changedText, letterText, lineNote, oldSlips, readingText, shopSays, twiceStory, versionText as twiceVersion, weekTexts, whyText } from '../levels/twice';
 import { apply as applyTwice, askedSoFar, endOf as endOfTwice, judge, linesAt, needs, play as playTwice, seasons as twiceSeasons, startJob, type Goes, type Shape } from '../sim/twice';
 import { allTexts } from './extract';
@@ -333,6 +336,38 @@ describe('texts put together by the code', () => {
     expect(unknown(texts)).toEqual([]);
     expect(say(readingText(judge('nora', {}, linesAt(0, 'nora', 0)[0]!).got, linesAt(0, 'nora', 0)[0]!))).toBe('4 bucăți, 1450,00 $');
     expect(needs.nora.pack).toBe(true);
+  });
+
+  it('knows every story of the evening with five changes', () => {
+    const texts = new Set<string>([0, 1, 2, 3].map(timeLeft));
+    const add = (...some: readonly (string | undefined)[]) => some.forEach((text) => text && texts.add(text));
+    for (let run = 0; run < 150; run++) {
+      const evening = eveningOf(run);
+      add(tomorrowText(dayCounts(evening)), ...CHANGES.map((change) => triedText(evening, change)));
+      for (const release of everyRelease) {
+        for (const tests of [[], ['move', 'double']] as const) {
+          const box = boxCounts(evening, tests);
+          add(...(['question', 'move', 'double'] as const).map((kind) => boxText(kind, box[kind])));
+          for (const row of rowsOf(replayedChange(evening, { release, tests }).handled)) {
+            const { name, reply, who, book } = rowText(row);
+            const mail = mailText(row.all[0]!);
+            add(name, reply, who, book, ...mail.mail, mail.reply, mail.note, mail.who, mail.book);
+          }
+        }
+        for (const checks of [[], [{ do: 'retry' }, { do: 'replay', release }], [{ do: 'read', change: 'prepare' }, { do: 'test', kind: 'move' }, { do: 'replay', release }]] as const) {
+          const checked = playChange(run, [...checks, { do: 'sign', release }]);
+          const ending = endOfChange(checked)!;
+          const { title, who, says } = eveningStory(evening, release, ending);
+          add(title, who, `“${says}”`, hindsight(ending), `In tonight: ${numbers(release)}`, ...happenedTexts(evening, release, ending).flatMap((one) => [one.title, one.text]));
+          for (const missing of [['move'], ['double'], ['move', 'double']] as const) add(...release.flatMap((change) => reasonTexts(reasonsFor(checked, release, change), missing)));
+        }
+      }
+    }
+    expect(unknown([...texts].filter((text) => text !== 'In tonight: '))).toEqual([]);
+    // Older and wider keys know these words too, but not the sentence.
+    expect(['No time left', '1 h 30 min left', '5 easy questions', 'Old messages', 'New model 87 right, old model 84'].map(say)).toEqual(
+      ['nu mai ai timp', 'mai ai 1 h 30 min', '5 întrebări ușoare', 'Mesaje vechi', 'Modelul nou 87 corecte, cel vechi 84']);
+    expect(say(tomorrowText({ question: 24, double: 6, move: 10 }))).toBe('24 de întrebări ușoare, 6 mailuri cu două întrebări, 10 oaspeți care mută o rezervare.');
   });
 
   it('knows every story of the holiday', () => {

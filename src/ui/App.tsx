@@ -32,6 +32,7 @@ import { WeekScreen } from './screens/WeekScreen';
 import { WeeksScreen } from './screens/WeeksScreen';
 import { HolidayScreen } from './screens/HolidayScreen';
 import { PartScreen } from './screens/PartScreen';
+import { ChangeScreen } from './screens/ChangeScreen';
 import { TwiceScreen } from './screens/TwiceScreen';
 import { YesterdayScreen } from './screens/YesterdayScreen';
 
@@ -54,6 +55,7 @@ const titles: Readonly<Record<string, string>> = {
   '#/part': 'The wrong part',
   '#/twice': 'Build it twice?',
   '#/phones': 'Both phones ring',
+  '#/change': 'Someone else’s change',
   '#/quarter': 'The city in 3D: a first look',
   '#/trace': 'Trace one request',
   '#/city': 'Your city',
@@ -126,6 +128,8 @@ export function App() {
         return <TwiceScreen />;
       case '#/phones':
         return <PhonesScreen />;
+      case '#/change':
+        return <ChangeScreen />;
       case '#/quarter':
         return <QuarterScreen />;
       case '#/codex':

@@ -154,7 +154,7 @@ const stateNames = { now: 'Next stop', done: 'Done', later: 'Later', ahead: 'New
 function StopFace({ stop }: { stop: Stop }) {
   if (stop.id === 'holiday') return <Lake />;
   if (stop.id === 'weeks' || stop.id === 'yesterday' || stop.id === 'part') return <Portrait name="Nora" look={noraLook} />;
-  if (stop.id === 'phones') return <Portrait name="Grace" look={incidentPlace.portrait} />;
+  if (stop.id === 'phones' || stop.id === 'change') return <Portrait name="Grace" look={incidentPlace.portrait} />;
   return <img src={frank} alt="" />;
 }
 
@@ -176,6 +176,8 @@ function StopState({ game, stop, now }: { game: Progress; stop: Stop; now: Stop 
       return <>Done. Best: {dollars(game.twice.best ?? 0)} after six weeks</>;
     case 'phones':
       return <>Done. Best: {dollars(game.phones.best ?? 0)} saved in two Fridays</>;
+    case 'change':
+      return <>Done. Best: {dollars(game.change.best ?? 0)} in one release</>;
     default: {
       const stars = starsFor(game, stop.level);
       return <>Done. Stars: {stars.filter((star) => star.earned).length} of {stars.length}</>;

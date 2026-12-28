@@ -4,7 +4,7 @@ import type { PlayableLevel } from '../game/store';
  * The one road through the game: the story of the player's firm, with a lesson wherever the next episode needs one.
  * Only data, so the 3D city can use the same road later.
  */
-export type EpisodeId = 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part' | 'twice' | 'phones';
+export type EpisodeId = 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part' | 'twice' | 'phones' | 'change';
 export type LessonId = 'llm' | 'router' | 'evals' | 'agents' | 'context' | 'library';
 export type StopId = EpisodeId | LessonId;
 
@@ -110,5 +110,12 @@ export const road: readonly Stop[] = [
     why: 'Friday, one o’clock. The hotel, Frank and Nora all call at once, and you have four hours. Who has to wait?',
     action: 'Pick up the phone',
     learned: 'The loudest call is not always the one that loses most. First find out who loses what in the next hour, then decide who waits.',
+  },
+  {
+    id: 'change',
+    title: 'Someone else’s change',
+    why: 'Sam’s agents have written five changes, and every test is green. One release tonight, with your name under it. What would convince you?',
+    action: 'Read the changes',
+    learned: 'A change can be right alone and wrong with others. Try the whole release, with the messages that will really come.',
   },
 ];

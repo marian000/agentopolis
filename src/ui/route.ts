@@ -21,6 +21,7 @@ export type Route =
   | '#/part'
   | '#/twice'
   | '#/phones'
+  | '#/change'
   | '#/quarter'
   | '#/trace'
   | '#/city'
