@@ -27,6 +27,8 @@ export function isDone(game: Progress, stop: Stop): boolean {
       return game.change.finished > 0;
     case 'doors':
       return game.doors.finished > 0;
+    case 'rollout':
+      return game.rollout.finished > 0;
     default:
       return isPassed(game, stop.level);
   }

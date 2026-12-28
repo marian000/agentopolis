@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { bestPlan, clinicOf, seasonOf, START } from '../sim/doors';
+import { NOTHING_LATER } from '../sim/rollout';
 import { isDayOpen, isLiveDone, isProjectLink, isWeekOver, starsFor } from './progress';
 import { lossOf, partOf } from './live';
 import { exampleMoves } from './yesterday';
 import {
-  acceptCounter, anotherMorning, answerPhone, ask, askHint, backToCode, callAgain, chooseBuild, chooseRepair, closeDay, closeMonth, decide, decideCall, decideChange, decideDoors, decideHoliday, decidePart, decidePhones, decideTwice, decideWeek, goLive, meetAgain, migrateGame, newGame, newWeeks, nextCall, nextChange, nextDoors, nextHoliday, nextPart, nextPhones, nextTwice, setDoors, noteSurprise, openBug, openClinic, openPaper, packBags, planDay, planFirm, playLater, playSnow, prepare, propose, reopenDay, restartFirm,
+  acceptCounter, anotherMorning, answerPhone, ask, askHint, backToCode, callAgain, chooseBuild, chooseRepair, closeDay, closeMonth, decide, decideCall, decideChange, decideDoors, decideRollout, nextRollout, setRollout, decideHoliday, decidePart, decidePhones, decideTwice, decideWeek, goLive, meetAgain, migrateGame, newGame, newWeeks, nextCall, nextChange, nextDoors, nextHoliday, nextPart, nextPhones, nextTwice, setDoors, noteSurprise, openBug, openClinic, openPaper, packBags, planDay, planFirm, playLater, playSnow, prepare, propose, reopenDay, restartFirm,
   restartWeek, shakeHands, sortCase, sortQuestion, tellFrank, tryAgain, useGame, walkAway, watchedPerson, watchRehearsal, type Progress,
 } from './store';
 
@@ -60,11 +61,13 @@ it('keeps a save from the version with two levels', () => {
   expect(migrateGame({ ...beforeTwice, toured: ['part'] }, 13)).toEqual({ ...newGame, twice, toured: ['part'] });
   const { phones, ...beforePhones } = newGame;
   expect(migrateGame({ ...beforePhones, toured: ['twice'] }, 14)).toEqual({ ...newGame, phones, toured: ['twice'] });
+  const { rollout, ...beforeRollout } = newGame;
   const { doors, ...beforeDoors } = newGame;
   const { change, ...beforeChange } = beforeDoors;
   expect(migrateGame({ ...beforeChange, toured: ['phones'] }, 15)).toEqual({ ...newGame, change, toured: ['phones'] });
   expect(migrateGame({ ...beforeDoors, toured: ['change'] }, 16)).toEqual({ ...newGame, doors, toured: ['change'] });
-  expect(migrateGame(newGame, 17)).toBe(newGame);
+  expect(migrateGame({ ...beforeRollout, toured: ['doors'] }, 17)).toEqual({ ...newGame, rollout, toured: ['doors'] });
+  expect(migrateGame(newGame, 18)).toBe(newGame);
 });
 
 it('never asks a visitor for a mission', () => {
@@ -480,4 +483,36 @@ it('plays the clinic with closed doors, and keeps the best week', () => {
   expect(useGame.getState().hints.doors?.open).toBe(0);
   decideDoors({ do: 'refuse' });
   expect(state()).toMatchObject({ finished: 3, best: money });
+});
+
+it('plays one quarter in two plans and a signature, and keeps the best one', () => {
+  useGame.setState(newGame);
+  const state = () => useGame.getState().rollout;
+  const draft = { ...NOTHING_LATER, take: ['right'] } as const;
+  decideRollout({ do: 'try' });
+  setRollout(draft);
+  // The slip was not opened yet, so nothing is decided and nothing is lost.
+  decideRollout({ do: 'early', plan: { setting: false, tests: false, take: ['right'] } });
+  expect(state()).toMatchObject({ steps: [{ do: 'try' }], draft });
+  decideRollout({ do: 'open', kind: 'right' });
+  decideRollout({ do: 'early', plan: { setting: false, tests: false, take: ['right'] } });
+  // Week 8 starts with an empty plan.
+  expect(state().draft).toEqual(NOTHING_LATER);
+  decideRollout({ do: 'late', plan: NOTHING_LATER });
+  expect(state()).toMatchObject({ finished: 0, best: null });
+  decideRollout({ do: 'sign', signed: { offer: 'none', size: 0 } });
+  const best = state().best!;
+  expect(state().finished).toBe(1);
+  expect(Number.isInteger(best)).toBe(true);
+  // A signature cannot be taken back.
+  decideRollout({ do: 'sign', signed: { offer: 'client', size: 6 } });
+  expect(state().finished).toBe(1);
+  expect(isLiveDone(useGame.getState(), 'rollout')).toBe(true);
+  askHint('rollout', []);
+  nextRollout(true);
+  expect(state()).toMatchObject({ run: 0, steps: [], draft: NOTHING_LATER, best });
+  expect(useGame.getState().hints.rollout?.open).toBe(1);
+  nextRollout(false);
+  expect(state().run).toBe(1);
+  expect(useGame.getState().hints.rollout?.open).toBe(0);
 });

@@ -1,7 +1,7 @@
 # Versiunea 10: un trimestru
 
 - **Data:** 28 decembrie 2026
-- **Stare:** plan și [wireframe](../design/wireframe-one-quarter.md) care se poate juca, 28 decembrie 2026. Nimic construit în joc.
+- **Stare:** plan și [wireframe](../design/wireframe-one-quarter.md) care se poate juca, 28 decembrie 2026. Sunt construite [regulile](#9-regulile-construite) și [ecranul](#10-ecranul-construit), cu salvare, texte în două limbi, tur și indicii, la `#/rollout` și ca oprirea 16 pe drum. Lipsește strada 3D. Așteaptă să fie jucată de autor.
 - **Se leagă de:** [capitolul 2](chapter-2.md#4-versiunile), versiunea 10, ultima din capitol. Vine după [„Cu ușile închise”](closed-doors.md). Folosește cititorul de la [„O construiești de două ori?”](shared-piece.md) și va fi un scenariu din [oraș](endless-city.md#8-ordinea).
 - **Cine a contribuit:** două runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit codul, planurile, calculele de probă, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook) (capitolele 2, 14 și 15) și [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners). Subiectul, clipa de ținut minte și întrebarea de la sfârșit sunt ale lui.
 
@@ -65,7 +65,7 @@ Trei oferte stau pe masă **din prima săptămână**, cu ce cere fiecare. Altfe
 |---|---|---|
 | Specialiști: un client mare, cu cazuri grele | Ore libere, săptămână de săptămână | Calendarul |
 | Produs: încă un rând de magazine | O instalare care se repetă și puține întrebări pe magazin | Al doilea val |
-| AI privat: un grup de clinici | O instalare care merge fără ca datele să iasă, plus cineva din casă care o îngrijește | De lămurit, vezi [secțiunea 9](#9-ce-rămâne-de-lămurit) |
+| AI privat: un grup de clinici | O instalare care merge fără ca datele să iasă, plus cineva din casă care o îngrijește | De lămurit, vezi [secțiunea 10](#10-ce-rămâne-de-lămurit) |
 
 **Jucătorul alege, jocul nu dă un verdict.** O ofertă fără dovadă se poate cere mai mică: șase magazine în loc de douăsprezece.
 
@@ -126,13 +126,13 @@ Se iau o singură dată, la început, apoi rămân pe loc. Cine nu a jucat un jo
 2. Un magazin merge sau nu merge fiindcă așa spune cititorul, nu fiindcă scrie undeva.
 3. Când catalogul nu spune câte bucăți sunt, răspunsul e „nu știu”, niciodată un număr.
 4. Un test păstrat găsește greșeala, dar nu o repară.
-5. Nimic construit nu e cel mai bun la cinci magazine, și niciodată la douăzeci și patru. *Nu ține încă peste tot: în calculul 4 a fost cel mai bun în 78 din 108 trimestre cu cinci magazine și în 10 din 108 cu douăzeci și patru.*
+5. Nimic construit nu e cel mai bun la cinci magazine, și niciodată la douăzeci și patru. *Construit pe jumătate: testele dovedesc că, de la douăzeci de magazine pornite în sus, cel mai bun plan are mereu ceva construit. La puține magazine, uneori câștigă cine nu construiește nimic, alteori cine construiește.*
 6. Fiecare supraîncărcare s-a văzut în calendar înainte de semnătură.
-7. O salvare goală și una proastă pornesc la fel de bine.
-8. Fiecare dintre cele trei drumuri se poate semna cinstit în câteva trimestre.
-9. Niciun obicei din tabelul de mai sus nu câștigă în mai mult de jumătate din trimestre. *Nu ține încă.*
+7. O salvare goală și una proastă pornesc la fel de bine. *Construit: `draftOf` curăță planul salvat, în `src/game/rollout.test.ts`.*
+8. Fiecare dintre cele trei drumuri se poate semna cinstit în câteva trimestre. *Ține pentru primele două. Al treilea nu e construit.*
+9. Niciun obicei din tabelul de mai sus nu câștigă în mai mult de jumătate din trimestre. *Ține acum, vezi [secțiunea 9](#9-regulile-construite).*
 
-**Un lucru de reparat înainte.** În `src/sim/twice.ts`, un bon fără numărul de bucăți din cutie trece tăcut, cu numărul de cutii. Acolo nu contează, fiindcă bonurile au mereu numărul. Aici ar ascunde chiar magazinul pe care vrem să-l arătăm.
+**Reparat.** În `src/sim/twice.ts`, un bon fără numărul de bucăți din cutie trece tăcut, cu numărul de cutii. Acolo nu contează, fiindcă bonurile au mereu numărul. Regulile noi folosesc același cititor, dar îl opresc înainte: fără număr, răspunsul e „nu știu”.
 
 ## 8. Ce am schimbat după calcule și după Codex
 
@@ -155,18 +155,89 @@ Se iau o singură dată, la început, apoi rămân pe loc. Cine nu a jucat un jo
 | „O construiești de două ori?” | O piesă, două magazine: împarți sau copiezi? |
 | **„Un trimestru”** | De la câte magazine încolo merită să nu mai faci cu mâna |
 
-## 9. Ce rămâne de lămurit
+## 9. Regulile construite
+
+Sunt în `src/sim/rollout.ts`, iar testele în `src/levels/rollout.test.ts`. Numele „quarter” era luat de cartierul 3D. Testele încearcă toate planurile, în 72 de începuturi cu câte trei urmări.
+
+**Ce s-a schimbat față de wireframe:**
+
+| În wireframe | Acum |
+|---|---|
+| În trimestrul următor nu se mai schimba niciun bon, deci testele și Sam păreau inutile | Se schimbă la fel de multe bonuri ca în acesta |
+| După iunie se socotea o medie de ore | Și trimestrul următor, și ce semnezi în iunie se joacă săptămână cu săptămână, cu aceleași reguli |
+| Un magazin se instala doar dacă încăpea întreg în săptămână | Munca la el continuă săptămâna următoare |
+| Magazinele plăteau și cu reparația neterminată | Până la reparație scriu de mână și nu plătesc |
+| Magazinele promise, dar nepornite, dispăreau din socoteală | Rămân la rând și după iunie |
+| Setarea 30 h, testele 8 h, un magazin 24 $, Sam 130 $ | Setarea 38 h, testele 22 h, un magazin 25 $, Sam 125 $ |
+
+**Cât de des e un obicei cel mai bun:**
+
+| Obiceiul | Cel mai bun în | Pierde în medie |
+|---|---:|---:|
+| Nu construiești nicio unealtă | 1 din 72 | 34% din câștig |
+| Construiești tot | 0 | 53% |
+| Doar magazinele ca Nora | 8 | 40% |
+| Setarea din prima | 33 | 8% |
+| Fără setare, niciodată | 34 | 11% |
+| Mereu teste | 36 | 4% |
+| Fără teste, niciodată | 33 | 8% |
+| Mereu tabel | 29 | 4% |
+| Fără tabel, niciodată | 22 | 13% |
+| Mereu Sam | 0 | 35% |
+| Fără Sam, niciodată | 26 | 6% |
+| Iei toate magazinele | 30 | 10% |
+| Aștepți săptămâna 8, apoi construiești | 25 | 13% |
+
+Cine nu știe viitorul pierde 5% față de cine îl știe.
+
+**Ce e încă slab:**
+
+- „Mereu teste” e chiar la limită, 36 din 72, și pierde doar 4%. „Mereu tabel” la fel de puțin. Cine le construiește mereu joacă bine, chiar dacă nu cel mai bine.
+- În săptămâna 3 nu e niciodată cel mai bine să refuzi pe toată lumea. Mereu merită măcar un teanc. Refuzul adevărat e al unui teanc, nu al firmei.
+
+Codex a citit regulile de două ori. Prima oară a găsit media de după iunie, magazinele care dispăreau și plata fără reparație. A doua oară a găsit orele rămase din iunie, care nu se vedeau, și trei teste care dovedeau mai puțin decât spuneau. Toate sunt reparate.
+
+## 10. Ecranul construit
+
+Se joacă la `#/rollout`, în trei pași: săptămânile 3–7, săptămânile 8–13 și iunie. Încape la 1280×720 în amândouă limbile, iar pe telefon stă pe o singură coloană.
+
+- **Întâi proba.** Vezi ce ai construit pentru Nora, apoi încerci cititorul pe bonurile celorlalți. Un teanc de magazine își primește culoarea abia după ce i-ai deschis bonul. Până atunci scrie doar ce citește cititorul și ce e în magazin.
+- **Accepți un teanc doar după ce i-ai citit bonul.** Când alegi setarea, tabelul sau munca de mână, bonul arată pe loc ce s-ar citi și din ce săptămână.
+- **Calendarul** arată orele fiecărei săptămâni. Ce rămâne deschis vineri stă deasupra barei, cu roșu, fiindcă nu e o oră lucrată. În săptămâna 3 socotește ca și cum n-ar mai veni nimeni.
+- **În iunie** alegi o ofertă și vezi întâi trimestrul următor. Semnezi abia după. Se poate și fără nicio semnătură, cu aceeași prognoză.
+- **Personajul** de la firma de curierat se numește Dora. În wireframe nu avea nume, iar Grace e deja la hotel.
+
+Codex a văzut și planul ecranului. De la el sunt culoarea de după bon, diferența dintre „încearcă” și „acceptă”, și bara care desparte orele lucrate de cele rămase.
+
+### Turul și indiciile
+
+Turul are cinci pași și explică doar comenzile. Un pas al cărui loc nu e pe ecran se sare, de pildă teancurile când nu mai vine niciun magazin.
+
+Al treilea indiciu exclude una din patru idei. Niciuna nu apare vreodată într-un plan cel mai bun, orice ai fi hotărât în săptămâna 3:
+
+| Ideea exclusă | Când o vede jocul |
+|---|---|
+| Construiești ceva de care nu are nevoie niciun magazin acceptat | Oricând. E și cea de rezervă |
+| Refuzi toate magazinele | După ce ai citit toate bonurile |
+| Iei toate magazinele noi, fără nimic construit | În săptămâna 8, când vin multe |
+| Îl plătești pe Sam când nu mai vine nimeni | În săptămâna 8, când nu vine nimeni |
+
+Două idei par greșite, dar nu sunt excluse: „Sam fără instrucțiuni” și „construiești tot” sunt uneori cel mai bun lucru rămas de făcut în săptămâna 8.
+
+Codex a văzut și planul acesta. De la el sunt săritul peste pașii lipsă, turul de cinci pași, explicația că prognoza nu știe cine mai vine și formularea primei idei, ca să nu pară că o unealtă fără magazine azi e mereu inutilă.
+
+## 11. Ce rămâne de lămurit
 
 - **Drumul „AI privat”** nu are încă dovadă în acest trimestru. Ori contractul vechi e uneori clinica și dovada vine de acolo, ori oferta rămâne pentru capitolul 3. În wireframe sunt doar primele două oferte.
 - **Unde se joacă.** De acord cu Codex: bancul e plat, iar strada 3D apare când se aprind vitrinele și în săptămânile liniștite. Primul wireframe e tot plat. Regulile se scriu ca să le poată folosi și orașul, nu ca un al doilea simulator de firmă.
 - **Ordinea.** Codex cere ca autorul să joace versiunile 5–9 înainte de construcție. Sunt de acord: finalul se sprijină pe ele. Wireframe-ul poate merge înainte, fiindcă tocmai el arată dacă bonul de la al zecelea magazin te face să te răzgândești.
 
-## 10. Pașii
+## 12. Pașii
 
 - [x] Wireframe care se poate juca, doar cu scrisoarea, bonurile, cele două valuri și calendarul. Reglează întâi slăbiciunile din [secțiunea 5](#ce-nu-merge-încă).
 - [ ] Autorul joacă versiunile 5–9.
 - [x] O rundă cu Codex, pe wireframe. *Au fost două.*
-- [ ] Regulile și testele, fără grafică.
-- [ ] Ecranul, salvarea și textele în două limbi.
+- [x] Regulile și testele, fără grafică. *28 decembrie 2026.*
+- [x] Ecranul, salvarea și textele în două limbi. *28 decembrie 2026.*
 - [ ] Strada 3D pentru vitrine și săptămânile liniștite.
-- [ ] Turul, indiciile și oprirea 16 pe drum.
+- [x] Turul, indiciile și oprirea 16 pe drum. *28 decembrie 2026.*

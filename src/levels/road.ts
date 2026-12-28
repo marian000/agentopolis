@@ -4,7 +4,7 @@ import type { PlayableLevel } from '../game/store';
  * The one road through the game: the story of the player's firm, with a lesson wherever the next episode needs one.
  * Only data, so the 3D city can use the same road later.
  */
-export type EpisodeId = 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part' | 'twice' | 'phones' | 'change' | 'doors';
+export type EpisodeId = 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part' | 'twice' | 'phones' | 'change' | 'doors' | 'rollout';
 export type LessonId = 'llm' | 'router' | 'evals' | 'agents' | 'context' | 'library';
 export type StopId = EpisodeId | LessonId;
 
@@ -124,5 +124,12 @@ export const road: readonly Stop[] = [
     why: 'Hannah’s clinic wants help with its mails, its lab letters and its claims, and every file in it is private. Can you take this client?',
     action: 'Follow a message',
     learned: 'Somebody may be allowed to read a file and still learn too much from it. Ask what each reader needs, and who has a copy.',
+  },
+  {
+    id: 'rollout',
+    title: 'One quarter',
+    why: 'A parcel company wants Nora’s reader in six shops, and maybe in many more. You still have 30 hours a week. What will you have to do again for every shop?',
+    action: 'Read the letter',
+    learned: 'Making it work for one shop is only the start. Keeping it working for twelve takes hours every week, so count them before you sign.',
   },
 ];

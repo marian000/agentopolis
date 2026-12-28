@@ -142,7 +142,7 @@ function Tour({ id, step, signals, isFirst, onStep, onEnd }: {
   onEnd: () => void;
 }) {
   const steps = tours[id];
-  const { at, side, title, text, until } = steps[step]!;
+  const { at, side, title, text, until, mayBeGone } = steps[step]!;
   const box = useBox(at);
   const card = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 340, height: 200 });
@@ -155,6 +155,11 @@ function Tour({ id, step, signals, isFirst, onStep, onEnd }: {
     before.current = { step, signal };
     if (isNews && signal) onStep(step + 1);
   }, [signal, step, onStep]);
+
+  // A part that this screen does not have now is left out, unless it is the last one.
+  useLayoutEffect(() => {
+    if (mayBeGone && !isLast && !partOf(at)) onStep(step + 1);
+  }, [at, mayBeGone, isLast, step, onStep]);
 
   useLayoutEffect(() => {
     const { offsetWidth: width, offsetHeight: height } = card.current ?? { offsetWidth: 340, offsetHeight: 200 };

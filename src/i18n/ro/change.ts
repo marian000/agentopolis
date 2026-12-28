@@ -36,7 +36,7 @@ export const change: Dictionary = {
   'Read the changes': 'Citește schimbările',
   'A change can be right alone and wrong with others. Try the whole release, with the messages that will really come.':
     'O schimbare poate fi bună singură și greșită alături de altele. Încearcă toată lansarea, cu mesajele care chiar vor veni.',
-  'Done. Best: {n0} in one release': 'Gata. Cel mai bun rezultat: {n0} dintr-o lansare',
+  'Done. Best: {0} in one release': 'Gata. Cel mai bun rezultat: {0} dintr-o lansare',
   'Each card says what an agent promises and what it has tried. “Add” puts a change into tonight’s release. You can take it out again.':
     'Fiecare card spune ce promite un agent și ce a încercat. „Adaugă” pune schimbarea în lansarea de diseară. O poți scoate la loc.',
   'Look for yourself': 'Uită-te cu ochii tăi',

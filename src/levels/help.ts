@@ -3,7 +3,7 @@ import type { ContractId } from './contracts/contract';
 
 /** Help that the player can ask for. Tours explain the controls of a screen, hints help with one puzzle. */
 
-export const TOURS = ['llm', 'router', 'context', 'library', 'agent', 'evals', 'contract', 'debug', 'morning', 'weeks', 'yesterday', 'holiday', 'part', 'twice', 'phones', 'change', 'doors'] as const;
+export const TOURS = ['llm', 'router', 'context', 'library', 'agent', 'evals', 'contract', 'debug', 'morning', 'weeks', 'yesterday', 'holiday', 'part', 'twice', 'phones', 'change', 'doors', 'rollout'] as const;
 export type TourId = (typeof TOURS)[number];
 
 export interface TourStep {
@@ -15,6 +15,8 @@ export interface TourStep {
   readonly text: string;
   /** The player does this and the tour goes on. The screen says when it has happened. */
   readonly until?: string;
+  /** This part is not always on the screen. Without it the step is left out. */
+  readonly mayBeGone?: true;
 }
 
 /** What to click and what it does, never what to choose. */
@@ -132,10 +134,17 @@ export const tours: Readonly<Record<TourId, readonly TourStep[]>> = {
     { at: 'jobs', side: 'below', title: 'What you take on', text: 'You can leave work with Hannah. Every job and most doors take hours, and you have nine.' },
     { at: 'offer', side: 'above', title: 'Three promises', text: 'They count for the whole week. On the left you see how many kinds of messages you have followed. You can sign, or say no.' },
   ],
+  rollout: [
+    { at: 'try', side: 'below', title: 'Start with a test', text: 'Your reader works for Nora. Press the button to see what it makes of the slips from other shops. Nothing starts yet.', until: 'tried', mayBeGone: true },
+    { at: 'piles', side: 'below', title: 'Shops that are alike', text: 'Open a slip, and compare the slip, the reader and the store. Below it you can accept the whole pile, and take that back until you work on.', until: 'opened', mayBeGone: true },
+    { at: 'tools', side: 'above', title: 'Built once', text: 'Each card costs its hours one time. A second click takes it back, until you work on.' },
+    { at: 'weeks', side: 'left', title: 'Your 13 weeks', text: 'Every column is a week of 30 hours, and it changes with your plan. Red numbers on top are hours that did not fit. Press a week to see only its hours. New shops are never shown before they sign.' },
+    { at: 'go', side: 'above', title: 'Then work on', text: 'What you accepted and built stays. You decide in week 3 and in week 8. In June you see the next quarter before you sign.' },
+  ],
 };
 
 /** Level 6 has two puzzles, because Frank changes his mind in the middle. */
-export type HintId = 'llm' | 'router' | 'context' | 'library' | 'agent' | 'evals' | 'evals-wish' | 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part' | 'twice' | 'phones' | 'change' | 'doors' | ContractId | BugId;
+export type HintId = 'llm' | 'router' | 'context' | 'library' | 'agent' | 'evals' | 'evals-wish' | 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part' | 'twice' | 'phones' | 'change' | 'doors' | 'rollout' | ContractId | BugId;
 
 export interface Hints {
   /** Where to look. */
@@ -316,6 +325,16 @@ export const hints: Readonly<Record<HintId, Hints>> = {
       walls: 'It feels safe, but every guard costs time or holds back something useful. What does the last one still stop, when the others are there?',
     },
   },
+  rollout: {
+    look: 'Open a slip from every pile, and compare the three columns. Then press a week in the calendar, and see what fills it.',
+    ask: 'What do you do once? What do you have to do for every shop? And what comes back every week?',
+    not: {
+      idle: 'You spend the hours now. Which shops will use it, and how sure are you that they will come?',
+      nobody: 'Not every pile asks for the same hours. Accept one, look at the calendar, and take it back if you do not like it.',
+      bare: 'Look at the last weeks before June. What does each of these shops need from you, and what happens when they all need it at once?',
+      quiet: 'Sam gets paid for ten hours, every week. How many hours of questions do the shops have that already run?',
+    },
+  },
   search: {
     look: 'Follow the question about BX-204, then click the buildings on the map. One of them tells you what such a code means to it.',
     ask: 'The right page was found, but never read. Is that a mistake of the model, or of the list it got?',
@@ -442,6 +461,12 @@ export const ideas: Readonly<Partial<Record<HintId, Readonly<Record<string, stri
     sort: 'Filing only the sentences about the animal',
     thin: 'A claim with only the result and the treatment',
     walls: 'All three jobs, with a guard at every door',
+  },
+  rollout: {
+    idle: 'Building something that no accepted shop needs',
+    nobody: 'Sending every shop away',
+    bare: 'Every new shop, with nothing built',
+    quiet: 'Paying Sam when nobody new comes',
   },
   llm: { mixed: 'A new temperature in the middle of an answer', middle: 'A temperature in between' },
   router: { small: 'Only the small model', large: 'Only the large model', both: 'Both models, without sorting' },

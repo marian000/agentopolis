@@ -80,3 +80,6 @@ Cele 70 de cartonașe, cu textul exact din joc. Un termen se deblochează la niv
 | Data minimization | Behind closed doors | Collecting, keeping and passing on only what the work needs. The less there is, the less can get out. |
 | Access control | Behind closed doors | Rules in the code that say who may see or change what. Two people can open the same file and see different parts of it. |
 | Data retention | Behind closed doors | How long data is kept, and where. Deleting one file does not delete the copies in backups, logs and other companies. |
+| Maintenance | One quarter | The work that comes back after something is built: questions, repairs, changes from outside. It never ends, and it grows with every client. |
+| Runbook | One quarter | Written steps for work that comes back, so that somebody else can do it. A good one also says when to stop and ask for help. |
+| Capacity planning | One quarter | Comparing the work that will come with the hours you have, before you say yes. The busiest week decides, not the average one. |

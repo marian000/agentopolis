@@ -46,6 +46,9 @@ import * as doors from '../levels/doors';
 import { asksOf, clinicOf as vetClinic, endOf as endOfDoors, everyPlan as everyDoors, everySeason as everyClinic, offerOf as offerOfDoors, pilesOf, play as playDoors, PROMISES as DOOR_PROMISES, seasonOf as vetSeason, trace } from '../sim/doors';
 import { changedText, letterText, lineNote, oldSlips, readingText, shopSays, twiceStory, versionText as twiceVersion, weekTexts, whyText } from '../levels/twice';
 import { apply as applyTwice, askedSoFar, endOf as endOfTwice, judge, linesAt, needs, play as playTwice, seasons as twiceSeasons, startJob, type Goes, type Shape } from '../sim/twice';
+import { dangersOf, happenedIn, pilesOf as rolloutPiles } from '../game/rollout';
+import * as rollout from '../levels/rollout';
+import { afterSigning, everyEarly, everyLate, forecast as rolloutForecast, KINDS as SHOP_KINDS, NOTHING_LATER, play as playRollout, quarterOf, resultOf as resultOfRollout, sizesOf, type Step as RolloutStep } from '../sim/rollout';
 import { allTexts } from './extract';
 import dictionary from './ro';
 import { find, setDictionary } from './translate';
@@ -339,6 +342,42 @@ describe('texts put together by the code', () => {
     expect(unknown(texts)).toEqual([]);
     expect(say(readingText(judge('nora', {}, linesAt(0, 'nora', 0)[0]!).got, linesAt(0, 'nora', 0)[0]!))).toBe('4 bucăți, 1450,00 $');
     expect(needs.nora.pack).toBe(true);
+  });
+
+  it('knows every letter, slip, week and offer of the quarter with many shops', () => {
+    const texts = new Set<string>();
+    const add = (...some: readonly string[]) => some.forEach((text) => texts.add(text));
+    const open: readonly RolloutStep[] = [{ do: 'try' }, ...SHOP_KINDS.map((kind) => ({ do: 'open', kind }) as const)];
+    for (let run = 0; run < 60; run++) {
+      const quarter = quarterOf(run);
+      add(...rollout.letterText(quarter), rollout.newsText(quarter, 0), rollout.newsText(quarter, 3), ...rollout.knownTexts(quarter).flatMap(({ title, text }) => [title, text]));
+      everyEarly(quarter).filter((_, i) => (i + run) % 4 === 0).forEach((early, i) => {
+        const before = playRollout(run, open);
+        const plans = everyLate(quarter.next, early).filter((_, k) => (k + i + run) % 9 === 0);
+        for (const [visit, draft] of [[before, { ...NOTHING_LATER, ...early }] as const, ...plans.map((late) => [playRollout(run, [...open, { do: 'early', plan: early }, ...open]), late] as const)]) {
+          const result = rolloutForecast(visit, draft);
+          add(...dangersOf(result).map(rollout.dangerText), ...happenedIn(result, quarter, 1, 13).map(rollout.happenedText));
+          for (const pile of rolloutPiles(visit, draft)) {
+            const { shop } = rollout.shopNames[pile.wave][pile.kind];
+            add(shop, rollout.moreText(pile.count), rollout.whyText(pile), rollout.startText(pile.kind, draft.setting));
+            for (const { line, first, now } of pile.rows) add(line.what, rollout.writesText(first), rollout.writesText(now), rollout.storeText(line, pile.shop.counts));
+            if (pile.help) add(...rollout.helpText(pile.help, pile.help === 'hand' ? undefined : result.readyIn[pile.help]));
+          }
+          if (visit === before) continue;
+          const done = playRollout(run, [...open, { do: 'early', plan: early }, ...open, { do: 'late', plan: draft }]);
+          const { title, says } = rollout.juneStory(resultOfRollout(done)!);
+          add(title, `“${says}”`, rollout.mondayText(result.taken), rollout.hoursSplit(12.5, 3));
+          for (const offer of ['client', 'shops', 'none'] as const) for (const size of sizesOf(done, offer)) {
+            const after = afterSigning(done, { offer, size })!;
+            const story = rollout.signedStory({ offer, size }, after);
+            add(rollout.sizeText({ offer, size }), ...rollout.afterText({ offer, size }, after), story.title, `“${story.says}”`);
+          }
+        }
+      });
+    }
+    expect(unknown(texts)).toEqual([]);
+    // Nothing a player reads about hours has a long tail of decimals.
+    expect([...texts].filter((text) => /\d\.\d\d/.test(text))).toEqual([]);
   });
 
   it('knows every sentence and every story of the clinic with closed doors', () => {

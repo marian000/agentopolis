@@ -14,6 +14,7 @@ import { screens } from './screens';
 import { change } from './change';
 import { doors } from './doors';
 import { phones } from './phones';
+import { rollout } from './rollout';
 import { twice } from './twice';
 import { weeks } from './weeks';
 import { words } from './words';
@@ -41,6 +42,7 @@ const dictionary: Dictionary = {
   ...yesterday,
   ...holiday,
   ...twice,
+  ...rollout,
   ...phones,
   ...change,
   ...doors,

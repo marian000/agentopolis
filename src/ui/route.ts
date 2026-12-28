@@ -23,6 +23,7 @@ export type Route =
   | '#/phones'
   | '#/change'
   | '#/doors'
+  | '#/rollout'
   | '#/quarter'
   | '#/trace'
   | '#/city'

@@ -25,6 +25,7 @@ import { afterWeeks, type Build, type Person, type Pile, type Pledge, type Probl
 import { apply, isOver, resultOf, type Move } from '../sim/weeks';
 import { apply as applyPart, endOf as endOfPart, type Promise as PartPromise, type Step as PartStep } from '../sim/part';
 import { apply as applyDoors, endOf as endOfDoors, play as playDoors, START as OPEN_DOORS, type Plan as DoorsPlan, type Step as DoorsStep } from '../sim/doors';
+import { apply as applyRollout, NOTHING_LATER, play as playRollout, resultOf as resultOfRollout, type Late as RolloutDraft, type Step as RolloutStep } from '../sim/rollout';
 import { apply as applyChange, endOf as endOfChange, play as playChange, type Step as ChangeStep } from '../sim/change';
 import { apply as applyPhones, endOf as endOfPhones, play as playPhones, type Step as PhonesStep } from '../sim/phones';
 import { idleLoss, type PaperId } from './phones';
@@ -240,6 +241,18 @@ export interface DoorsWork {
   readonly best: number | null;
 }
 
+/** One quarter. The slips that were opened, the two plans and what was signed in June. */
+export interface RolloutWork {
+  /** Which quarter this is. */
+  readonly run: number;
+  readonly steps: readonly RolloutStep[];
+  /** The plan as it stands now, for week 3 or for week 8. */
+  readonly draft: RolloutDraft;
+  readonly finished: number;
+  /** The most that a quarter and the one after it have brought, against ordinary work. */
+  readonly best: number | null;
+}
+
 /**
  * Opened with "?visit" in the address, as in the link on a CV. Every level is open and no mission is asked for.
  * A visit has its own save, so it never mixes with the player's real progress.
@@ -276,6 +289,7 @@ export interface Progress {
   readonly phones: PhonesWork;
   readonly change: ChangeWork;
   readonly doors: DoorsWork;
+  readonly rollout: RolloutWork;
   /** Stops on the road that the player has put off. They come back at the end. */
   readonly later: readonly StopId[];
   /** Tours that the player has finished or closed. They do not start by themselves again. */
@@ -328,6 +342,7 @@ export const newGame: Progress = {
   phones: { run: 0, steps: [], opened: [], before: null, finished: 0, best: null },
   change: { run: 0, steps: [], finished: 0, best: null },
   doors: { run: 0, steps: [], plan: OPEN_DOORS, finished: 0, best: null },
+  rollout: { run: 0, steps: [], draft: NOTHING_LATER, finished: 0, best: null },
   later: [],
   toured: [],
   hints: {},
@@ -343,22 +358,23 @@ export const newGame: Progress = {
  * version 10 had no holiday, version 11 had no wrong part, version 12 had no road,
  * version 13 had no second client for the same reader, version 14 had no Friday with two phones,
  * version 15 had no evening with five changes,
- * version 16 had no clinic with closed doors.
+ * version 16 had no clinic with closed doors, version 17 had no quarter with many shops.
  */
 export function migrateGame(saved: unknown, version: number): Progress {
-  const { morning, weeks, yesterday, holiday, part, twice, phones, change, doors, later } = newGame;
-  if (version >= 17) return saved as Progress;
-  if (version === 16) return { ...(saved as Progress), doors };
-  if (version === 15) return { ...(saved as Progress), change, doors };
-  if (version === 14) return { ...(saved as Progress), phones, change, doors };
-  if (version === 13) return { ...(saved as Progress), twice, phones, change, doors };
-  if (version === 12) return { ...(saved as Progress), twice, phones, change, doors, later };
-  if (version === 11) return { ...(saved as Progress), part, twice, phones, change, doors, later };
-  if (version === 10) return { ...(saved as Progress), holiday, part, twice, phones, change, doors, later };
-  if (version === 9) return { ...(saved as Progress), yesterday, holiday, part, twice, phones, change, doors, later };
-  if (version === 8) return { ...(saved as Progress), weeks, yesterday, holiday, part, twice, phones, change, doors, later };
-  if (version === 7) return { ...(saved as Progress), morning, weeks, yesterday, holiday, part, twice, phones, change, doors, later };
-  const game = { ...migrateToSix(saved, version), morning, weeks, yesterday, holiday, part, twice, phones, change, doors, later };
+  const { morning, weeks, yesterday, holiday, part, twice, phones, change, doors, rollout, later } = newGame;
+  if (version >= 18) return saved as Progress;
+  if (version === 17) return { ...(saved as Progress), rollout };
+  if (version === 16) return { ...(saved as Progress), doors, rollout };
+  if (version === 15) return { ...(saved as Progress), change, doors, rollout };
+  if (version === 14) return { ...(saved as Progress), phones, change, doors, rollout };
+  if (version === 13) return { ...(saved as Progress), twice, phones, change, doors, rollout };
+  if (version === 12) return { ...(saved as Progress), twice, phones, change, doors, rollout, later };
+  if (version === 11) return { ...(saved as Progress), part, twice, phones, change, doors, rollout, later };
+  if (version === 10) return { ...(saved as Progress), holiday, part, twice, phones, change, doors, rollout, later };
+  if (version === 9) return { ...(saved as Progress), yesterday, holiday, part, twice, phones, change, doors, rollout, later };
+  if (version === 8) return { ...(saved as Progress), weeks, yesterday, holiday, part, twice, phones, change, doors, rollout, later };
+  if (version === 7) return { ...(saved as Progress), morning, weeks, yesterday, holiday, part, twice, phones, change, doors, rollout, later };
+  const game = { ...migrateToSix(saved, version), morning, weeks, yesterday, holiday, part, twice, phones, change, doors, rollout, later };
   // Nobody needs a tour of a screen they have already used.
   const known: Readonly<Record<TourId, boolean>> = {
     llm: game.coldAnswer !== null && game.hotAnswer !== null,
@@ -378,6 +394,7 @@ export function migrateGame(saved: unknown, version: number): Progress {
     phones: false,
     change: false,
     doors: false,
+    rollout: false,
   };
   return { ...game, toured: TOURS.filter((id) => known[id]), hints: {} };
 }
@@ -400,7 +417,7 @@ function migrateToSix(saved: unknown, version: number): Progress {
 
 /** Saved in this browser only. */
 export const useGame = create<Progress>()(
-  persist(() => newGame, { name: isVisit ? 'agentopolis-visit' : 'agentopolis', version: 17, migrate: migrateGame }),
+  persist(() => newGame, { name: isVisit ? 'agentopolis-visit' : 'agentopolis', version: 18, migrate: migrateGame }),
 );
 
 export const updateGame = (change: Partial<Progress>) => useGame.setState(change);
@@ -807,4 +824,28 @@ export const decideDoors = (step: DoorsStep) =>
 export const nextDoors = (same: boolean) => {
   if (!same) forgetHints('doors');
   useGame.setState(({ doors }) => ({ doors: { ...doors, run: doors.run + (same ? 0 : 1), steps: [], plan: same ? doors.plan : OPEN_DOORS } }));
+};
+
+export const setRollout = (draft: RolloutDraft) => useGame.setState(({ rollout }) => ({ rollout: { ...rollout, draft } }));
+
+/** Each of the two plans is saved before its weeks pass. The signature in June ends the quarter. */
+export const decideRollout = (step: RolloutStep) =>
+  useGame.setState(({ rollout }) => {
+    const before = playRollout(rollout.run, rollout.steps);
+    const next = applyRollout(before, step);
+    if (next === before) return {};
+    const { finished, best } = rollout;
+    const worth = next.signed && Math.round(resultOfRollout(next)!.worth);
+    return {
+      rollout: {
+        ...rollout, steps: [...rollout.steps, step], draft: step.do === 'early' ? NOTHING_LATER : rollout.draft,
+        finished: finished + (worth === undefined ? 0 : 1), best: worth === undefined ? best : Math.max(best ?? worth, worth),
+      },
+    };
+  });
+
+/** The same quarter once more, or another one. */
+export const nextRollout = (same: boolean) => {
+  if (!same) forgetHints('rollout');
+  useGame.setState(({ rollout }) => ({ rollout: { ...rollout, run: rollout.run + (same ? 0 : 1), steps: [], draft: NOTHING_LATER } }));
 };

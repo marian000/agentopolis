@@ -1,7 +1,7 @@
 # Wireframe: un trimestru
 
 - **Unde se vede:** artefactul comun [Agentopolis wireframes](https://claude.ai/artifact/TBBCVD3iqCWgs9ESmsMLwD), pagina „One quarter”. E privat.
-- **Stare:** wireframe care se poate juca, 28 decembrie 2026. Nimic construit în joc.
+- **Stare:** wireframe care se poate juca, 28 decembrie 2026. Ecranul e construit în joc, cu schimbările din [plan](../plan/one-quarter.md#10-ecranul-construit).
 - **Planul:** [versiunea 10](../plan/one-quarter.md).
 
 Toate cifrele sunt inventate pentru joc.
