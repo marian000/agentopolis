@@ -1,7 +1,7 @@
 # Capitolul 2: un trimestru
 
 - **Data:** 24 decembrie 2026
-- **Stare:** versiunea 5 e construită după [wireframe](../design/wireframe-wrong-part.md) și așteaptă să fie jucată. Restul e propunere.
+- **Stare:** versiunile 5 ([wireframe](../design/wireframe-wrong-part.md)) și 6 ([plan](shared-piece.md)) sunt construite și așteaptă să fie jucate. Restul e propunere.
 - **Se leagă de:** [Orașul, modul infinit](endless-city.md). Versiunile 7 și 10 trec acolo dacă planul lui e aprobat.
 - **Pornește de la:** cererea autorului de a face jocul mai complex și două runde cu Codex (`gpt-6.3-astra`), doar pe idei. Codex a primit planurile, codul, [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners) și [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook).
 - **Ce înlocuiește:** versiunea 5 din [simulator](simulator.md#15-versiunile), care cerea deodată un an întreg, opt clienți, trei drumuri și un model propriu.
@@ -95,7 +95,7 @@ Am încercat toate cele 34 de variante din prima formă a planului, într-un cal
 Fiecare se joacă singură și se poate publica singură.
 
 - [ ] **5. Piesa greșită.** Ce am stricat când am îmbunătățit? Nora, bancul de lucru. *Construită pe 25 decembrie 2026, cu cifrele [din document](../design/wireframe-wrong-part.md#ce-a-ieșit-în-joc).*
-- [ ] **6. O construiești de două ori?** Ce pot împărți doi clienți fără risc? Frank și Nora, piese comune cu versiuni.
+- [ ] **6. O construiești de două ori?** Ce pot împărți doi clienți fără risc? Frank și Nora, piese comune cu versiuni. *Construită pe 28 decembrie 2026 după [plan](shared-piece.md), cu cifrele [din document](../design/wireframe-shared-piece.md#cifrele).*
 - [ ] **7. Sună amândouă telefoanele.** Cine primește următoarea oră? Harbor Hotel, cozi, două necazuri deodată, șase săptămâni.
 - [ ] **8. Schimbarea altcuiva.** Care propunere merită citită și lansată? Sam și agenții care scriu cod.
 - [ ] **9. Cu ușile închise.** Pot lua clientul ăsta cu ce am construit? Willow Vet, date private, drepturi, al doilea furnizor de model.
@@ -138,7 +138,8 @@ Trei ecrane, niciodată deodată: **orașul** (cine are nevoie de tine), **bancu
 | Ideea | Ce încerci cu mâna | Versiunea |
 |---|---|---|
 | Embeddings, căutare hibridă, reranker, output structurat | Schimbi o cifră în descriere și vezi vecinii | 5 |
-| Informația e în context, dar nu e folosită; drepturile unui tool | Muți aceeași pagină; dai drepturi diferite la doi clienți | 6 |
+| Versiuni, setări și drepturile unui tool | Încerci aceeași schimbare la alt client; dai drepturi diferite la doi clienți | 6 |
+| Informația e în context, dar nu e folosită | Muți aceeași pagină | la un client cu multe documente |
 | Cozi, latență, prompt cache | Descoperi că 0,6 secunde câștigate nu repară o coadă de 38 | 7 |
 | Zgomotul din teste | 87 față de 84: deschizi cele 11 cereri care diferă | 8 |
 | Prompt injection, separarea datelor | Urmărești un ordin ascuns până la tool | 9 |

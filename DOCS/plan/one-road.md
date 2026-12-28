@@ -20,7 +20,7 @@
 
 ## 3. Drumul
 
-Unsprezece opriri: cinci episoade din poveste și șase lecții. Lecțiile sunt nivelurile de azi, fără număr pe ecran, fiindcă ordinea lor se schimbă.
+Unsprezece opriri: cinci episoade din poveste și șase lecții. Din 28 decembrie 2026 sunt douăsprezece, cu „O construiești de două ori?” la capăt. Lecțiile sunt nivelurile de azi, fără număr pe ecran, fiindcă ordinea lor se schimbă.
 
 | Nr. | Oprirea | Fel | De ce aici |
 |---:|---|---|---|

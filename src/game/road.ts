@@ -19,6 +19,8 @@ export function isDone(game: Progress, stop: Stop): boolean {
       return game.holiday.finished > 0;
     case 'part':
       return game.part.finished > 0;
+    case 'twice':
+      return game.twice.finished > 0;
     default:
       return isPassed(game, stop.level);
   }

@@ -24,6 +24,7 @@ import type { Claim, Note } from '../levels/morning';
 import { afterWeeks, type Build, type Person, type Pile, type Pledge, type Problem } from '../sim/morning';
 import { apply, isOver, resultOf, type Move } from '../sim/weeks';
 import { apply as applyPart, endOf as endOfPart, type Promise as PartPromise, type Step as PartStep } from '../sim/part';
+import { apply as applyTwice, endOf as endOfTwice, play as playTwice, type Step as TwiceStep } from '../sim/twice';
 import { apply as applyDecision, type Step as HolidayStep, type Trouble } from '../sim/holiday';
 import { apply as applyStep, endOf, type Cause, type Step } from '../sim/yesterday';
 import type { CityDesign } from './city-design';
@@ -190,6 +191,16 @@ export interface PartWork {
   readonly kept: readonly PartPromise[];
 }
 
+/** Build it twice? The box, and the plan of every week. */
+export interface TwiceWork {
+  /** Which season this is. The next one has other suppliers and other changes. */
+  readonly run: number;
+  readonly steps: readonly TwiceStep[];
+  readonly finished: number;
+  /** The most money after six weeks. */
+  readonly best: number | null;
+}
+
 /**
  * Opened with "?visit" in the address, as in the link on a CV. Every level is open and no mission is asked for.
  * A visit has its own save, so it never mixes with the player's real progress.
@@ -222,6 +233,7 @@ export interface Progress {
   readonly yesterday: YesterdayWork;
   readonly holiday: HolidayWork;
   readonly part: PartWork;
+  readonly twice: TwiceWork;
   /** Stops on the road that the player has put off. They come back at the end. */
   readonly later: readonly StopId[];
   /** Tours that the player has finished or closed. They do not start by themselves again. */
@@ -270,6 +282,7 @@ export const newGame: Progress = {
   yesterday: { run: 0, firm: null, steps: [], finished: 0, solved: [] },
   holiday: { run: 0, from: null, steps: [], finished: 0, solved: [] },
   part: { run: 0, steps: [], finished: 0, kept: [] },
+  twice: { run: 0, steps: [], finished: 0, best: null },
   later: [],
   toured: [],
   hints: {},
@@ -282,18 +295,20 @@ export const newGame: Progress = {
  * Version 1 had only two levels, version 2 did not have the days at Frank's, version 3 had no contracts,
  * version 4 had no crisis, no deal and no firm, version 5 had no broken programs, version 6 had no help,
  * version 7 had no morning at Frank's, version 8 had no first four weeks, version 9 had no call in week 5,
- * version 10 had no holiday, version 11 had no wrong part, version 12 had no road.
+ * version 10 had no holiday, version 11 had no wrong part, version 12 had no road,
+ * version 13 had no second client for the same reader.
  */
 export function migrateGame(saved: unknown, version: number): Progress {
-  const { morning, weeks, yesterday, holiday, part, later } = newGame;
-  if (version >= 13) return saved as Progress;
-  if (version === 12) return { ...(saved as Progress), later };
-  if (version === 11) return { ...(saved as Progress), part, later };
-  if (version === 10) return { ...(saved as Progress), holiday, part, later };
-  if (version === 9) return { ...(saved as Progress), yesterday, holiday, part, later };
-  if (version === 8) return { ...(saved as Progress), weeks, yesterday, holiday, part, later };
-  if (version === 7) return { ...(saved as Progress), morning, weeks, yesterday, holiday, part, later };
-  const game = { ...migrateToSix(saved, version), morning, weeks, yesterday, holiday, part, later };
+  const { morning, weeks, yesterday, holiday, part, twice, later } = newGame;
+  if (version >= 14) return saved as Progress;
+  if (version === 13) return { ...(saved as Progress), twice };
+  if (version === 12) return { ...(saved as Progress), twice, later };
+  if (version === 11) return { ...(saved as Progress), part, twice, later };
+  if (version === 10) return { ...(saved as Progress), holiday, part, twice, later };
+  if (version === 9) return { ...(saved as Progress), yesterday, holiday, part, twice, later };
+  if (version === 8) return { ...(saved as Progress), weeks, yesterday, holiday, part, twice, later };
+  if (version === 7) return { ...(saved as Progress), morning, weeks, yesterday, holiday, part, twice, later };
+  const game = { ...migrateToSix(saved, version), morning, weeks, yesterday, holiday, part, twice, later };
   // Nobody needs a tour of a screen they have already used.
   const known: Readonly<Record<TourId, boolean>> = {
     llm: game.coldAnswer !== null && game.hotAnswer !== null,
@@ -309,6 +324,7 @@ export function migrateGame(saved: unknown, version: number): Progress {
     yesterday: false,
     holiday: false,
     part: false,
+    twice: false,
   };
   return { ...game, toured: TOURS.filter((id) => known[id]), hints: {} };
 }
@@ -331,7 +347,7 @@ function migrateToSix(saved: unknown, version: number): Progress {
 
 /** Saved in this browser only. */
 export const useGame = create<Progress>()(
-  persist(() => newGame, { name: isVisit ? 'agentopolis-visit' : 'agentopolis', version: 13, migrate: migrateGame }),
+  persist(() => newGame, { name: isVisit ? 'agentopolis-visit' : 'agentopolis', version: 14, migrate: migrateGame }),
 );
 
 export const updateGame = (change: Partial<Progress>) => useGame.setState(change);
@@ -660,4 +676,20 @@ export const decidePart = (step: PartStep) =>
 export const nextPart = (same: boolean) => {
   if (!same) forgetHints('part');
   useGame.setState(({ part }) => ({ part: { ...part, run: part.run + (same ? 0 : 1), steps: [] } }));
+};
+
+/** One step with the shared reader. Nothing changes if it is not possible. */
+export const decideTwice = (step: TwiceStep) =>
+  useGame.setState(({ twice }) => {
+    const job = applyTwice(playTwice(twice.run, twice.steps), step);
+    if (!job) return {};
+    const result = endOfTwice(job);
+    const { finished, best } = twice;
+    return { twice: { ...twice, steps: [...twice.steps, step], finished: finished + (result ? 1 : 0), best: result ? Math.max(best ?? result.total, result.total) : best } };
+  });
+
+/** The same season once more, or the next one. */
+export const nextTwice = (same: boolean) => {
+  if (!same) forgetHints('twice');
+  useGame.setState(({ twice }) => ({ twice: { ...twice, run: twice.run + (same ? 0 : 1), steps: [] } }));
 };

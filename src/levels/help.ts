@@ -3,7 +3,7 @@ import type { ContractId } from './contracts/contract';
 
 /** Help that the player can ask for. Tours explain the controls of a screen, hints help with one puzzle. */
 
-export const TOURS = ['llm', 'router', 'context', 'library', 'agent', 'evals', 'contract', 'debug', 'morning', 'weeks', 'yesterday', 'holiday', 'part'] as const;
+export const TOURS = ['llm', 'router', 'context', 'library', 'agent', 'evals', 'contract', 'debug', 'morning', 'weeks', 'yesterday', 'holiday', 'part', 'twice'] as const;
 export type TourId = (typeof TOURS)[number];
 
 export interface TourStep {
@@ -105,10 +105,17 @@ export const tours: Readonly<Record<TourId, readonly TourStep[]>> = {
     { at: 'replay', side: 'left', title: 'Better, worse, the same', text: 'Click a request to see every step. Yellow steps have changed. The orange corner means that Nora is repairing.' },
     { at: 'steps', side: 'below', title: 'Go back at any time', text: 'You can look at the returned part again, or read the letter and the promises first.' },
   ],
+  twice: [
+    { at: 'asks', side: 'below', title: 'Somebody asks', text: 'One change every week. Sometimes a letter says what comes next.' },
+    { at: 'build', side: 'right', title: 'What the agent builds', text: 'Each row is one change. First say how the agent builds it. Older changes stay on the list.' },
+    { at: 'shops', side: 'left', title: 'Two shops, two lists', text: 'Here you see the slips of each shop, and what the reader makes of them. Click a line to see why.' },
+    { at: 'try', side: 'below', title: 'Try it first', text: 'This reads the slips of this shop once more with your change. It costs nothing, and nothing goes into the stock.' },
+    { at: 'go', side: 'above', title: 'Let the week begin', text: 'Now the hours are spent, and what you installed stays in the shop. Hours that are left at the end earn $7 each.' },
+  ],
 };
 
 /** Level 6 has two puzzles, because Frank changes his mind in the middle. */
-export type HintId = 'llm' | 'router' | 'context' | 'library' | 'agent' | 'evals' | 'evals-wish' | 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part' | ContractId | BugId;
+export type HintId = 'llm' | 'router' | 'context' | 'library' | 'agent' | 'evals' | 'evals-wish' | 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part' | 'twice' | ContractId | BugId;
 
 export interface Hints {
   /** Where to look. */
@@ -253,6 +260,15 @@ export const hints: Readonly<Record<HintId, Hints>> = {
       all: 'It feels safe. But every part costs hours, and some of them undo what another one does. Which one changed nothing?',
     },
   },
+  twice: {
+    look: 'Try the change of this week at both shops, and open a line that comes out worse. What does this number mean in that shop?',
+    ask: 'A shop that stays behind gets everything with the next version. What has it not got yet, and what would that do to its slips?',
+    not: {
+      blind: 'Both shops on the same version feels tidy. But a line that was right before is wrong now, and somebody repairs it every week.',
+      settings: 'It never breaks anything. But every setting is tested again before each version. How many hours does that leave?',
+      wait: 'It costs no hours. But somebody at the shop writes the same lines by hand, week after week.',
+    },
+  },
   search: {
     look: 'Follow the question about BX-204, then click the buildings on the map. One of them tells you what such a code means to it.',
     ask: 'The right page was found, but never read. Is that a mistake of the model, or of the list it got?',
@@ -359,6 +375,11 @@ export const ideas: Readonly<Partial<Record<HintId, Readonly<Record<string, stri
     nothing: 'Leaving the system as it is',
     large: 'Only a larger model',
     all: 'Everything at once',
+  },
+  twice: {
+    blind: 'A version that breaks what worked at the other shop',
+    settings: 'A setting for everything',
+    wait: 'Doing nothing when somebody asks',
   },
   llm: { mixed: 'A new temperature in the middle of an answer', middle: 'A temperature in between' },
   router: { small: 'Only the small model', large: 'Only the large model', both: 'Both models, without sorting' },

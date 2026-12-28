@@ -32,6 +32,7 @@ import { WeekScreen } from './screens/WeekScreen';
 import { WeeksScreen } from './screens/WeeksScreen';
 import { HolidayScreen } from './screens/HolidayScreen';
 import { PartScreen } from './screens/PartScreen';
+import { TwiceScreen } from './screens/TwiceScreen';
 import { YesterdayScreen } from './screens/YesterdayScreen';
 
 // PixiJS is large, and only the city map needs it.
@@ -50,6 +51,7 @@ const titles: Readonly<Record<string, string>> = {
   '#/yesterday': 'It worked yesterday',
   '#/holiday': 'The holiday',
   '#/part': 'The wrong part',
+  '#/twice': 'Build it twice?',
   '#/quarter': 'The city in 3D: a first look',
   '#/trace': 'Trace one request',
   '#/city': 'Your city',
@@ -118,6 +120,8 @@ export function App() {
         return <HolidayScreen />;
       case '#/part':
         return <PartScreen />;
+      case '#/twice':
+        return <TwiceScreen />;
       case '#/quarter':
         return <QuarterScreen />;
       case '#/codex':

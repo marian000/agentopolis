@@ -4090,3 +4090,305 @@ details[open] > summary {
     padding-inline: max(12px, env(safe-area-inset-left));
   }
 }
+
+/* Build it twice? One reader, two shops */
+.twice-box,
+.twice-week,
+.twice-end {
+  flex: 1;
+  padding: 12px 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 10px 12px;
+}
+.twice-week {
+  grid-template-columns: 440px minmax(0, 1fr);
+}
+.twice-end {
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+  align-items: start;
+}
+.twice-box > div,
+.twice-week > div,
+.twice-end > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.twice .card {
+  width: auto;
+  padding: 10px 16px;
+  border-radius: 20px;
+  gap: 6px;
+}
+.twice p,
+.twice li {
+  font-size: 15px;
+  line-height: 1.35;
+}
+.twice .button {
+  min-height: 46px;
+}
+.twice .plan-card,
+.twice .chips button {
+  min-height: 40px;
+}
+.twice .text-button {
+  min-height: 32px;
+  text-align: left;
+}
+.twice-street {
+  flex: 1 1 220px;
+  min-height: 0;
+  height: 220px;
+  border-radius: 20px;
+  background: #bfd6fa;
+}
+.twice-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.twice-end .twice-pair {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+}
+.twice-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.twice-who .portrait {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+.twice-who > div {
+  flex: 1;
+  min-width: 0;
+}
+.twice-lane .twice-who p span {
+  margin-left: 10px;
+  color: #4a5178;
+}
+.twice-old,
+.twice-lines,
+.twice-log {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+  list-style: none;
+}
+.twice-old li {
+  padding: 3px 10px;
+  border-radius: 10px;
+  background: #f3f5fe;
+  font-size: 14px;
+}
+.twice-old li > span,
+.twice-lines button > span {
+  display: block;
+}
+.twice-slip {
+  overflow: hidden;
+  font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.twice-slip > * {
+  margin-right: 1.2ch;
+}
+.twice-slip i {
+  color: #5b3aa8;
+  font-style: normal;
+}
+.twice-keep > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 262px);
+  align-items: center;
+  gap: 4px 12px;
+}
+.twice-keep p > * {
+  display: block;
+}
+.twice-keep p > span {
+  font-size: 14px;
+}
+.twice-keep .chips button {
+  flex: 1 1 auto;
+}
+.twice-ways > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.twice-asks.nora {
+  background: #e9ddff;
+}
+.twice-asks.frank {
+  background: #ffe1db;
+}
+.twice-asks.letter,
+.twice-letter {
+  background: var(--pale);
+}
+.twice-asks > p > b {
+  display: block;
+}
+.twice-letter {
+  padding: 5px 10px;
+  border-radius: 10px;
+}
+.twice-build > div {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  line-height: 1.2;
+}
+.twice-build .chips {
+  gap: 4px;
+}
+.twice .twice-build .chips button {
+  min-height: 34px;
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+.twice-build .chips small {
+  display: inline;
+  font-weight: 400;
+}
+.twice .twice-build p,
+.twice .twice-last p,
+.twice .twice-go p {
+  font-size: 14px;
+}
+.twice-week > div:last-child > .card {
+  flex: 1;
+}
+.twice .twice-lane {
+  padding: 8px 16px;
+  gap: 5px;
+}
+.twice .twice-lane .chips button {
+  min-height: 34px;
+}
+.twice-lane .text-button {
+  min-height: 24px;
+}
+.twice-lane .button {
+  min-height: 40px;
+  padding: 4px 16px;
+  border-radius: 14px;
+  font-size: 15px;
+}
+.twice-lines {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+.twice-lines button {
+  position: relative;
+  width: 100%;
+  min-height: 42px;
+  padding: 2px 88px 2px 10px;
+  border-radius: 10px;
+  background: #eef1fc;
+  font-size: 14px;
+  line-height: 1.3;
+  text-align: left;
+}
+.twice-lines button:hover,
+.twice-lines [aria-expanded='true'] {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.twice-lines s {
+  text-decoration: none;
+}
+.twice-lines em {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  max-width: 76px;
+  transform: translateY(-50%);
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: right;
+}
+.twice-lines .wrong,
+.twice-lines .still {
+  background: #ffe9b8;
+}
+.twice-lines .fixed {
+  background: #cff3e1;
+}
+.twice-lines .broken {
+  background: #ffd3cc;
+}
+.twice-said {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 16px;
+}
+.twice .twice-said p {
+  flex: 1 1 300px;
+  font-size: 14px;
+}
+.twice-log li {
+  padding-top: 5px;
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr) auto;
+  gap: 0 10px;
+  border-top: 1px solid #d5dbf3;
+}
+.twice-log li > div {
+  grid-row: 1 / 3;
+}
+.twice-log li > div > * {
+  display: block;
+}
+.twice .twice-log :is(p, div > span) {
+  font-size: 14px;
+}
+.twice-log li > p {
+  grid-column: 2;
+}
+.twice-log li > b {
+  grid-area: 1 / 3;
+}
+@media (max-width: 1180px) {
+  .twice-box,
+  .twice-week,
+  .twice-end {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px 16px;
+  }
+}
+@media (max-width: 700px) {
+  .twice-pair,
+  .twice-ways > div,
+  .twice-lines {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .twice-lane .twice-who {
+    flex-wrap: wrap;
+  }
+  .twice-lane .twice-who > div {
+    flex-basis: calc(100% - 60px);
+  }
+  .twice-slip {
+    white-space: normal;
+  }
+  .twice-street {
+    height: auto;
+  }
+  .twice-keep > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

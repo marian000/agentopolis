@@ -170,6 +170,8 @@ function StopState({ game, stop, now }: { game: Progress; stop: Stop; now: Stop 
       return <>Done. Weeks away that went well: {game.holiday.solved.length} of {TROUBLES.length}</>;
     case 'part':
       return <>Done. Promises kept until the end: {game.part.kept.length} of {PROMISES.length}</>;
+    case 'twice':
+      return <>Done. Best: {dollars(game.twice.best ?? 0)} after six weeks</>;
     default: {
       const stars = starsFor(game, stop.level);
       return <>Done. Stars: {stars.filter((star) => star.earned).length} of {stars.length}</>;

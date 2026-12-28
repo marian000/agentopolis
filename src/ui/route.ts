@@ -19,6 +19,7 @@ export type Route =
   | '#/yesterday'
   | '#/holiday'
   | '#/part'
+  | '#/twice'
   | '#/quarter'
   | '#/trace'
   | '#/city'

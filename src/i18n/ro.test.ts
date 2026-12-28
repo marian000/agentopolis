@@ -35,6 +35,8 @@ import { dayText, dealInfo, guestText, holidayStory, recordText, samSays, signs,
 import { everyVersion, play as playPart, endOf as endOfPart, PROMISES as PART_PROMISES, testsOf as partTests } from '../sim/part';
 import { families, newTests, seasons } from '../sim/part-catalog';
 import { crowd, letters, partStory, stopTexts, testsText, versionText } from '../levels/part';
+import { changedText, letterText, lineNote, oldSlips, readingText, shopSays, twiceStory, versionText as twiceVersion, weekTexts, whyText } from '../levels/twice';
+import { apply as applyTwice, askedSoFar, endOf as endOfTwice, judge, linesAt, needs, play as playTwice, seasons as twiceSeasons, startJob, type Goes, type Shape } from '../sim/twice';
 import { allTexts } from './extract';
 import dictionary from './ro';
 import { find, setDictionary } from './translate';
@@ -250,6 +252,41 @@ describe('texts put together by the code', () => {
       }
     });
     expect(unknown(texts)).toEqual([]);
+  });
+
+  it('knows every story of the reader for two shops', () => {
+    const texts = new Set<string>();
+    const add = (...some: readonly string[]) => some.forEach((text) => texts.add(text));
+    twiceSeasons.forEach(({ asked, supplier }, run) => {
+      add(letterText(run), ...Object.values(supplier));
+      for (const shop of SHOPS) {
+        add(`“${shopSays[shop]}”`, ...oldSlips(run, shop).map(({ what }) => what));
+        for (const line of linesAt(run, shop, 3)) {
+          const readings = [{}, { [line.about]: 'rule' as const }].map((has) => judge(shop, has, line));
+          add(line.what, lineNote(line) ?? line.what, ...readings.flatMap(({ got, want, wrong }) => [readingText(got, line), readingText(want, line), whyText(startJob(run), line.about, wrong)]));
+          add(...changedText(readings[0]!.got, readings[1]!.got, line));
+        }
+      }
+      // Every week goes one of a few ways, so all versions, repairs, copies and ends come up.
+      const ways: readonly (readonly [Shape, Goes, Goes])[] = [['rule', 'new', 'new'], ['rule', 'new', 'keep'], ['rule', 'new', 'repair'], ['setting', 'new', 'new'], ['both', 'keep', 'keep'], ['nora', 'keep', 'keep']];
+      for (const split of [true, false]) for (const writes of [true, false]) for (const slips of [true, false]) {
+        let jobs = [playTwice(run, [{ do: 'open', opening: { split, writes, slips, password: false } }])];
+        for (let week = 0; week < asked.length; week++) {
+          jobs = jobs.flatMap((job) => [null, ...ways].flatMap((way) => {
+            const shapes = { ...(split ? {} : job.code), ...(way && { [askedSoFar(job).at(-1)!]: way[0] }) };
+            const next = applyTwice(job, { do: 'week', plan: { shapes, to: { nora: way?.[1] ?? 'keep', frank: way?.[2] ?? 'keep' }, split: false } });
+            return next ? [next] : [];
+          }));
+        }
+        for (const job of jobs) {
+          const { title, text, says, now, think } = twiceStory(job, endOfTwice(job)!);
+          add(title, text, `“${says}”`, now, think, ...SHOPS.flatMap((shop) => [twiceVersion(job, shop), ...job.log.flatMap((log) => weekTexts(log, shop))]));
+        }
+      }
+    });
+    expect(unknown(texts)).toEqual([]);
+    expect(say(readingText(judge('nora', {}, linesAt(0, 'nora', 0)[0]!).got, linesAt(0, 'nora', 0)[0]!))).toBe('4 bucăți, 1450,00 $');
+    expect(needs.nora.pack).toBe(true);
   });
 
   it('knows every story of the holiday', () => {

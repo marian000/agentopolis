@@ -11,6 +11,7 @@ import { quarter } from './quarter';
 import { road } from './road';
 import { same } from './same';
 import { screens } from './screens';
+import { twice } from './twice';
 import { weeks } from './weeks';
 import { words } from './words';
 import { holiday } from './holiday';
@@ -36,5 +37,6 @@ const dictionary: Dictionary = {
   ...words,
   ...yesterday,
   ...holiday,
+  ...twice,
 };
 export default dictionary;

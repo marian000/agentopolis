@@ -4,7 +4,7 @@ import type { PlayableLevel } from '../game/store';
  * The one road through the game: the story of the player's firm, with a lesson wherever the next episode needs one.
  * Only data, so the 3D city can use the same road later.
  */
-export type EpisodeId = 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part';
+export type EpisodeId = 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part' | 'twice';
 export type LessonId = 'llm' | 'router' | 'evals' | 'agents' | 'context' | 'library';
 export type StopId = EpisodeId | LessonId;
 
@@ -96,5 +96,12 @@ export const road: readonly Stop[] = [
     why: 'Nora got a brake pad that does not fit, and your system sent it. Now you know every piece of it. Find out which one failed.',
     action: 'Look at the part',
     learned: 'Every change makes something better and can break something else. Replay the same requests, and open the ones that changed.',
+  },
+  {
+    id: 'twice',
+    title: 'Build it twice?',
+    why: 'At Nora’s, a small reader takes the numbers from every delivery slip. Now Frank wants it too. One reader for both, or one for each?',
+    action: 'Open the box',
+    learned: 'Before you change something, ask who else uses it. A new version brings everything, also what you held back.',
   },
 ];

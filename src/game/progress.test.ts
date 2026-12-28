@@ -3,7 +3,7 @@ import { isDayOpen, isLiveDone, isProjectLink, isWeekOver, starsFor } from './pr
 import { lossOf, partOf } from './live';
 import { exampleMoves } from './yesterday';
 import {
-  acceptCounter, anotherMorning, answerPhone, ask, backToCode, callAgain, chooseBuild, chooseRepair, closeDay, closeMonth, decide, decideCall, decideHoliday, decidePart, decideWeek, goLive, meetAgain, migrateGame, newGame, newWeeks, nextCall, nextHoliday, nextPart, noteSurprise, openBug, openClinic, packBags, planDay, planFirm, playLater, playSnow, prepare, propose, reopenDay, restartFirm,
+  acceptCounter, anotherMorning, answerPhone, ask, backToCode, callAgain, chooseBuild, chooseRepair, closeDay, closeMonth, decide, decideCall, decideHoliday, decidePart, decideTwice, decideWeek, goLive, meetAgain, migrateGame, newGame, newWeeks, nextCall, nextHoliday, nextPart, nextTwice, noteSurprise, openBug, openClinic, packBags, planDay, planFirm, playLater, playSnow, prepare, propose, reopenDay, restartFirm,
   restartWeek, shakeHands, sortCase, sortQuestion, tellFrank, tryAgain, useGame, walkAway, watchedPerson, watchRehearsal, type Progress,
 } from './store';
 
@@ -55,7 +55,9 @@ it('keeps a save from the version with two levels', () => {
   expect(migrateGame({ ...beforePart, toured: ['holiday'] }, 11)).toEqual({ ...newGame, part, toured: ['holiday'] });
   const { later, ...beforeRoad } = newGame;
   expect(migrateGame({ ...beforeRoad, toured: ['part'] }, 12)).toEqual({ ...newGame, later, toured: ['part'] });
-  expect(migrateGame(newGame, 13)).toBe(newGame);
+  const { twice, ...beforeTwice } = newGame;
+  expect(migrateGame({ ...beforeTwice, toured: ['part'] }, 13)).toEqual({ ...newGame, twice, toured: ['part'] });
+  expect(migrateGame(newGame, 14)).toBe(newGame);
 });
 
 it('never asks a visitor for a mission', () => {
@@ -361,4 +363,28 @@ it('plays the wrong part, and keeps which promise was kept', () => {
   decidePart({ do: 'launch', promise: 'quiet' });
   decidePart({ do: 'open' });
   expect(state()).toMatchObject({ run: 1, finished: 2, kept: ['safe'] });
+});
+
+it('plays the reader for two shops, and keeps the best result', () => {
+  useGame.setState(newGame);
+  const state = () => useGame.getState().twice;
+  const wait = { do: 'week', plan: { shapes: {}, to: { nora: 'keep', frank: 'keep' }, split: false } } as const;
+  decideTwice(wait);
+  expect(state().steps).toEqual([]);
+  const open = { do: 'open', opening: { split: true, slips: false, password: false, writes: false } } as const;
+  decideTwice(open);
+  for (const _week of [1, 2, 3]) decideTwice(wait);
+  expect(isLiveDone(useGame.getState(), 'twice')).toBe(false);
+  decideTwice(wait);
+  const { best } = state();
+  expect(best).toBeLessThan(150);
+  expect(state()).toMatchObject({ run: 0, finished: 1 });
+  expect(isLiveDone(useGame.getState(), 'twice')).toBe(true);
+  nextTwice(true);
+  expect(state()).toMatchObject({ run: 0, steps: [], best });
+  decideTwice({ ...open, opening: { ...open.opening, slips: true } });
+  for (const _week of [1, 2, 3, 4]) decideTwice(wait);
+  expect(state()).toMatchObject({ finished: 2, best });
+  nextTwice(false);
+  expect(state()).toMatchObject({ run: 1, steps: [] });
 });

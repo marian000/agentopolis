@@ -2,7 +2,7 @@ import type { PlayableLevel } from '../game/store';
 import type { ContractId } from './contracts/contract';
 import type { Day } from './frank-week';
 
-export type LiveJob = 'incident' | 'deal' | 'firm' | 'debug' | 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part';
+export type LiveJob = 'incident' | 'deal' | 'firm' | 'debug' | 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part' | 'twice';
 
 export interface CodexTerm {
   readonly term: string;
@@ -83,4 +83,7 @@ export const codex: readonly CodexTerm[] = [
   { term: 'Trade-off', live: 'part', explanation: 'Getting more of one thing and less of another. Fewer mistakes can mean more questions, so first decide what matters.' },
   { term: 'Test set', live: 'part', explanation: 'Examples that you replay after every change. Keep some that nobody has seen while building, or you only learn that it knows the old ones.' },
   { term: 'Data drift', live: 'part', explanation: 'The program stays the same, but what goes into it changes: new pages, new words, new customers. Old tests stay green and say nothing about it.' },
+  { term: 'Version', live: 'twice', explanation: 'A program as it was at one moment, with a number. A newer one brings every change since then, also the one that you did not want here.' },
+  { term: 'Backport', live: 'twice', explanation: 'Taking one repair to an older version, without the rest of the new one. Useful, but it has to be done and tested on its own.' },
+  { term: 'Configuration', live: 'twice', explanation: 'Settings that let the same code behave differently for each client. Every setting adds one more case that you have to test.' },
 ];
