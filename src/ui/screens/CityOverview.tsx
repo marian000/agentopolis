@@ -5,6 +5,7 @@ import { canWait, doorOf, enter, isDone, nextStop, putOff } from '../../game/roa
 import { LEVELS, newGame, updateGame, useGame, type Progress } from '../../game/store';
 import { incidentPlace } from '../../levels/incident';
 import { practice, type JobId } from '../../levels/practice';
+import { debugPerson, debugPlace } from '../../levels/debug';
 import { road, type Stop } from '../../levels/road';
 import { noraLook } from '../../levels/weeks';
 import { currentLanguage, tr } from '../../i18n/translate';
@@ -155,6 +156,7 @@ function StopFace({ stop }: { stop: Stop }) {
   if (stop.id === 'holiday') return <Lake />;
   if (stop.id === 'weeks' || stop.id === 'yesterday' || stop.id === 'part') return <Portrait name="Nora" look={noraLook} />;
   if (stop.id === 'phones' || stop.id === 'change') return <Portrait name="Grace" look={incidentPlace.portrait} />;
+  if (stop.id === 'doors') return <Portrait name={debugPerson} look={debugPlace.portrait} />;
   return <img src={frank} alt="" />;
 }
 
@@ -178,6 +180,8 @@ function StopState({ game, stop, now }: { game: Progress; stop: Stop; now: Stop 
       return <>Done. Best: {dollars(game.phones.best ?? 0)} saved in two Fridays</>;
     case 'change':
       return <>Done. Best: {dollars(game.change.best ?? 0)} in one release</>;
+    case 'doors':
+      return <>Done. Best: {dollars(game.doors.best ?? 0)} in one week</>;
     default: {
       const stars = starsFor(game, stop.level);
       return <>Done. Stars: {stars.filter((star) => star.earned).length} of {stars.length}</>;

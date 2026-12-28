@@ -12,6 +12,7 @@ import { road } from './road';
 import { same } from './same';
 import { screens } from './screens';
 import { change } from './change';
+import { doors } from './doors';
 import { phones } from './phones';
 import { twice } from './twice';
 import { weeks } from './weeks';
@@ -42,5 +43,6 @@ const dictionary: Dictionary = {
   ...twice,
   ...phones,
   ...change,
+  ...doors,
 };
 export default dictionary;

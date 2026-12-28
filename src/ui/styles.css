@@ -5158,3 +5158,282 @@ details[open] > summary {
     gap: 0;
   }
 }
+
+/* Behind closed doors: the clinic and its messages on the left, one message on its way on the right, the offer always in sight */
+.doors .over b {
+  color: #ffc9c0;
+}
+.doors-desk {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 20px 12px;
+  display: grid;
+  grid-template-columns: 292px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 12px;
+}
+.doors-desk > * {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.doors-desk .card {
+  position: static;
+  flex: none;
+  padding: 9px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-radius: 16px;
+}
+.doors-desk p,
+.doors-desk li {
+  font-size: 14px;
+}
+.doors-desk .doors-clinic {
+  background: var(--pale);
+}
+.doors-clinic ul,
+.doors-offer ul,
+.doors-kept,
+.doors-places,
+.doors-sentences {
+  display: grid;
+  gap: 5px;
+}
+.doors-jobs button,
+.doors-inbox button {
+  min-height: 40px;
+  padding: 2px 10px;
+  display: grid;
+  align-items: center;
+  gap: 0 8px;
+  border-radius: 12px;
+  background: #f3f5fe;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+}
+.doors-jobs {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.doors-jobs h2 {
+  margin-right: 6px;
+}
+.doors-jobs button {
+  grid-template-columns: 14px auto auto;
+  background: #fff;
+}
+.doors-inbox button {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.doors-jobs i,
+.doors-way i,
+.doors-path i {
+  font-style: normal;
+}
+.doors-desk small {
+  font-size: 13px;
+  font-weight: 400;
+}
+.doors-desk .doors-inbox {
+  gap: 4px;
+}
+.doors-inbox small {
+  grid-row: 2;
+}
+.doors-inbox em {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  padding: 1px 9px;
+  border-radius: 9px;
+  background: #c4f0d3;
+  font-size: 13px;
+  font-style: normal;
+}
+.doors-inbox em.new {
+  background: var(--yellow);
+}
+.doors-inbox em.again {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.doors-way {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) 16px minmax(0, 1fr) 16px minmax(0, 2.1fr);
+  align-items: start;
+  gap: 0 5px;
+}
+.doors-way > i {
+  padding-top: 52px;
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+}
+.doors-way > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 8px;
+}
+.doors-sentences button {
+  width: 100%;
+  min-height: 40px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: #f3f5fe;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: left;
+}
+.doors-sentences button.form {
+  border-left: 5px solid var(--blue);
+}
+.day .doors-sentences button[aria-pressed='true'] {
+  background: var(--yellow);
+  box-shadow: none;
+}
+.doors-door {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.doors-door button {
+  min-height: 40px;
+  padding: 3px 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0 8px;
+  border-radius: 10px;
+  background: var(--mist);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+}
+.doors-door button.now {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.doors-door > div {
+  display: grid;
+  gap: 4px;
+  padding-left: 12px;
+}
+.doors-extra,
+.doors-path {
+  flex: none;
+  padding: 7px 14px;
+  border-radius: 14px;
+}
+.doors-extra {
+  background: var(--pale);
+}
+.doors-path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  background: var(--ink);
+  color: #fff;
+}
+.doors-desk .doors-offer {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.85fr) auto;
+  align-items: center;
+  gap: 8px 20px;
+}
+.doors-offer p:has(small),
+.doors-offer li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  line-height: 1.25;
+}
+.doors-offer small {
+  flex: none;
+  text-align: right;
+}
+.doors-offer small.done {
+  color: #17805a;
+  font-weight: 700;
+}
+.doors-offer .weeks-lines,
+.doors-offer .weeks-lines dd {
+  font-size: 14px;
+}
+.doors-sign {
+  width: 236px;
+  display: grid;
+  gap: 8px;
+}
+.doors-sign .button {
+  padding: 0 18px;
+  white-space: nowrap;
+}
+.doors-sign .row {
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.doors-kept li,
+.doors-places li {
+  padding: 7px 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  border-radius: 12px;
+  background: #f3f5fe;
+}
+.doors-places li {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.doors-kept li.good {
+  background: #c4f0d3;
+}
+.doors-kept li.bad {
+  background: #ffd3cb;
+}
+.doors blockquote {
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--yellow);
+  font-weight: 600;
+}
+@media (min-width: 1000px) {
+  .doors-now {
+    height: calc(100vh - var(--strip));
+    min-height: 560px;
+  }
+  .doors-desk > section,
+  .doors-way {
+    overflow-y: auto;
+  }
+  .doors-way {
+    flex: 1;
+    min-height: 0;
+  }
+}
+@media (max-width: 999px) {
+  .doors-desk,
+  .doors-way,
+  .doors-way > div,
+  .doors-desk .doors-offer {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+  .doors-way > i {
+    padding: 0;
+    transform: rotate(90deg);
+  }
+}

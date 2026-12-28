@@ -2,7 +2,7 @@ import type { PlayableLevel } from '../game/store';
 import type { ContractId } from './contracts/contract';
 import type { Day } from './frank-week';
 
-export type LiveJob = 'incident' | 'deal' | 'firm' | 'debug' | 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part' | 'twice' | 'phones' | 'change';
+export type LiveJob = 'incident' | 'deal' | 'firm' | 'debug' | 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part' | 'twice' | 'phones' | 'change' | 'doors';
 
 export interface CodexTerm {
   readonly term: string;
@@ -92,4 +92,7 @@ export const codex: readonly CodexTerm[] = [
   { term: 'Code review', live: 'change', explanation: 'Somebody other than the author reads a change before it goes live. It shows what the code does, but not how a model will behave.' },
   { term: 'Integration test', live: 'change', explanation: 'A test of several parts working together. Each of them can be right alone and still break something with the others.' },
   { term: 'Sample size', live: 'change', explanation: 'How many examples a result stands on. When two models differ on only a few of them, the better score can be luck.' },
+  { term: 'Data minimization', live: 'doors', explanation: 'Collecting, keeping and passing on only what the work needs. The less there is, the less can get out.' },
+  { term: 'Access control', live: 'doors', explanation: 'Rules in the code that say who may see or change what. Two people can open the same file and see different parts of it.' },
+  { term: 'Data retention', live: 'doors', explanation: 'How long data is kept, and where. Deleting one file does not delete the copies in backups, logs and other companies.' },
 ];

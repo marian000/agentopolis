@@ -156,6 +156,8 @@ export const same: readonly string[] = [
   'Abe', 'Bea', 'Cal', 'Dee', 'Eli', 'Fay', 'Gil', 'Hal', 'Ina', 'Jon',
   // The guests on the evening with five changes
   'Ava Reed', 'Ben Cole', 'Cora Diaz', 'Dan Frost', 'Ella Hunt', 'Finn Gray', 'Gina Park', 'Hugo West', 'Iris Lane', 'Jack Moss',
+  // The animals and people at the clinic with closed doors
+  'Nala', 'June', 'Kiki', 'Toby', 'Bella', 'Cleo', 'Lake Lab', 'Omar', 'Ben', 'Dana',
   // The papers on the Friday with two phones
   'BP-41', 'TU-27', 'oil filter;OF-20;17.00;12', 'oil filter;OF-20;12;17.00',
 ];

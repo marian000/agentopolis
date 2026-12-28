@@ -3,7 +3,7 @@ import type { ContractId } from './contracts/contract';
 
 /** Help that the player can ask for. Tours explain the controls of a screen, hints help with one puzzle. */
 
-export const TOURS = ['llm', 'router', 'context', 'library', 'agent', 'evals', 'contract', 'debug', 'morning', 'weeks', 'yesterday', 'holiday', 'part', 'twice', 'phones', 'change'] as const;
+export const TOURS = ['llm', 'router', 'context', 'library', 'agent', 'evals', 'contract', 'debug', 'morning', 'weeks', 'yesterday', 'holiday', 'part', 'twice', 'phones', 'change', 'doors'] as const;
 export type TourId = (typeof TOURS)[number];
 
 export interface TourStep {
@@ -125,10 +125,17 @@ export const tours: Readonly<Record<TourId, readonly TourStep[]>> = {
     { at: 'time', side: 'below', title: 'Three half hours', text: 'Reading a change, adding a test, a replay or more requests at Nora’s: each of them takes one.' },
     { at: 'sign', side: 'above', title: 'One signature', text: 'It sends the whole release to the clients and ends the evening. After that you can check nothing more.' },
   ],
+  doors: [
+    { at: 'inbox', side: 'right', title: 'Messages from last week', text: 'Each line is one kind of message. Open another one. “Look again” means that it now ends differently from when you followed it.', until: 'opened' },
+    { at: 'way', side: 'below', title: 'Monday to Thursday', text: 'Here you see what the file, the insurer and the reply get. The four boxes with an arrow are doors: each one says what may pass, and the message is played again at once.' },
+    { at: 'path', side: 'above', title: 'One sentence', text: 'Press a sentence in one of the white cards. This line says where it goes, and where it stops.' },
+    { at: 'jobs', side: 'below', title: 'What you take on', text: 'You can leave work with Hannah. Every job and most doors take hours, and you have nine.' },
+    { at: 'offer', side: 'above', title: 'Three promises', text: 'They count for the whole week. On the left you see how many kinds of messages you have followed. You can sign, or say no.' },
+  ],
 };
 
 /** Level 6 has two puzzles, because Frank changes his mind in the middle. */
-export type HintId = 'llm' | 'router' | 'context' | 'library' | 'agent' | 'evals' | 'evals-wish' | 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part' | 'twice' | 'phones' | 'change' | ContractId | BugId;
+export type HintId = 'llm' | 'router' | 'context' | 'library' | 'agent' | 'evals' | 'evals-wish' | 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part' | 'twice' | 'phones' | 'change' | 'doors' | ContractId | BugId;
 
 export interface Hints {
   /** Where to look. */
@@ -299,6 +306,16 @@ export const hints: Readonly<Record<HintId, Hints>> = {
       nothing: 'Nobody gets hurt, and nobody is helped. Is there really nothing here that you would put your name under?',
     },
   },
+  doors: {
+    look: 'Open a message with a claim and one without. Press each sentence, and the dark line says who gets it in the end.',
+    ask: 'What does each reader need for their work, and what else do they learn from the same sentence?',
+    not: {
+      every: 'It takes no hours. But people also ask about animals that are not theirs. What would they read then?',
+      sort: 'One sentence can be about the animal and about something else too. And what does Hannah still need from the rest?',
+      thin: 'It keeps the secret, but the insurer wants to know why it should pay. Who answers when it writes back?',
+      walls: 'It feels safe, but every guard costs time or holds back something useful. What does the last one still stop, when the others are there?',
+    },
+  },
   search: {
     look: 'Follow the question about BX-204, then click the buildings on the map. One of them tells you what such a code means to it.',
     ask: 'The right page was found, but never read. Is that a mistake of the model, or of the list it got?',
@@ -419,6 +436,12 @@ export const ideas: Readonly<Partial<Record<HintId, Readonly<Record<string, stri
   change: {
     blind: 'Signing without a single check',
     nothing: 'Releasing nothing',
+  },
+  doors: {
+    every: 'Every file for every question',
+    sort: 'Filing only the sentences about the animal',
+    thin: 'A claim with only the result and the treatment',
+    walls: 'All three jobs, with a guard at every door',
   },
   llm: { mixed: 'A new temperature in the middle of an answer', middle: 'A temperature in between' },
   router: { small: 'Only the small model', large: 'Only the large model', both: 'Both models, without sorting' },

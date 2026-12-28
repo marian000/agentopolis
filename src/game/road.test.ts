@@ -67,10 +67,10 @@ describe('the road', () => {
 
   it('leads somebody who had finished the shorter road to the new stop', () => {
     for (const stop of road.slice(0, -1)) finish(stop);
-    const { change: _change, ...old } = game();
-    useGame.setState(migrateGame(old, 15), true);
-    expect(nextStop(game())!.id).toBe('change');
-    expect(doorOf(game(), nextStop(game())!)).toBe('#/change');
+    const { doors: _doors, ...old } = game();
+    useGame.setState(migrateGame(old, 16), true);
+    expect(nextStop(game())!.id).toBe('doors');
+    expect(doorOf(game(), nextStop(game())!)).toBe('#/doors');
   });
 
   it('goes on after a bad morning too', () => {

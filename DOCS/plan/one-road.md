@@ -20,7 +20,7 @@
 
 ## 3. Drumul
 
-Unsprezece opriri: cinci episoade din poveste și șase lecții. Din 28 decembrie 2026 sunt paisprezece, cu „O construiești de două ori?”, „Sună amândouă telefoanele” și „Schimbarea altcuiva” la capăt. Lecțiile sunt nivelurile de azi, fără număr pe ecran, fiindcă ordinea lor se schimbă.
+Unsprezece opriri: cinci episoade din poveste și șase lecții. Din 28 decembrie 2026 sunt cincisprezece, cu „O construiești de două ori?”, „Sună amândouă telefoanele”, „Schimbarea altcuiva” și „Cu ușile închise” la capăt. Lecțiile sunt nivelurile de azi, fără număr pe ecran, fiindcă ordinea lor se schimbă.
 
 | Nr. | Oprirea | Fel | De ce aici |
 |---:|---|---|---|
@@ -38,6 +38,7 @@ Unsprezece opriri: cinci episoade din poveste și șase lecții. Din 28 decembri
 | 12 | O construiești de două ori? | Poveste | Frank vrea ce ai construit la Nora |
 | 13 | Sună amândouă telefoanele | Poveste | Trei clienți, patru ore: cine așteaptă? |
 | 14 | Schimbarea altcuiva | Poveste | Agenții au scris codul: ce te convinge să-l lansezi? |
+| 15 | Cu ușile închise | Poveste | Cine află o propoziție privată, și cine chiar are nevoie de ea? |
 
 ## 4. Antrenamentul
 

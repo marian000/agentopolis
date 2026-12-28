@@ -77,3 +77,6 @@ Cele 70 de cartonașe, cu textul exact din joc. Un termen se deblochează la niv
 | Code review | Someone else’s change | Somebody other than the author reads a change before it goes live. It shows what the code does, but not how a model will behave. |
 | Integration test | Someone else’s change | A test of several parts working together. Each of them can be right alone and still break something with the others. |
 | Sample size | Someone else’s change | How many examples a result stands on. When two models differ on only a few of them, the better score can be luck. |
+| Data minimization | Behind closed doors | Collecting, keeping and passing on only what the work needs. The less there is, the less can get out. |
+| Access control | Behind closed doors | Rules in the code that say who may see or change what. Two people can open the same file and see different parts of it. |
+| Data retention | Behind closed doors | How long data is kept, and where. Deleting one file does not delete the copies in backups, logs and other companies. |

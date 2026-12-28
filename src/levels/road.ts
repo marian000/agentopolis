@@ -4,7 +4,7 @@ import type { PlayableLevel } from '../game/store';
  * The one road through the game: the story of the player's firm, with a lesson wherever the next episode needs one.
  * Only data, so the 3D city can use the same road later.
  */
-export type EpisodeId = 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part' | 'twice' | 'phones' | 'change';
+export type EpisodeId = 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part' | 'twice' | 'phones' | 'change' | 'doors';
 export type LessonId = 'llm' | 'router' | 'evals' | 'agents' | 'context' | 'library';
 export type StopId = EpisodeId | LessonId;
 
@@ -117,5 +117,12 @@ export const road: readonly Stop[] = [
     why: 'Sam’s agents have written five changes, and every test is green. One release tonight, with your name under it. What would convince you?',
     action: 'Read the changes',
     learned: 'A change can be right alone and wrong with others. Try the whole release, with the messages that will really come.',
+  },
+  {
+    id: 'doors',
+    title: 'Behind closed doors',
+    why: 'Hannah’s clinic wants help with its mails, its lab letters and its claims, and every file in it is private. Can you take this client?',
+    action: 'Follow a message',
+    learned: 'Somebody may be allowed to read a file and still learn too much from it. Ask what each reader needs, and who has a copy.',
   },
 ];

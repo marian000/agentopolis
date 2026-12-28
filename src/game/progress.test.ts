@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { bestPlan, clinicOf, seasonOf, START } from '../sim/doors';
 import { isDayOpen, isLiveDone, isProjectLink, isWeekOver, starsFor } from './progress';
 import { lossOf, partOf } from './live';
 import { exampleMoves } from './yesterday';
 import {
-  acceptCounter, anotherMorning, answerPhone, ask, askHint, backToCode, callAgain, chooseBuild, chooseRepair, closeDay, closeMonth, decide, decideCall, decideChange, decideHoliday, decidePart, decidePhones, decideTwice, decideWeek, goLive, meetAgain, migrateGame, newGame, newWeeks, nextCall, nextChange, nextHoliday, nextPart, nextPhones, nextTwice, noteSurprise, openBug, openClinic, openPaper, packBags, planDay, planFirm, playLater, playSnow, prepare, propose, reopenDay, restartFirm,
+  acceptCounter, anotherMorning, answerPhone, ask, askHint, backToCode, callAgain, chooseBuild, chooseRepair, closeDay, closeMonth, decide, decideCall, decideChange, decideDoors, decideHoliday, decidePart, decidePhones, decideTwice, decideWeek, goLive, meetAgain, migrateGame, newGame, newWeeks, nextCall, nextChange, nextDoors, nextHoliday, nextPart, nextPhones, nextTwice, setDoors, noteSurprise, openBug, openClinic, openPaper, packBags, planDay, planFirm, playLater, playSnow, prepare, propose, reopenDay, restartFirm,
   restartWeek, shakeHands, sortCase, sortQuestion, tellFrank, tryAgain, useGame, walkAway, watchedPerson, watchRehearsal, type Progress,
 } from './store';
 
@@ -59,9 +60,11 @@ it('keeps a save from the version with two levels', () => {
   expect(migrateGame({ ...beforeTwice, toured: ['part'] }, 13)).toEqual({ ...newGame, twice, toured: ['part'] });
   const { phones, ...beforePhones } = newGame;
   expect(migrateGame({ ...beforePhones, toured: ['twice'] }, 14)).toEqual({ ...newGame, phones, toured: ['twice'] });
-  const { change, ...beforeChange } = newGame;
+  const { doors, ...beforeDoors } = newGame;
+  const { change, ...beforeChange } = beforeDoors;
   expect(migrateGame({ ...beforeChange, toured: ['phones'] }, 15)).toEqual({ ...newGame, change, toured: ['phones'] });
-  expect(migrateGame(newGame, 16)).toBe(newGame);
+  expect(migrateGame({ ...beforeDoors, toured: ['change'] }, 16)).toEqual({ ...newGame, doors, toured: ['change'] });
+  expect(migrateGame(newGame, 17)).toBe(newGame);
 });
 
 it('never asks a visitor for a mission', () => {
@@ -446,4 +449,35 @@ it('plays the evening with five changes, and keeps the best one', () => {
   nextChange(false);
   expect(useGame.getState().hints.change?.open).toBe(0);
   expect(state()).toMatchObject({ run: 1, steps: [] });
+});
+
+it('plays the clinic with closed doors, and keeps the best week', () => {
+  useGame.setState(newGame);
+  const state = () => useGame.getState().doors;
+  decideDoors({ do: 'look', kind: 'trip', plan: START });
+  // The same message with the same doors shows nothing new.
+  decideDoors({ do: 'look', kind: 'trip', plan: START });
+  expect(state().steps).toHaveLength(1);
+  decideDoors({ do: 'sign', plan: { ...START, jobs: [] } });
+  expect(state()).toMatchObject({ finished: 0, best: null });
+  const { plan, money } = bestPlan(clinicOf(seasonOf(0)))!;
+  decideDoors({ do: 'sign', plan });
+  expect(state()).toMatchObject({ finished: 1, best: money });
+  expect(isLiveDone(useGame.getState(), 'doors')).toBe(true);
+  // A signature cannot be taken back.
+  decideDoors({ do: 'refuse' });
+  expect(state().finished).toBe(1);
+  askHint('doors', []);
+  // The doors are kept, also when no message has shown the change, and the same clinic starts with them.
+  setDoors(plan);
+  nextDoors(true);
+  expect(state()).toMatchObject({ run: 0, steps: [], plan, best: money });
+  expect(useGame.getState().hints.doors?.open).toBe(1);
+  decideDoors({ do: 'sign', plan: START });
+  expect(state()).toMatchObject({ finished: 2, best: money });
+  nextDoors(false);
+  expect(state()).toMatchObject({ run: 1, steps: [], plan: START });
+  expect(useGame.getState().hints.doors?.open).toBe(0);
+  decideDoors({ do: 'refuse' });
+  expect(state()).toMatchObject({ finished: 3, best: money });
 });

@@ -41,6 +41,9 @@ import { apply as applyPhones, CLOSING, clientOf, clockOf as phonesClock, endOf 
 import { rowsOf } from '../game/change';
 import { boxText, eveningStory, happenedTexts, hindsight, mailText, numbers, reasonTexts, rowText, timeLeft, tomorrowText, triedText } from '../levels/change';
 import { bestRelease, boxCounts, CHANGES, dayCounts, eveningOf, everyRelease, outcomeOf as outcomeOfChange, play as playChange, reasonsFor, replayed as replayedChange } from '../sim/change';
+import { nameOf, wantedOf, wayOf } from '../game/doors';
+import * as doors from '../levels/doors';
+import { asksOf, clinicOf as vetClinic, endOf as endOfDoors, everyPlan as everyDoors, everySeason as everyClinic, offerOf as offerOfDoors, pilesOf, play as playDoors, PROMISES as DOOR_PROMISES, seasonOf as vetSeason, trace } from '../sim/doors';
 import { changedText, letterText, lineNote, oldSlips, readingText, shopSays, twiceStory, versionText as twiceVersion, weekTexts, whyText } from '../levels/twice';
 import { apply as applyTwice, askedSoFar, endOf as endOfTwice, judge, linesAt, needs, play as playTwice, seasons as twiceSeasons, startJob, type Goes, type Shape } from '../sim/twice';
 import { allTexts } from './extract';
@@ -336,6 +339,40 @@ describe('texts put together by the code', () => {
     expect(unknown(texts)).toEqual([]);
     expect(say(readingText(judge('nora', {}, linesAt(0, 'nora', 0)[0]!).got, linesAt(0, 'nora', 0)[0]!))).toBe('4 bucăți, 1450,00 $');
     expect(needs.nora.pack).toBe(true);
+  });
+
+  it('knows every sentence and every story of the clinic with closed doors', () => {
+    const texts = new Set<string>();
+    const add = (...some: readonly (string | undefined)[]) => some.forEach((text) => text && texts.add(text));
+    for (const season of everyClinic) add(...doors.clinicTexts(season));
+    for (let run = 0; run < 40; run++) {
+      const season = vetSeason(run);
+      const clinic = vetClinic(season);
+      for (const [i, plan] of everyDoors.entries()) {
+        for (const { kind, count, claims, animal } of pilesOf(clinic)) {
+          const { file, claim, reply } = trace(plan, animal);
+          add(doors.fromText(kind), doors.pileText(count, claims), doors.who[kind].title, doors.claimNote(plan, season, animal.claim, kind), doors.replyNote(plan, reply, animal.mail !== undefined));
+          for (const one of [...file, ...(claim ?? []), ...(reply ?? [])]) add(doors.sentenceText(kind, one), ...doors.wayTexts(wayOf(plan, animal, nameOf(one)), kind));
+          add(...asksOf(plan, animal, trace(plan, animal)).map((ask) => doors.askText(ask, kind)));
+        }
+        const offer = offerOfDoors(plan, clinic);
+        if (offer.obstacle) add(doors.obstacleText(offer.obstacle, offer, season));
+        // One plan in five is played to its end, and another one in every clinic.
+        if (offer.obstacle || (i + run) % 5) continue;
+        const ending = endOfDoors(playDoors(run, [{ do: 'sign', plan }]))!;
+        const { title, says, hindsight } = doors.doorsStory(ending);
+        add(title, `“${says}”`, hindsight, ...doors.weekTexts(ending).flatMap((one) => [one.title, one.text]));
+      }
+      for (const signed of ['refused', everyDoors[0]!] as const) {
+        const { kind, sentence } = wantedOf(run, signed);
+        add(doors.wantedText(kind), doors.sentenceText(kind, sentence));
+      }
+      const { title, says, hindsight } = doors.doorsStory(endOfDoors(playDoors(run, [{ do: 'refuse' }]))!);
+      add(title, `“${says}”`, hindsight);
+    }
+    for (let all = 0; all <= 11; all++) for (let left = 0; left <= all; left++) add(doors.followedText({ all, left }));
+    expect(DOOR_PROMISES.map((promise) => doors.promiseNames[promise]).filter((text) => !find(text).known)).toEqual([]);
+    expect(unknown(texts)).toEqual([]);
   });
 
   it('knows every story of the evening with five changes', () => {
