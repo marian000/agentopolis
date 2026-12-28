@@ -1,6 +1,6 @@
 # AI Codex: glosarul din joc
 
-Cele 50 de cartonașe, cu textul exact din joc. Un termen se deblochează la nivelul lui la sfârșitul zilei lui la Frank, după contractul lui sau după lucrarea lui pas cu pas, dar poate fi citit oricând.
+Cele 70 de cartonașe, cu textul exact din joc. Un termen se deblochează la nivelul lui, la sfârșitul zilei lui la Frank, după contractul lui sau după lucrarea lui pas cu pas, dar poate fi citit oricând.
 
 | Termen | Nivel sau zi | Explicația din joc |
 |---|---|---|
@@ -68,3 +68,9 @@ Cele 50 de cartonașe, cu textul exact din joc. Un termen se deblochează la niv
 | Trade-off | The wrong part | Getting more of one thing and less of another. Fewer mistakes can mean more questions, so first decide what matters. |
 | Test set | The wrong part | Examples that you replay after every change. Keep some that nobody has seen while building, or you only learn that it knows the old ones. |
 | Data drift | The wrong part | The program stays the same, but what goes into it changes: new pages, new words, new customers. Old tests stay green and say nothing about it. |
+| Version | Build it twice? | A program as it was at one moment, with a number. A newer one brings every change since then, also the one that you did not want here. |
+| Backport | Build it twice? | Taking one repair to an older version, without the rest of the new one. Useful, but it has to be done and tested on its own. |
+| Configuration | Build it twice? | Settings that let the same code behave differently for each client. Every setting adds one more case that you have to test. |
+| Bottleneck | Both phones ring | The slowest step, where everything has to wait. Making another step faster changes nothing for the person in line. |
+| Prompt caching | Both phones ring | The model remembers the beginning of a prompt that stays the same, so it does not have to read it again. Reading gets faster and cheaper, writing does not. |
+| Workaround | Both phones ring | A quick way around a problem that does not remove it. It buys time today, and somebody has to remember that the real repair is still to come. |

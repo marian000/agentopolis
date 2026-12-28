@@ -2,6 +2,7 @@ import {
   BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, DynamicDrawUsage, HemisphereLight, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh,
   MeshStandardMaterial, NeutralToneMapping, BasicShadowMap, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Quaternion, Raycaster, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer, Box3, type Material,
 } from 'three';
+import { guestSpot, MOST_GUESTS, truckAt, type Waiter } from '../phones';
 import { boats, cypresses, guests, lampposts, parkedBikes, quarter, trees, type Planted } from './ground';
 import { DOOR, GARAGE_DOORS } from './houses';
 import { lightAt } from './light';
@@ -25,8 +26,16 @@ export interface LabelSpot {
   readonly y: number;
   readonly isVisible: boolean;
 }
+/** A Friday with work on it. The clock then shows the time of the job, while people and cars go on moving. */
+export interface Work {
+  readonly hour: number;
+  readonly waiters: readonly Waiter[];
+  readonly isTruckGone: boolean;
+}
 interface Options {
   readonly signs: Readonly<Partial<Record<PlaceId, string>>>;
+  /** With work, the whole view shows the street in front of the three clients. */
+  readonly work?: Work;
   readonly isStill: boolean;
   /** Drawn on a phone: lighter shadows. */
   readonly isTouch: boolean;
@@ -41,6 +50,7 @@ const SPACING = { x: ISLAND.east - ISLAND.west + 9, z: ISLAND.south - ISLAND.nor
 export const bigCity = { buildings: COPIES * PLACES.length, movers: COPIES * (WALKERS + CARS) } as const;
 
 const COATS = ['#e8573f', '#2b50f2', '#ffd02e', '#17a673', '#f7efe2', '#7a4bd6', '#ff9ac0', '#3a3f63', '#46b3c9', '#f08a3c'];
+const WAITER_COLORS: Readonly<Record<Waiter, string>> = { unknown: '#5f79c9', model: '#ffffff', desk: '#7a4bd6' };
 /** Which vehicle each of the cars is, and its colour. */
 const VEHICLES = [
   ['car', '#e8573f'], ['van', '#f7efe2'], ['cyclist', '#2b50f2'], ['car', '#46b3c9'], ['bus', '#ffd02e'], ['car', '#f7efe2'],
@@ -50,6 +60,7 @@ type Vehicle = (typeof VEHICLES)[number][0];
 
 const LIMITS = { near: 26, far: 150, low: 0.42, high: 1.12, turn: 1.05 } as const;
 const START = { x: -5, y: 2.5, z: -4, distance: 110, turn: 0.42, tilt: 0.62 } as const;
+const STREET = { x: -3.2, y: 6.6, z: 2, distance: 70, turn: 0.2, tilt: 0.56 } as const;
 const UP = new Vector3(0, 1, 0);
 
 /** Draws the quarter with three.js. Knows nothing about React or the rules of the game. */
@@ -70,6 +81,8 @@ export class QuarterView {
   readonly #vehicles: Record<Vehicle, InstancedMesh>;
   readonly #beams: InstancedMesh;
   readonly #doors: InstancedMesh;
+  readonly #line: InstancedMesh | null = null;
+  readonly #truck: InstancedMesh | null = null;
   readonly #boats: InstancedMesh;
   readonly #letter: Mesh;
   readonly #letterGlow: InstancedMesh;
@@ -87,6 +100,9 @@ export class QuarterView {
   #time = timeAt(9.4);
   #speed = 1;
   #request: number | null = null;
+  #work: Work | null = null;
+  /** Seconds since Nora's truck began to leave. */
+  #left = 0;
   /** Showing the whole quarter: then a turned phone gets a new view that fits. */
   #isHome = true;
   #isBig = false;
@@ -125,7 +141,8 @@ export class QuarterView {
 
     const ground = quarter();
     this.#fixed(ground.build(), this.#solid, [{ x: 0, z: 0, size: 1, turn: 0 }]);
-    this.#fixed(tree().build(), this.#solid, trees);
+    // With work on it, no tree may hide the line in front of the hotel.
+    this.#fixed(tree().build(), this.#solid, options.work ? trees.filter(({ x, z }) => z < 14 || x < -20 || x > 14) : trees);
     this.#fixed(cypress().build(), this.#solid, cypresses);
     this.#fixed(lamppost().build(), this.#solid, lampposts.map(([x, z]) => ({ x, z, size: 1, turn: 0 })));
     const bikes = this.#fixed(bike().build(), this.#tinted, parkedBikes.map(({ x, z, turn }) => ({ x, z, size: 1, turn })));
@@ -168,6 +185,15 @@ export class QuarterView {
     for (let i = 1; i < 6; i++) door.box(-DOOR.width / 2, -DOOR.height + i * 0.55 - 0.03, 0.08, DOOR.width / 2, -DOOR.height + i * 0.55 + 0.03, 0.12, { color: '#25667f', kind: PLANKS });
     this.#doors = this.#moving(door.build(), COPIES * GARAGE_DOORS.length, this.#solid);
 
+    if (options.work) {
+      this.#line = this.#moving(person().build(), MOST_GUESTS);
+      this.#tint(this.#line, () => WAITER_COLORS.unknown);
+      this.#truck = this.#moving(van().build(), 1);
+      this.#tint(this.#truck, () => '#e2503c');
+      this.setWork(options.work);
+      if (options.work.isTruckGone) this.#left = Infinity;
+    }
+
     this.#letter = new Mesh(letter().build(), this.#solid);
     this.#letterGlow = new InstancedMesh(plane, glowMaterial(false), 1);
     this.#letterGlow.frustumCulled = false;
@@ -204,6 +230,14 @@ export class QuarterView {
   setSpeed(speed: number): void {
     this.#speed = speed;
   }
+  setWork(work: Work): void {
+    this.#work = work;
+    if (!work.isTruckGone) this.#left = 0;
+    const tint = this.#line!.geometry.getAttribute('tint') as InstancedBufferAttribute;
+    const one = new Color();
+    work.waiters.slice(0, MOST_GUESTS).forEach((waiter, i) => one.set(WAITER_COLORS[waiter]).toArray(tint.array, i * 3));
+    tint.needsUpdate = true;
+  }
   setHour(hour: number): void {
     this.#time = timeAt(hour, this.#time);
     this.#newsAt = 0;
@@ -234,7 +268,8 @@ export class QuarterView {
   home(): void {
     this.#request = null;
     this.#isHome = true;
-    Object.assign(this.#wanted, START, { distance: START.distance * this.#narrow });
+    const from = this.#work ? STREET : START;
+    Object.assign(this.#wanted, from, { distance: from.distance * this.#narrow * (this.#work && this.#height < 440 ? 1.14 : 1) });
   }
   /** 1 on a wide screen, more on a phone held upright, which must step back to see as much. */
   get #narrow(): number {
@@ -495,10 +530,11 @@ export class QuarterView {
   #step(seconds: number): void {
     this.#time += seconds * this.#speed;
     if (this.#request !== null) this.#request += seconds * (this.#speed === 0 && !this.#options.isStill ? 0 : 1);
-    const hour = hourAt(this.#time);
+    if (this.#work?.isTruckGone) this.#left += this.#options.isStill ? Infinity : seconds;
+    const hour = this.#work?.hour ?? hourAt(this.#time);
     this.#moveCamera(seconds);
     this.#shine(hour);
-    this.#moveThings();
+    this.#moveThings(hour);
   }
 
   #moveCamera(seconds: number): void {
@@ -549,7 +585,7 @@ export class QuarterView {
     water.uniforms['uReach']!.value = this.#isBig ? 420 : 190;
   }
 
-  #moveThings(): void {
+  #moveThings(hour: number): void {
     const time = this.#time;
     const copies = this.#isBig ? COPIES : 1;
     const counts: Record<Vehicle, number> = { car: 0, van: 0, bus: 0, cyclist: 0 };
@@ -559,18 +595,19 @@ export class QuarterView {
       // Every quarter of the big city is at another moment of the walk.
       const own = time + c * 37;
       const step = (at: Mover, bob: number) => this.#put(this.#people, person++, ox + at.x, bob, oz + at.z, at.angle, at.there || 0.0001);
-      for (let i = 0; i < WALKERS; i++) step(walkerAt(i, own), Math.abs(Math.sin(own * 5 + i * 1.7)) * 0.09);
-      for (let i = 0; i < MOST_WAITING; i++) step(waiterAt(i, time), 0);
+      for (let i = 0; i < WALKERS; i++) step(walkerAt(i, own, this.#work ? hour : undefined), Math.abs(Math.sin(own * 5 + i * 1.7)) * 0.09);
+      // Nora's own line would mix with the one from the hotel.
+      for (let i = 0; i < (this.#work ? 0 : MOST_WAITING); i++) step(waiterAt(i, time), 0);
       for (let i = 0; i < CARS; i++) {
         const [kind] = VEHICLES[i]!;
-        const at = carAt(i, own);
+        const at = carAt(i, own, this.#work ? hour : undefined);
         const size = at.there || 0.0001;
         this.#put(this.#vehicles[kind], counts[kind]++, ox + at.x, 0.04, oz + at.z, at.angle, size);
         const reach = kind === 'cyclist' ? 1.6 : 3.4;
         this.#put(this.#beams, c * CARS + i, ox + at.x + Math.cos(at.angle) * reach, 0.12, oz + at.z + Math.sin(at.angle) * reach, at.angle, size * (kind === 'cyclist' ? 1.3 : 2.7));
       }
       const { frank } = places;
-      GARAGE_DOORS.forEach((at, i) => this.#put(this.#doors, c * 3 + i, ox + frank.x + at, DOOR.height + 0.08, oz + frank.z + frank.depth - 0.22, 0, 1, Math.max(0.03, 1 - doorAt(i, own))));
+      GARAGE_DOORS.forEach((at, i) => this.#put(this.#doors, c * 3 + i, ox + frank.x + at, DOOR.height + 0.08, oz + frank.z + frank.depth - 0.22, 0, 1, Math.max(0.03, 1 - doorAt(i, own, this.#work ? hour : undefined))));
       boats.forEach(({ x, z, turn }, i) => this.#put(this.#boats, c * boats.length + i, ox + x, -1.32 + Math.sin(time * 0.9 + i * 2) * 0.09, oz + z, turn + Math.sin(time * 0.5 + i) * 0.025, 1));
     }
     this.#people.count = person;
@@ -579,6 +616,18 @@ export class QuarterView {
     this.#doors.count = copies * GARAGE_DOORS.length;
     this.#boats.count = copies * boats.length;
     for (const mesh of [this.#people, ...Object.values(this.#vehicles), this.#beams, this.#doors, this.#boats]) mesh.instanceMatrix.needsUpdate = true;
+
+    if (this.#work && this.#line && this.#truck) {
+      const count = Math.min(MOST_GUESTS, this.#work.waiters.length);
+      for (let i = 0; i < count; i++) {
+        const { x, z, angle } = guestSpot(i);
+        this.#put(this.#line, i, x, 0, z, angle, 1);
+      }
+      this.#line.count = count;
+      const at = truckAt(this.#left);
+      this.#put(this.#truck, 0, at.x, 0.06, at.z, at.angle, at.there * 1.12 || 0.0001);
+      this.#line.instanceMatrix.needsUpdate = this.#truck.instanceMatrix.needsUpdate = true;
+    }
 
     const isSent = this.#request !== null;
     this.#letter.visible = this.#letterGlow.visible = isSent;
@@ -603,7 +652,7 @@ export class QuarterView {
     this.#options.onLabels(spots);
     if (now - this.#newsAt < 200) return;
     this.#newsAt = now;
-    const hour = hourAt(this.#time);
+    const hour = this.#work?.hour ?? hourAt(this.#time);
     this.#options.onNews({ hour, waiting: Math.round(waitingAt(hour)), stop: this.#request === null ? null : requestAt(this.#request).stop, frames: this.#rate });
   }
 }

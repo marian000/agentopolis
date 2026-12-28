@@ -24,6 +24,8 @@ import type { Claim, Note } from '../levels/morning';
 import { afterWeeks, type Build, type Person, type Pile, type Pledge, type Problem } from '../sim/morning';
 import { apply, isOver, resultOf, type Move } from '../sim/weeks';
 import { apply as applyPart, endOf as endOfPart, type Promise as PartPromise, type Step as PartStep } from '../sim/part';
+import { apply as applyPhones, endOf as endOfPhones, play as playPhones, type Step as PhonesStep } from '../sim/phones';
+import { idleLoss, type PaperId } from './phones';
 import { apply as applyTwice, endOf as endOfTwice, play as playTwice, type Step as TwiceStep } from '../sim/twice';
 import { apply as applyDecision, type Step as HolidayStep, type Trouble } from '../sim/holiday';
 import { apply as applyStep, endOf, type Cause, type Step } from '../sim/yesterday';
@@ -201,6 +203,19 @@ export interface TwiceWork {
   readonly best: number | null;
 }
 
+/** Both phones ring. The jobs of the Friday, and what Monday was for. */
+export interface PhonesWork {
+  /** Which Friday this is. The next one has other facts. */
+  readonly run: number;
+  readonly steps: readonly PhonesStep[];
+  readonly opened: readonly PaperId[];
+  /** Papers that were open before the first decision. */
+  readonly before: number | null;
+  readonly finished: number;
+  /** The most that work has saved, against doing nothing. */
+  readonly best: number | null;
+}
+
 /**
  * Opened with "?visit" in the address, as in the link on a CV. Every level is open and no mission is asked for.
  * A visit has its own save, so it never mixes with the player's real progress.
@@ -234,6 +249,7 @@ export interface Progress {
   readonly holiday: HolidayWork;
   readonly part: PartWork;
   readonly twice: TwiceWork;
+  readonly phones: PhonesWork;
   /** Stops on the road that the player has put off. They come back at the end. */
   readonly later: readonly StopId[];
   /** Tours that the player has finished or closed. They do not start by themselves again. */
@@ -283,6 +299,7 @@ export const newGame: Progress = {
   holiday: { run: 0, from: null, steps: [], finished: 0, solved: [] },
   part: { run: 0, steps: [], finished: 0, kept: [] },
   twice: { run: 0, steps: [], finished: 0, best: null },
+  phones: { run: 0, steps: [], opened: [], before: null, finished: 0, best: null },
   later: [],
   toured: [],
   hints: {},
@@ -296,19 +313,20 @@ export const newGame: Progress = {
  * version 4 had no crisis, no deal and no firm, version 5 had no broken programs, version 6 had no help,
  * version 7 had no morning at Frank's, version 8 had no first four weeks, version 9 had no call in week 5,
  * version 10 had no holiday, version 11 had no wrong part, version 12 had no road,
- * version 13 had no second client for the same reader.
+ * version 13 had no second client for the same reader, version 14 had no Friday with two phones.
  */
 export function migrateGame(saved: unknown, version: number): Progress {
-  const { morning, weeks, yesterday, holiday, part, twice, later } = newGame;
-  if (version >= 14) return saved as Progress;
-  if (version === 13) return { ...(saved as Progress), twice };
-  if (version === 12) return { ...(saved as Progress), twice, later };
-  if (version === 11) return { ...(saved as Progress), part, twice, later };
-  if (version === 10) return { ...(saved as Progress), holiday, part, twice, later };
-  if (version === 9) return { ...(saved as Progress), yesterday, holiday, part, twice, later };
-  if (version === 8) return { ...(saved as Progress), weeks, yesterday, holiday, part, twice, later };
-  if (version === 7) return { ...(saved as Progress), morning, weeks, yesterday, holiday, part, twice, later };
-  const game = { ...migrateToSix(saved, version), morning, weeks, yesterday, holiday, part, twice, later };
+  const { morning, weeks, yesterday, holiday, part, twice, phones, later } = newGame;
+  if (version >= 15) return saved as Progress;
+  if (version === 14) return { ...(saved as Progress), phones };
+  if (version === 13) return { ...(saved as Progress), twice, phones };
+  if (version === 12) return { ...(saved as Progress), twice, phones, later };
+  if (version === 11) return { ...(saved as Progress), part, twice, phones, later };
+  if (version === 10) return { ...(saved as Progress), holiday, part, twice, phones, later };
+  if (version === 9) return { ...(saved as Progress), yesterday, holiday, part, twice, phones, later };
+  if (version === 8) return { ...(saved as Progress), weeks, yesterday, holiday, part, twice, phones, later };
+  if (version === 7) return { ...(saved as Progress), morning, weeks, yesterday, holiday, part, twice, phones, later };
+  const game = { ...migrateToSix(saved, version), morning, weeks, yesterday, holiday, part, twice, phones, later };
   // Nobody needs a tour of a screen they have already used.
   const known: Readonly<Record<TourId, boolean>> = {
     llm: game.coldAnswer !== null && game.hotAnswer !== null,
@@ -325,6 +343,7 @@ export function migrateGame(saved: unknown, version: number): Progress {
     holiday: false,
     part: false,
     twice: false,
+    phones: false,
   };
   return { ...game, toured: TOURS.filter((id) => known[id]), hints: {} };
 }
@@ -347,7 +366,7 @@ function migrateToSix(saved: unknown, version: number): Progress {
 
 /** Saved in this browser only. */
 export const useGame = create<Progress>()(
-  persist(() => newGame, { name: isVisit ? 'agentopolis-visit' : 'agentopolis', version: 14, migrate: migrateGame }),
+  persist(() => newGame, { name: isVisit ? 'agentopolis-visit' : 'agentopolis', version: 15, migrate: migrateGame }),
 );
 
 export const updateGame = (change: Partial<Progress>) => useGame.setState(change);
@@ -692,4 +711,30 @@ export const decideTwice = (step: TwiceStep) =>
 export const nextTwice = (same: boolean) => {
   if (!same) forgetHints('twice');
   useGame.setState(({ twice }) => ({ twice: { ...twice, run: twice.run + (same ? 0 : 1), steps: [] } }));
+};
+
+/** Opening a paper costs no time. */
+export const openPaper = (id: PaperId) =>
+  useGame.setState(({ phones }) => (phones.opened.includes(id) ? {} : { phones: { ...phones, opened: [...phones.opened, id] } }));
+
+/** One job, half an hour of watching, or the plan for Monday. Nothing changes if it is not possible. */
+export const decidePhones = (step: PhonesStep) =>
+  useGame.setState(({ phones }) => {
+    const next = applyPhones(playPhones(phones.run, phones.steps), step);
+    if (!next) return {};
+    const result = endOfPhones(next);
+    const { finished, best, opened } = phones;
+    const saved = result && idleLoss(next.facts) - result.lost;
+    return {
+      phones: {
+        ...phones, steps: [...phones.steps, step], before: phones.before ?? opened.length,
+        finished: finished + (result ? 1 : 0), best: saved === undefined ? best : Math.max(best ?? saved, saved),
+      },
+    };
+  });
+
+/** The same Friday once more, or the next one. */
+export const nextPhones = (same: boolean) => {
+  if (!same) forgetHints('phones');
+  useGame.setState(({ phones }) => ({ phones: { ...phones, run: phones.run + (same ? 0 : 1), steps: [], opened: [], before: null } }));
 };

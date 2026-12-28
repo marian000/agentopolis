@@ -55,6 +55,9 @@ export const same: readonly string[] = [
   'Test set',
   'Data drift',
   'Backport',
+  'Bottleneck',
+  'Prompt caching',
+  'Workaround',
   'North Wholesale',
   'Velo Parts',
   'Motor Depot',
@@ -149,4 +152,6 @@ export const same: readonly string[] = [
   'OL-1', 'LV-6', 'QR-5', 'GP-9', 'RD-17', 'Ada', 'Ivy', 'Max', 'Eva', 'Tom', 'Amy', 'Dan',
   'Lou', 'Zoe', 'Ian', 'Mia', 'Ned', 'Pam', 'Roy', 'Sue', 'Ted', 'Una', 'Val', 'Wes',
   'Abe', 'Bea', 'Cal', 'Dee', 'Eli', 'Fay', 'Gil', 'Hal', 'Ina', 'Jon',
+  // The papers on the Friday with two phones
+  'BP-41', 'TU-27', 'oil filter;OF-20;17.00;12', 'oil filter;OF-20;12;17.00',
 ];

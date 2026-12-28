@@ -2,7 +2,7 @@ import type { PlayableLevel } from '../game/store';
 import type { ContractId } from './contracts/contract';
 import type { Day } from './frank-week';
 
-export type LiveJob = 'incident' | 'deal' | 'firm' | 'debug' | 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part' | 'twice';
+export type LiveJob = 'incident' | 'deal' | 'firm' | 'debug' | 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part' | 'twice' | 'phones';
 
 export interface CodexTerm {
   readonly term: string;
@@ -86,4 +86,7 @@ export const codex: readonly CodexTerm[] = [
   { term: 'Version', live: 'twice', explanation: 'A program as it was at one moment, with a number. A newer one brings every change since then, also the one that you did not want here.' },
   { term: 'Backport', live: 'twice', explanation: 'Taking one repair to an older version, without the rest of the new one. Useful, but it has to be done and tested on its own.' },
   { term: 'Configuration', live: 'twice', explanation: 'Settings that let the same code behave differently for each client. Every setting adds one more case that you have to test.' },
+  { term: 'Bottleneck', live: 'phones', explanation: 'The slowest step, where everything has to wait. Making another step faster changes nothing for the person in line.' },
+  { term: 'Prompt caching', live: 'phones', explanation: 'The model remembers the beginning of a prompt that stays the same, so it does not have to read it again. Reading gets faster and cheaper, writing does not.' },
+  { term: 'Workaround', live: 'phones', explanation: 'A quick way around a problem that does not remove it. It buys time today, and somebody has to remember that the real repair is still to come.' },
 ];

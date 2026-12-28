@@ -132,7 +132,7 @@ Modelul, indexul și verificarea stau în instalarea clientului, nu în clădiri
 - [x] **A. Proba de aspect.** Construită, `#/quarter`, și acceptată de autor. Merge și pe telefon.
 - [ ] **B. Versiunea 5, „Piesa greșită”.** Sistemul care rămâne și se poate deschide.
 - [ ] **C. Versiunea 6.** Piese comune și versiuni.
-- [ ] **D. Primul cartier jucabil.** Prima oră de mai sus. Cozile și cele două telefoane din versiunea 7 intră aici.
+- [ ] **D. Primul cartier jucabil.** Prima oră de mai sus. Cozile și cele două telefoane din versiunea 7 intră aici. Începe cu [o singură vineri](two-phones.md), care se poate juca de la 28 decembrie 2026.
 - [ ] **E. Al doilea cartier**, șefi de echipă, șabloane.
 - [ ] **F. Orașul fără sfârșit:** clienți generați, modele retrase, infrastructură proprie.
 

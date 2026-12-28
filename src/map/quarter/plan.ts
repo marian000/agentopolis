@@ -110,19 +110,20 @@ const WALK_WAYS = [
   { west: -28, north: -14.4, east: 20.5, south: -13.2, corner: 0.6 },
 ] as const;
 
-export function walkerAt(index: number, time: number): Mover {
+/** `hour` is given when the clock of the city stands still while people go on walking. */
+export function walkerAt(index: number, time: number, hour = hourAt(time)): Mover {
   const way = WALK_WAYS[index % 3]!;
   const { west, north, east, south, corner } = way;
   const length = ringLength(west, north, east, south, corner);
   const speed = 1.15 + ((index * 7) % 5) * 0.11;
   const distance = ((index * 0.618) % 1) * length + speed * time;
   const spot = ringSpot(west, north, east, south, corner, distance);
-  const people = 5 + (WALKERS - 5) * during(hourAt(time), 6, 9, 19, 22.5);
+  const people = 5 + (WALKERS - 5) * during(hour, 6, 9, 19, 22.5);
   return { ...spot, there: clamp(people - index) };
 }
 
 export const CARS = 11;
-export function carAt(index: number, time: number): Mover {
+export function carAt(index: number, time: number, hour = hourAt(time)): Mover {
   // Odd cars drive in the outer lane, the others come towards them in the inner one.
   const out = index % 2 === 1;
   const lane = out ? 1.25 : -1.25;
@@ -132,7 +133,7 @@ export function carAt(index: number, time: number): Mover {
   const inLane = Math.ceil((CARS - (out ? 1 : 0)) / 2);
   const distance = ((Math.floor(index / 2) + 0.17) / inLane) * length + 5.2 * time;
   const spot = ringSpot(...size, out ? distance : -distance);
-  const cars = 3 + (CARS - 3) * during(hourAt(time), 6, 8, 19, 23);
+  const cars = 3 + (CARS - 3) * during(hour, 6, 8, 19, 23);
   return { ...spot, angle: out ? spot.angle : spot.angle + Math.PI, there: clamp(cars - index) };
 }
 
@@ -145,8 +146,8 @@ export function waiterAt(index: number, time: number): Mover {
 }
 
 /** How far the doors of Frank's garage are open, 0 to 1. */
-export function doorAt(index: number, time: number): number {
-  const open = during(hourAt(time), 6.8, 7.4, 19, 19.6);
+export function doorAt(index: number, time: number, hour = hourAt(time)): number {
+  const open = during(hour, 6.8, 7.4, 19, 19.6);
   const beat = (time / 26 + index / 3) % 1;
   return open * (0.12 + 0.88 * during(beat, 0.08, 0.2, 0.68, 0.8));
 }

@@ -1,83 +1,25 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useState } from 'react';
 import { dayTimes, placeInfo, requestStory, stopPlaces } from '../../levels/quarter';
 import { MOST_WAITING, PLACES, type PlaceId } from '../../map/quarter/plan';
-import { bigCity, QuarterView, type QuarterNews } from '../../map/quarter/quarter-view';
-import { prefersReducedMotion, isTouchScreen } from '../browser';
+import { bigCity } from '../../map/quarter/quarter-view';
+import { prefersReducedMotion } from '../browser';
 import { Toggle } from '../parts';
+import { Camera } from '../quarter/Camera';
+import { useQuarter } from '../quarter/useQuarter';
 
-const signs = Object.fromEntries(PLACES.filter((id) => id !== 'home').map((id) => [id, placeInfo[id].name]));
 const SPEEDS = [[0, 'Pause'], [1, 'Normal'], [4, 'Fast']] as const;
 /** On a small screen names may cover each other. These come first, the others wait until there is room. */
 const FIRST: readonly PlaceId[] = ['nora', 'home', 'frank', ...PLACES.filter((id) => !['nora', 'home', 'frank'].includes(id))];
-/** Under this many pictures a second, for this many looks at the clock in a row (five a second), the picture gets simpler by itself. */
-const SLOW = { frames: 24, looks: 20 } as const;
 const clock = (hour: number) => `${Math.floor(hour)}:${String(Math.floor((hour % 1) * 6) * 10).padStart(2, '0')}`;
 
 /** The look test of the 3D city: one quarter without any rules, to see if this is where the game should go. */
 export default function QuarterScreen() {
-  const host = useRef<HTMLDivElement>(null);
-  const labels = useRef<Partial<Record<PlaceId, HTMLButtonElement | null>>>({});
-  const view = useRef<QuarterView | null>(null);
-  const slowLooks = useRef(0);
-  const [isStill] = useState(prefersReducedMotion);
-  const [isTouch] = useState(isTouchScreen);
-  const [isHelped, setHelped] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const [news, setNews] = useState<QuarterNews>({ hour: 9.4, waiting: 0, stop: null, frames: 0 });
   const [picked, setPicked] = useState<PlaceId | null>(null);
-  const [speed, setSpeed] = useState<number>(isStill ? 0 : 1);
+  const [speed, setSpeed] = useState<number>(prefersReducedMotion() ? 0 : 1);
   const [isBig, setBig] = useState(false);
-  const [isLight, setLight] = useState(false);
   const [cost, setCost] = useState<{ ms: number; triangles: number } | null>(null);
 
-  useEffect(() => {
-    try {
-      const next = new QuarterView(host.current!, {
-        signs,
-        isStill,
-        isTouch,
-        onPick: visit,
-        onNews: (next) => {
-          setNews(next);
-          const isSlow = next.frames > 0 && next.frames < SLOW.frames && !document.hidden;
-          slowLooks.current = isSlow ? slowLooks.current + 1 : 0;
-          if (slowLooks.current !== SLOW.looks) return;
-          setHelped(true);
-          setLight(true);
-          view.current?.setLight(true);
-        },
-        // The names move with every picture, so they do not go through React.
-        onLabels: (spots) => {
-          const { clientWidth, clientHeight } = host.current!;
-          const isSmall = clientWidth <= 700 || clientHeight < 440;
-          const taken: { x: number; y: number; half: number }[] = [];
-          for (const id of FIRST) {
-            const label = labels.current[id];
-            if (!label) continue;
-            const { x, y, isVisible } = spots[id];
-            label.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
-            label.style.visibility = isVisible ? 'visible' : 'hidden';
-            if (!isVisible || !isSmall) {
-              label.classList.remove('waits');
-              continue;
-            }
-            const half = label.textContent!.length * 3.4 + 9;
-            const waits = taken.some((one) => Math.abs(one.x - x) < one.half + half && Math.abs(one.y - y) < 26);
-            label.classList.toggle('waits', waits);
-            if (!waits) taken.push({ x, y, half });
-          }
-        },
-      });
-      view.current = next;
-      return () => {
-        view.current = null;
-        next.destroy();
-      };
-    } catch (error) {
-      console.error('The 3D city could not start', error);
-      setFailed(true);
-    }
-  }, [isStill]);
+  const { host, labels, view, news, failed, press, isTouch, isLight, isHelped, chooseLight } = useQuarter({ first: FIRST, onPick: visit, onHome: overview });
 
   function visit(id: PlaceId) {
     setPicked(id);
@@ -91,27 +33,6 @@ export default function QuarterScreen() {
     setPicked(null);
     view.current?.follow(true);
   }
-  function press(event: KeyboardEvent) {
-    const map = view.current;
-    if (!map || event.metaKey || event.ctrlKey || event.altKey) return;
-    const moves: Readonly<Record<string, () => void>> = {
-      ArrowLeft: () => map.pan(-0.12, 0),
-      ArrowRight: () => map.pan(0.12, 0),
-      ArrowUp: () => map.pan(0, -0.12),
-      ArrowDown: () => map.pan(0, 0.12),
-      '+': () => map.zoom(0.85),
-      '=': () => map.zoom(0.85),
-      '-': () => map.zoom(1.18),
-      q: () => map.rotate(-0.16),
-      e: () => map.rotate(0.16),
-      Home: overview,
-    };
-    const move = moves[event.key];
-    if (!move) return;
-    event.preventDefault();
-    move();
-  }
-
   const isFollowing = news.stop !== null;
   return (
     <div className="day quarter">
@@ -155,13 +76,7 @@ export default function QuarterScreen() {
           {failed && <p className="map-error">This browser cannot draw the map. Try another one, with WebGL turned on.</p>}
         </div>
 
-        <div className="quarter-camera" role="group" aria-label="Camera">
-          <button type="button" aria-label="Zoom in" onClick={() => view.current?.zoom(0.8)}>+</button>
-          <button type="button" aria-label="Zoom out" onClick={() => view.current?.zoom(1.25)}>−</button>
-          <button type="button" aria-label="Turn left" onClick={() => view.current?.rotate(-0.26)}>↺</button>
-          <button type="button" aria-label="Turn right" onClick={() => view.current?.rotate(0.26)}>↻</button>
-          <button type="button" aria-label="See everything" onClick={overview}>⌂</button>
-        </div>
+        <Camera view={view} onHome={overview} />
 
         <section className="quarter-card" aria-label="What you see">
           {isFollowing ? (
@@ -234,10 +149,8 @@ export default function QuarterScreen() {
               <Toggle
                 checked={isLight}
                 onChange={(next) => {
-                  setHelped(false);
-                  setLight(next);
                   setCost(null);
-                  view.current?.setLight(next);
+                  chooseLight(next);
                 }}
               >
                 Simpler picture, for a slow computer

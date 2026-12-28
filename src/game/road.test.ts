@@ -5,7 +5,7 @@ import { road, type Stop } from '../levels/road';
 import { isOver, play } from '../sim/weeks';
 import { doorOfJob } from './practice';
 import { canWait, doorOf, enter, isDone, nextStop, placeOf, putOff } from './road';
-import { chooseBuild, decideCall, decideWeek, goLive, LEVELS, newGame, newWeeks, noteSurprise, passLevel, shakeHands, tellFrank, tryAgain, updateGame, useGame } from './store';
+import { chooseBuild, decideCall, decideWeek, goLive, LEVELS, migrateGame, newGame, newWeeks, noteSurprise, passLevel, shakeHands, tellFrank, tryAgain, updateGame, useGame } from './store';
 import { callOf, exampleMoves, isExample } from './yesterday';
 
 const game = () => useGame.getState();
@@ -63,6 +63,14 @@ describe('the road', () => {
     updateGame({ coldAnswer: 'a', hotAnswer: 'b', passed: [2, 3], part: { ...newGame.part, finished: 1 } });
     expect(nextStop(game())!.id).toBe('morning');
     expect(road.filter((stop) => isDone(game(), stop)).map(({ id }) => id)).toEqual(['llm', 'router', 'context', 'part']);
+  });
+
+  it('leads somebody who had finished the shorter road to the new stop', () => {
+    for (const stop of road.slice(0, -1)) finish(stop);
+    const { phones: _phones, ...old } = game();
+    useGame.setState(migrateGame(old, 14), true);
+    expect(nextStop(game())!.id).toBe('phones');
+    expect(doorOf(game(), nextStop(game())!)).toBe('#/phones');
   });
 
   it('goes on after a bad morning too', () => {

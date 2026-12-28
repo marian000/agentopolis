@@ -4392,3 +4392,389 @@ details[open] > summary {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Both phones ring: the street on the left, the papers on the right, the afternoon below */
+.phones-friday {
+  flex: 1;
+  min-height: 0;
+  padding: 10px;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) 440px;
+  gap: 10px;
+}
+.phones-map {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #bfe4f7;
+}
+.phones .map-label {
+  text-align: center;
+  line-height: 1.25;
+}
+.phones .map-label small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+}
+.phones-key {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  max-width: calc(100% - 24px);
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: #ffffffeb;
+  font-size: 14px;
+}
+.phones-key i {
+  width: 12px;
+  height: 12px;
+  margin: 0 2px;
+  display: inline-block;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+}
+.phones-key i.desk {
+  margin-left: 10px;
+  background: #7a4bd6;
+}
+.phones-panel {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  background: #fff;
+}
+.phones-tabs {
+  padding: 10px 12px 0;
+  display: flex;
+  gap: 5px;
+}
+.phones-tabs button {
+  position: relative;
+  min-height: 44px;
+  padding: 0 11px;
+  flex: 1 1 auto;
+  border-radius: 14px;
+  background: #eef2ff;
+  font-size: 15px;
+  font-weight: 700;
+}
+.phones-tabs button i {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e8573f;
+}
+.phones-paper {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 16px 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 15px;
+  line-height: 1.38;
+}
+.phones-paper > * {
+  flex: none;
+}
+.phones-says {
+  font-weight: 600;
+}
+.phones-call {
+  padding: 9px 12px;
+  border-left: 6px solid;
+  border-radius: 12px;
+  background: #f4f6ff;
+}
+.phones-call b,
+.phones-call span {
+  display: block;
+}
+.phones .hotel {
+  --client: #a97bf5;
+}
+.phones .frank {
+  --client: #ffd02e;
+}
+.phones .nora {
+  --client: #7cc7f2;
+}
+.phones-call,
+.phones-row {
+  border-color: var(--client);
+}
+.phones-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.phones-table :is(th, td) {
+  padding: 3px 4px;
+  border-top: 1px solid #d5dbf3;
+  text-align: right;
+}
+.phones-table tbody th {
+  white-space: nowrap;
+}
+.phones-table thead th {
+  border: 0;
+}
+.phones-table tbody th {
+  font-weight: 400;
+}
+.phones-table tr > :first-child {
+  text-align: left;
+}
+.phones-table .changed {
+  background: var(--pale);
+}
+.phones-table .changed td:last-child {
+  font-weight: 700;
+}
+.phones-file {
+  padding: 6px 12px;
+  display: grid;
+  border-radius: 12px;
+  background: #f1f4ff;
+}
+.phones-file code {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.phones-order {
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: #f1f4ff;
+  list-style: none;
+}
+.phones-order li > :first-child {
+  min-width: 92px;
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+.phones-way {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.phones-way li {
+  padding: 3px 8px;
+  display: flex;
+  gap: 12px;
+  border-radius: 8px;
+}
+.phones-way li b {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.phones-way .waits-now,
+.phones-way .sent {
+  background: #ffe1db;
+  font-weight: 700;
+}
+.phones-way .waits-now b,
+.phones-way .sent b {
+  font-weight: 700;
+}
+.phones-way .sent {
+  background: #cff3e1;
+}
+.phones-again {
+  padding: 9px 12px;
+  display: grid;
+  gap: 6px;
+  border-radius: 14px;
+  background: #f4f6ff;
+}
+.phones-again .chips button:not([aria-pressed='true']) {
+  background: #fff;
+}
+.phones-jobs {
+  margin-top: auto;
+  padding-top: 8px;
+  display: grid;
+  gap: 6px;
+  border-top: 2px solid var(--mist);
+}
+.phones-jobs h2 {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.phones-jobs h2 span {
+  font-weight: 400;
+}
+.phones-line {
+  grid-column: 1 / -1;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: 20px;
+  background: #fff;
+  font-size: 14px;
+}
+.phones-line ol {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+  list-style: none;
+}
+.phones-line li {
+  min-height: 42px;
+  padding: 2px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--client, #c9d3f5) 45%, #fff);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.phones-line .free {
+  border: 2px dashed #8b9bd6;
+  background: none;
+  font-weight: 600;
+}
+.phones-line small {
+  color: #b3261e;
+  font-size: 12px;
+  font-weight: 700;
+}
+.phones-line p {
+  max-width: 236px;
+}
+.phones-line .button {
+  min-height: 44px;
+  padding: 6px 16px;
+  border-radius: 14px;
+}
+.phones-after {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+.phones-end {
+  grid-template: auto 1fr / minmax(0, 1.12fr) repeat(2, minmax(0, 1fr));
+}
+.phones-end .story {
+  grid-row: span 2;
+}
+.phones-cost {
+  grid-column: span 2;
+}
+.phones-end .row {
+  gap: 8px;
+}
+.phones-end .row .button {
+  min-height: 44px;
+  padding: 8px 14px;
+}
+.phones-after .card {
+  position: static;
+  width: auto;
+  padding: 14px 18px;
+  gap: 8px;
+  border-radius: 20px;
+}
+.phones-after .card p {
+  font-size: 15px;
+}
+.phones-stay {
+  display: grid;
+  gap: 6px;
+}
+.phones-row {
+  padding: 8px 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  border-left: 6px solid var(--client);
+  border-radius: 12px;
+  background: #f4f6ff;
+}
+.phones-row :is(p, small) {
+  grid-column: 1 / -1;
+}
+.phones-row small {
+  font-size: 13px;
+}
+@media (max-width: 1000px) {
+  .phones.quarter {
+    height: auto;
+  }
+  .phones-after {
+    grid-template: none / minmax(0, 1fr);
+  }
+  .phones-end .story,
+  .phones-cost {
+    grid-area: auto;
+  }
+  .phones-friday {
+    grid-template: 320px auto auto / minmax(0, 1fr);
+  }
+  .phones-map {
+    display: grid;
+  }
+  /* Fingers, the wheel and the keys do the rest, and no button may cover a name. */
+  .phones-map .quarter-camera {
+    top: 10px;
+    right: auto;
+    left: 10px;
+  }
+  .phones-map .quarter-camera button:not(:last-child) {
+    display: none;
+  }
+  .phones-panel {
+    min-height: 420px;
+  }
+}
+@media (max-width: 700px) {
+  .phones .map-label {
+    padding: 4px 8px;
+    font-size: 13px;
+  }
+  .phones .map-label small {
+    font-size: 12px;
+  }
+  .phones-line {
+    flex-wrap: wrap;
+  }
+  .phones-line ol {
+    flex: 1 1 100%;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .phones-line p {
+    flex: 1;
+  }
+  .phones-tabs {
+    flex-wrap: wrap;
+  }
+  .phones-after {
+    padding: 12px;
+  }
+}

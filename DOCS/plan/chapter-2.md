@@ -96,7 +96,7 @@ Fiecare se joacă singură și se poate publica singură.
 
 - [ ] **5. Piesa greșită.** Ce am stricat când am îmbunătățit? Nora, bancul de lucru. *Construită pe 25 decembrie 2026, cu cifrele [din document](../design/wireframe-wrong-part.md#ce-a-ieșit-în-joc).*
 - [ ] **6. O construiești de două ori?** Ce pot împărți doi clienți fără risc? Frank și Nora, piese comune cu versiuni. *Construită pe 28 decembrie 2026 după [plan](shared-piece.md), cu cifrele [din document](../design/wireframe-shared-piece.md#cifrele).*
-- [ ] **7. Sună amândouă telefoanele.** Cine primește următoarea oră? Harbor Hotel, cozi, două necazuri deodată, șase săptămâni.
+- [ ] **7. Sună amândouă telefoanele.** Cine primește următoarea oră? Harbor Hotel, cozi, două necazuri deodată. *Are un [plan](two-phones.md), din 28 decembrie 2026: o vineri, o luni și încă o vineri, în loc de șase săptămâni. Construită pe 28 decembrie 2026, cu tur, indicii și oprirea 13 pe drum.*
 - [ ] **8. Schimbarea altcuiva.** Care propunere merită citită și lansată? Sam și agenții care scriu cod.
 - [ ] **9. Cu ușile închise.** Pot lua clientul ăsta cu ce am construit? Willow Vet, date private, drepturi, al doilea furnizor de model.
 - [ ] **10. Un trimestru.** Ce firmă am ajuns? Treisprezece săptămâni cu toate cele de mai sus, apoi alegerea drumului.
@@ -111,7 +111,7 @@ Din versiunea 6, o piesă construită o dată poate merge la doi clienți. Câș
 
 Se împart uneltele, niciodată documentele, parolele sau exemplele unui client.
 
-**Exemplu pentru versiunea 7.** Furnizorul schimbă formatul fișierului, deci pică Frank și Nora. În același weekend hotelul are o conferință. O scrisoare anunță încă o schimbare de format peste trei săptămâni. Ai 24 de ore libere pe săptămână.
+**Exemplu pentru versiunea 7**, înlocuit de [planul ei](two-phones.md). Furnizorul schimbă formatul fișierului, deci pică Frank și Nora. În același weekend hotelul are o conferință. O scrisoare anunță încă o schimbare de format peste trei săptămâni. Ai 24 de ore libere pe săptămână.
 
 | Firma pe care ai adus-o | Ce e mai bine | Banii câștigați în patru săptămâni |
 |---|---|---:|

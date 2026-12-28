@@ -35,6 +35,9 @@ import { dayText, dealInfo, guestText, holidayStory, recordText, samSays, signs,
 import { everyVersion, play as playPart, endOf as endOfPart, PROMISES as PART_PROMISES, testsOf as partTests } from '../sim/part';
 import { families, newTests, seasons } from '../sim/part-catalog';
 import { crowd, letters, partStory, stopTexts, testsText, versionText } from '../levels/part';
+import { againColumn, dayRows, fridayLeft, guestKind, guestMail, guestStory, beforeText, clock, jobsFor, mondayText, paperText, phonesStory, refusal, savedText, stateOf } from '../levels/phones';
+import { PAPERS, pickedGuests, replayed } from '../game/phones';
+import { apply as applyPhones, CLOSING, clientOf, clockOf as phonesClock, endOf as endOfPhones, friday, fridays, HALF_HOUR, LASTING, spent, startPhones, type Phones } from '../sim/phones';
 import { changedText, letterText, lineNote, oldSlips, readingText, shopSays, twiceStory, versionText as twiceVersion, weekTexts, whyText } from '../levels/twice';
 import { apply as applyTwice, askedSoFar, endOf as endOfTwice, judge, linesAt, needs, play as playTwice, seasons as twiceSeasons, startJob, type Goes, type Shape } from '../sim/twice';
 import { allTexts } from './extract';
@@ -252,6 +255,49 @@ describe('texts put together by the code', () => {
       }
     });
     expect(unknown(texts)).toEqual([]);
+  });
+
+  it('knows every story of the Friday with two phones', () => {
+    const texts = new Set<string>();
+    const add = (...some: readonly (string | null)[]) => some.forEach((text) => text && texts.add(text));
+    for (const [run, facts] of fridays.entries()) {
+      for (const paper of PAPERS) add(...paperText(facts, paper), ...paperText(facts, paper, true));
+      // Many different afternoons, one after the other, with a hundred turns at every corner.
+      for (let way = 0; way < 40; way++) {
+        let phones: Phones = startPhones(run);
+        let dice = way * 7 + run;
+        while (phonesClock(phones) < 8) {
+          const options = [...jobsFor(facts), 'watch' as const].flatMap((slot) => applyPhones(phones, { do: 'work', slot }) ?? []);
+          dice = (dice * 31 + 17) % 1009;
+          phones = options[dice % options.length]!;
+          const now = phonesClock(phones) * HALF_HOUR;
+          const today = friday(facts, phones.slots);
+          add(fridayLeft(phonesClock(phones)), clock(now));
+          for (const client of ['hotel', 'frank', 'nora'] as const) for (const isOpen of [true, false]) {
+            const state = stateOf(client, phones, today, phonesClock(phones), 7, isOpen);
+            add(state, ...jobsFor(facts).filter((job) => clientOf[job] === client).map((job) => refusal(phones, job, state, isOpen)));
+          }
+          for (const guest of Object.values(pickedGuests(today.guests, now))) {
+            const { real, then } = replayed(facts, phones, ['easy', 'cache'], guest.number, now);
+            add(guestMail(guest), guestKind(guest), ...guestStory(guest, now).map(({ what }) => what), ...againColumn(real, now), ...againColumn(then, now));
+          }
+        }
+        for (const monday of subsets(jobsFor(facts, LASTING)).filter((jobs) => spent(jobs) <= 4)) {
+          const ended = applyPhones(phones, { do: 'monday', jobs: monday });
+          if (!ended) continue;
+          const result = endOfPhones(ended)!;
+          const { title, says } = phonesStory(result);
+          add(title, `“${says}”`, savedText(facts, result), mondayText(monday), beforeText(0), beforeText(1));
+          for (const row of [...dayRows(result.friday, false, phones.slots), ...dayRows(result.next, true, phones.slots)]) add(row.text, row.more);
+        }
+      }
+    }
+    expect(CLOSING).toBe(8 * HALF_HOUR);
+    expect(unknown(texts)).toEqual([]);
+    expect(say('104 guests got an answer.')).toBe('104 oaspeți au primit răspuns.');
+    expect(say('72 wrong prices.')).toBe('72 de prețuri greșite.');
+    expect(say('9 wrong prices, 1 price by hand.')).toBe('9 prețuri greșite, 1 preț cu mâna.');
+    expect(say('21 guests gave up, 1 answer went out after 17:00.')).toBe('21 de oaspeți au renunțat, 1 răspuns a plecat după 17:00.');
   });
 
   it('knows every story of the reader for two shops', () => {

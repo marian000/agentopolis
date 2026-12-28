@@ -3,7 +3,7 @@ import type { ContractId } from './contracts/contract';
 
 /** Help that the player can ask for. Tours explain the controls of a screen, hints help with one puzzle. */
 
-export const TOURS = ['llm', 'router', 'context', 'library', 'agent', 'evals', 'contract', 'debug', 'morning', 'weeks', 'yesterday', 'holiday', 'part', 'twice'] as const;
+export const TOURS = ['llm', 'router', 'context', 'library', 'agent', 'evals', 'contract', 'debug', 'morning', 'weeks', 'yesterday', 'holiday', 'part', 'twice', 'phones'] as const;
 export type TourId = (typeof TOURS)[number];
 
 export interface TourStep {
@@ -112,10 +112,17 @@ export const tours: Readonly<Record<TourId, readonly TourStep[]>> = {
     { at: 'try', side: 'below', title: 'Try it first', text: 'This reads the slips of this shop once more with your change. It costs nothing, and nothing goes into the stock.' },
     { at: 'go', side: 'above', title: 'Let the week begin', text: 'Now the hours are spent, and what you installed stays in the shop. Hours that are left at the end earn $7 each.' },
   ],
+  phones: [
+    { at: 'map', side: 'right', title: 'The street', text: 'Drag to move the map, and zoom with the wheel or two fingers. Under each name you see how things stand there now.' },
+    { at: 'papers', side: 'left', title: 'Open a paper', text: 'A red dot means that you have not opened it yet. Reading stops the clock, so take your time.', until: 'paper' },
+    { at: 'jobs', side: 'left', title: 'The jobs are here too', text: 'You find them in the papers of the hotel, Frank and Nora. A click starts one at once, and you cannot take it back.' },
+    { at: 'lost', side: 'below', title: 'What it has cost', text: 'The clock runs only while you work or watch. This is what all three have lost until now.' },
+    { at: 'line', side: 'above', title: 'Your four hours', text: 'Every job takes its place here. At 17:00 the Friday is over, and on Monday you decide what stays for the next one.' },
+  ],
 };
 
 /** Level 6 has two puzzles, because Frank changes his mind in the middle. */
-export type HintId = 'llm' | 'router' | 'context' | 'library' | 'agent' | 'evals' | 'evals-wish' | 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part' | 'twice' | ContractId | BugId;
+export type HintId = 'llm' | 'router' | 'context' | 'library' | 'agent' | 'evals' | 'evals-wish' | 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part' | 'twice' | 'phones' | ContractId | BugId;
 
 export interface Hints {
   /** Where to look. */
@@ -269,6 +276,15 @@ export const hints: Readonly<Record<HintId, Hints>> = {
       wait: 'It costs no hours. But somebody at the shop writes the same lines by hand, week after week.',
     },
   },
+  phones: {
+    look: 'Each paper says how much is lost, and until when you can still help. One of them also shows where a guest’s time goes.',
+    ask: 'A job helps only when it is over. Who loses something before that? And which of your jobs still works while you are away?',
+    not: {
+      today: 'It helps this afternoon. But next Friday everything starts again, and you are not there.',
+      fires: 'It feels good, because all three calm down. But the clock runs meanwhile. Who would have lost nothing in the next hour?',
+      one: 'One client is happy. What did the other two lose while you never looked at them?',
+    },
+  },
   search: {
     look: 'Follow the question about BX-204, then click the buildings on the map. One of them tells you what such a code means to it.',
     ask: 'The right page was found, but never read. Is that a mistake of the model, or of the list it got?',
@@ -380,6 +396,11 @@ export const ideas: Readonly<Partial<Record<HintId, Readonly<Record<string, stri
     blind: 'A version that breaks what worked at the other shop',
     settings: 'A setting for everything',
     wait: 'Doing nothing when somebody asks',
+  },
+  phones: {
+    today: 'Only things that help today',
+    fires: 'First something quick for all three',
+    one: 'The whole Friday for one client',
   },
   llm: { mixed: 'A new temperature in the middle of an answer', middle: 'A temperature in between' },
   router: { small: 'Only the small model', large: 'Only the large model', both: 'Both models, without sorting' },

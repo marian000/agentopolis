@@ -3,6 +3,7 @@ import { clientsOf, doorOfJob, isContract, jobState, newJobs, nextGroup, openJob
 import { isPassed, starsFor } from '../../game/progress';
 import { canWait, doorOf, enter, isDone, nextStop, putOff } from '../../game/road';
 import { LEVELS, newGame, updateGame, useGame, type Progress } from '../../game/store';
+import { incidentPlace } from '../../levels/incident';
 import { practice, type JobId } from '../../levels/practice';
 import { road, type Stop } from '../../levels/road';
 import { noraLook } from '../../levels/weeks';
@@ -18,7 +19,7 @@ import { Lake } from '../holiday/Lake';
 import { ScreenHead } from '../parts';
 import { StopButton } from '../road/NextStop';
 
-const dollars = (amount: number) => (amount < 0 ? `−$${-amount}` : `$${amount}`);
+const dollars = (amount: number) => `${amount < 0 ? '−' : ''}$${Math.abs(amount).toLocaleString('en-US')}`;
 
 /** The names of the districts are part of the drawing, so they are translated here, together with the size of their signs. */
 const districtsHere = currentLanguage() === 'en' ? districts : districts.replace(
@@ -153,6 +154,7 @@ const stateNames = { now: 'Next stop', done: 'Done', later: 'Later', ahead: 'New
 function StopFace({ stop }: { stop: Stop }) {
   if (stop.id === 'holiday') return <Lake />;
   if (stop.id === 'weeks' || stop.id === 'yesterday' || stop.id === 'part') return <Portrait name="Nora" look={noraLook} />;
+  if (stop.id === 'phones') return <Portrait name="Grace" look={incidentPlace.portrait} />;
   return <img src={frank} alt="" />;
 }
 
@@ -172,6 +174,8 @@ function StopState({ game, stop, now }: { game: Progress; stop: Stop; now: Stop 
       return <>Done. Promises kept until the end: {game.part.kept.length} of {PROMISES.length}</>;
     case 'twice':
       return <>Done. Best: {dollars(game.twice.best ?? 0)} after six weeks</>;
+    case 'phones':
+      return <>Done. Best: {dollars(game.phones.best ?? 0)} saved in two Fridays</>;
     default: {
       const stars = starsFor(game, stop.level);
       return <>Done. Stars: {stars.filter((star) => star.earned).length} of {stars.length}</>;
