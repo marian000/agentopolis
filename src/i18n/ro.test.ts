@@ -40,7 +40,7 @@ import { PAPERS, pickedGuests, replayed } from '../game/phones';
 import { apply as applyPhones, CLOSING, clientOf, clockOf as phonesClock, endOf as endOfPhones, friday, fridays, HALF_HOUR, LASTING, spent, startPhones, type Phones } from '../sim/phones';
 import { rowsOf } from '../game/change';
 import { boxText, eveningStory, happenedTexts, hindsight, mailText, numbers, reasonTexts, rowText, timeLeft, tomorrowText, triedText } from '../levels/change';
-import { boxCounts, CHANGES, dayCounts, endOf as endOfChange, eveningOf, everyRelease, play as playChange, reasonsFor, replayed as replayedChange } from '../sim/change';
+import { bestRelease, boxCounts, CHANGES, dayCounts, eveningOf, everyRelease, outcomeOf as outcomeOfChange, play as playChange, reasonsFor, replayed as replayedChange } from '../sim/change';
 import { changedText, letterText, lineNote, oldSlips, readingText, shopSays, twiceStory, versionText as twiceVersion, weekTexts, whyText } from '../levels/twice';
 import { apply as applyTwice, askedSoFar, endOf as endOfTwice, judge, linesAt, needs, play as playTwice, seasons as twiceSeasons, startJob, type Goes, type Shape } from '../sim/twice';
 import { allTexts } from './extract';
@@ -343,6 +343,8 @@ describe('texts put together by the code', () => {
     const add = (...some: readonly (string | undefined)[]) => some.forEach((text) => text && texts.add(text));
     for (let run = 0; run < 150; run++) {
       const evening = eveningOf(run);
+      // Looking for the best release takes long, and it is the same for the whole evening.
+      const best = outcomeOfChange(evening, bestRelease(evening)).total;
       add(tomorrowText(dayCounts(evening)), ...CHANGES.map((change) => triedText(evening, change)));
       for (const release of everyRelease) {
         for (const tests of [[], ['move', 'double']] as const) {
@@ -354,11 +356,11 @@ describe('texts put together by the code', () => {
             add(name, reply, who, book, ...mail.mail, mail.reply, mail.note, mail.who, mail.book);
           }
         }
+        const ending = { outcome: outcomeOfChange(evening, release), free: 0, earned: 0, best };
+        const { title, who, says } = eveningStory(evening, release, ending);
+        add(title, who, `“${says}”`, hindsight(ending), `In tonight: ${numbers(release)}`, ...happenedTexts(evening, release, ending).flatMap((one) => [one.title, one.text]));
         for (const checks of [[], [{ do: 'retry' }, { do: 'replay', release }], [{ do: 'read', change: 'prepare' }, { do: 'test', kind: 'move' }, { do: 'replay', release }]] as const) {
           const checked = playChange(run, [...checks, { do: 'sign', release }]);
-          const ending = endOfChange(checked)!;
-          const { title, who, says } = eveningStory(evening, release, ending);
-          add(title, who, `“${says}”`, hindsight(ending), `In tonight: ${numbers(release)}`, ...happenedTexts(evening, release, ending).flatMap((one) => [one.title, one.text]));
           for (const missing of [['move'], ['double'], ['move', 'double']] as const) add(...release.flatMap((change) => reasonTexts(reasonsFor(checked, release, change), missing)));
         }
       }
