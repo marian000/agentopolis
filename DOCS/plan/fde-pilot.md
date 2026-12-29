@@ -1,7 +1,7 @@
 # F3, pilotul: cine face munca pe care n-o numără nimeni?
 
 - **Data:** 30 decembrie 2026
-- **Stare:** plan, cu un [wireframe care se poate juca](../design/wireframe-fde-pilot.md). Regulile și ecranul nu sunt construite.
+- **Stare:** plan, cu un [wireframe care se poate juca](../design/wireframe-fde-pilot.md). [Regulile și testele](#13-ce-a-ieșit-din-reguli) sunt construite. Ecranul, nu.
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md), pasul F3. Continuă după [construcția](fde-construction.md) (`#/construction`).
 - **Cine a contribuit:** două runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit codul, planurile, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners), [studiul ZenML](https://www.zenml.io/llmops-database/forward-deployed-engineering-for-enterprise-llm-adoption.md) și [ghidul de pe DEV](https://dev.to/truongpx396/the-forward-deployed-engineer-playbook-23d9).
 
@@ -116,7 +116,7 @@ Pilotul ține o copie înghețată, cum face construcția cu cele zece zile.
 
 Dacă Irene s-a lăsat convinsă de hârtii, asta nu spune că dispecerii folosesc programul. Cine a construit doar răspunsurile primește întrebări despre răspunsuri, fără povestea cu rezervările. Cine nu a făcut construcția preia pilotul altui inginer, numit clar exemplu.
 
-**De lămurit înainte de reguli:** secțiunea 10 din planul construcției pune primul client adevărat în F3, dar finalul ei arată deja o săptămână din pilot. Propun ca săptămâna aceea să rămână punctul de pornire, iar F3 să înceapă cu prima hotărâre de după ea.
+**Lămurit în reguli:** secțiunea 10 din planul construcției pune primul client adevărat în F3, dar finalul ei arată deja o săptămână din pilot. Săptămâna aceea rămâne punctul de pornire, iar F3 începe cu prima hotărâre de după ea.
 
 ## 9. Altfel la fiecare joc
 
@@ -152,7 +152,7 @@ Fiecare schimbare apare în cel puțin 15% din planurile bune și niciuna în ma
 ## 11. Ordinea
 
 - [ ] **F3a. Wireframe jucabil, 12–15 minute.** Trei semne: reparațiile lui Denise, tura de seară, depozitele. Ziua de probă are trei întâmplări. La sfârșit, o săptămână obișnuită fără tine și o zi de vârf. [Făcut](../design/wireframe-fde-pilot.md), cu o săptămână de vârf în loc de o zi. Se bifează după ce îl joci.
-- [ ] **F3b. Regulile și testele,** cu tot ce vine din construcție.
+- [ ] **F3b. Regulile și testele,** cu tot ce vine din construcție. [Construite](#13-ce-a-ieșit-din-reguli); se bifează după ce le joci pe un ecran.
 - [ ] **F3c. Ecranul, salvarea, două limbi.**
 
 **Nu intră:** alte modele, framework-uri, angajări, personalități, configurarea raportului.
@@ -175,3 +175,56 @@ Fiecare schimbare apare în cel puțin 15% din planurile bune și niciuna în ma
 | Cine are minute libere preia | Are nevoie și de acces, pricepere, drept de decizie și acord |
 
 Cel mai aproape de F3 e „Un trimestru”: ce se repetă la fiecare magazin. Acolo numeri munca ta. Aici numeri munca altora, pe care nu ți-o arată nimeni.
+
+## 13. Ce a ieșit din reguli
+
+Cifrele de aici le înlocuiesc pe cele de probă din secțiunea 10. Sunt inventate pentru joc. Regulile sunt în `src/sim/pilot.ts`, probele în `src/sim/pilot.test.ts`.
+
+### Cum se joacă
+
+1. **Urmărești transporturi** (o oră fiecare). Sunt șapte, câte unul pentru fiecare semn, și sunt aceleași în fiecare joc. Vezi cine a plătit minutele.
+2. **Numeri** (o oră). Un caz îți spune că un lucru există, doar numărătoarea spune cât de des. Poți număra patru lucruri: reparațiile, apelurile depozitelor, cererile de seară și ce prinde a doua verificare.
+3. **Schimbi felul de lucru.** Șapte schimbări, între 2 și 20 de ore. Tabla, lista și instrucțiunile cer apoi timp în fiecare săptămână. Mark o eliberează pe Gail, șefa de tură, doar după ce îi arăți un număr.
+4. **Îi lași singuri o zi** (o oră). Se întâmplă trei lucruri, iar la fiecare privești sau intervii. Dacă intervii, nu afli ce ar fi făcut ei. Abia ziua asta arată câte întrebări vin la tine și dacă oamenii chiar au timp.
+5. **Recomanzi:** lărgești, rămâi la fel, restrângi la jumătatea liniștită a depozitelor sau oprești. Trec patru săptămâni, ultima cu o dată și jumătate mai multe cereri.
+
+Orele sunt 26 pentru sprijin plus cel mult 12 din ce a rămas la construcție. Opt lucruri ascunse, fiecare des sau rar, dau 256 de situații. Se pun peste orice construcție terminată.
+
+### Ce dovedesc testele
+
+Măsurat pe șapte construcții, fiecare cu toate cele 256 de situații. Orele sunt economisite pe săptămână.
+
+| Cum joci | Media | Cel mai bun |
+|---|---:|---:|
+| Știi totul dinainte și plătești doar cercetarea | 21,8 | |
+| Numeri, îi lași o zi singuri, apoi hotărăști | 21,5 | în 71% din cazuri |
+| Numeri, fără ziua de probă | 21,1 | 53% |
+| Te uiți doar la reparațiile lui Denise | 18,0 | 29% |
+| Știi jocul pe de rost, dar nu te uiți la nimic | 14,8 | 21% |
+| Oprești mereu | 0 | 14% |
+| Construiești tabla și lărgești | 1,0 | 2% |
+| Îi dai lui Gail munca lui Denise | -5,5 | niciodată |
+| Nu schimbi nimic | -8,0 | niciodată |
+| Faci ce cere Mark: lărgești | -31,3 | niciodată |
+
+- Sunt 94 de planuri diferite care pot fi cele mai bune. Fiecare schimbare apare în 26–45% din ele.
+- Ziua de probă schimbă planul în 40% din cazuri.
+- Primul semn de oprire din secțiunea 11 nu apare: un înlocuitor pentru omul cel mai ocupat nu ajunge niciodată singur.
+- Înainte de numărătoare, toate situațiile arată la fel. Singura diferență e cât cere Alan pentru tablă.
+- Estimarea socotește drept zero ce n-a numărat nimeni, deci e prea optimistă. Devine exactă pentru o săptămână obișnuită după ce ai numărat și ai încercat felul acela de lucru.
+
+### Ce s-a schimbat față de plan
+
+- **Restrângerea are sens** fiindcă porțile și rampele se schimbă mai rar la jumătate dintre depozite.
+- **Apelurile depozitelor nu se scad de două ori:** ce număra construcția ca pagubă devine aici apel.
+- **Cine primește greșeli nereparate** scrie iar de mână. E singurul obicei al oamenilor din reguli, iar ecranul trebuie să spună că e o presupunere. „Citește mai repede după treizeci bune” nu a intrat.
+- **Acordul șefului** e o condiție pentru Gail, nu o convorbire separată.
+
+### Ce rămâne slab
+
+- Ziua de probă aduce în medie doar 0,4 ore pe săptămână. Contează mai ales când te ferește de o greșeală: cea mai mare pierdere scade de la 8,4 la 4,1 ore.
+- Oprirea e cea mai bună doar după o construcție proastă, unde prima versiune scrie totul singură. Restrângerea câștigă în 3% din cazuri.
+- Când cererile neobișnuite sunt dese, „lasă-le la oameni” e bun în 84% din cazuri.
+- Pentru cine a construit doar răspunsurile, regulile folosesc aceleași semne. Textele ecranului trebuie să vorbească despre răspunsuri, nu despre rezervări.
+- La ce te așteptai în construcție nu trece încă în pilot. Se compară doar așteptarea nouă.
+- Jucătorul de probă calculează perfect. Al doilea semn de oprire, dacă cele patru săptămâni te surprind, îl poate judeca doar cine joacă.
