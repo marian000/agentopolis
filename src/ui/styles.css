@@ -5921,6 +5921,7 @@ details[open] > summary {
   gap: 10px;
 }
 .dst-street {
+  position: relative;
   border-radius: 22px;
   background: #bfe0fa;
   overflow: hidden;
@@ -5936,7 +5937,7 @@ details[open] > summary {
 /* The street in 3D, with the names as buttons over it. */
 .st-map {
   position: relative;
-  height: 430px;
+  height: 460px;
 }
 .st-wait {
   padding: 24px;
@@ -5975,6 +5976,20 @@ details[open] > summary {
   font-size: 14px;
   line-height: 1.25;
   white-space: nowrap;
+}
+/* From a name that had to move away to the place where it belongs. */
+.st-name::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 2px;
+  height: var(--stem, 0);
+  background: #fff;
+}
+.st-name.over::before {
+  top: 100%;
+  bottom: auto;
 }
 .st-name b {
   display: flex;
@@ -6147,12 +6162,41 @@ details[open] > summary {
   .st-map {
     height: 340px;
   }
+  .st-name {
+    padding: 2px 5px;
+    font-size: 13px;
+  }
   .district-city .st-map .quarter-camera {
     grid-auto-flow: row;
   }
   .dst-street {
     scroll-margin-top: 8px;
   }
+}
+/* A new morning: the name of the day, for a moment, over either map. */
+.dst-street {
+  position: relative;
+}
+.st-day {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  animation: st-day 1.8s ease-out;
+}
+.st-day span {
+  padding: 6px 14px;
+  display: block;
+  border-radius: 13px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+}
+@keyframes st-day {
+  0%, 100% { opacity: 0; }
+  15%, 70% { opacity: 1; }
 }
 /* Inside a sentence. */
 .district-city p .text-button {
@@ -6570,6 +6614,9 @@ details[open] > summary {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .st-day {
+    display: none;
+  }
   .dst-truck {
     transition: none;
   }

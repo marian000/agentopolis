@@ -2,6 +2,7 @@ import type { StreetId } from '../../game/street';
 import { flat, bed, bench, plant, row, strip, tub, type Look } from '../quarter/ground';
 import { DOOR, garage, GARAGE_DOORS, house } from '../quarter/houses';
 import { CLEAN, GLASS, Mesher, PAVING, PLANKS } from '../quarter/mesher';
+import type { Board } from './life';
 import { ISLAND, lots, ROAD } from './plan';
 
 /** Everything on the street of the first district that never moves, as one shape. */
@@ -87,3 +88,17 @@ export const trees = plant([
 ], 1.05);
 export const bushes = plant(row(0, 4, 1).flatMap((i) => [[-29.4 + i * 13, 15.6], [-26 + i * 13, 15.6]] as const), 0.42);
 export const lampposts = [...row(-26, 26, 13).map((x) => [x, ROAD.north - 3.6] as const), ...row(-26, 26, 13).map((x) => [x, ROAD.south + 3.2] as const)];
+
+/** A small board on a post beside the door: your system runs here, it is stopped, or you are building it. */
+export function board(what: Board): Mesher {
+  const m = new Mesher();
+  const ink = { color: '#12163a', kind: CLEAN } as const;
+  const back = { color: { runs: '#ffffff', stopped: '#ff8f7d', building: '#ffd02e' }[what], kind: CLEAN } as const;
+  m.tube(0, 0, 0, 1.5, 0.1, 0.1, ink, 7);
+  m.box(-0.98, 1.3, -0.1, 0.98, 3.1, 0.1, ink, ink, true);
+  m.box(-0.84, 1.44, 0.08, 0.84, 2.96, 0.15, back, back, true);
+  if (what === 'runs') m.triangle([-0.4, 1.66, 0.17], [0.55, 2.2, 0.17], [-0.4, 2.74, 0.17], ink);
+  if (what === 'stopped') for (const x of [-0.3, 0.3]) m.box(x - 0.16, 1.72, 0.14, x + 0.16, 2.68, 0.19, ink);
+  if (what === 'building') for (const x of [-0.5, 0, 0.5]) m.box(x - 0.14, 2.06, 0.14, x + 0.14, 2.34, 0.19, ink);
+  return m;
+}

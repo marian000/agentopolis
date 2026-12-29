@@ -31,6 +31,14 @@ const savedMap = (): MapKind => {
 const STEP = 1400;
 const SPEEDS: readonly Speed[] = [1, 2, 4];
 
+/** A short turn between two days. There is no night to wait through. */
+function NewDay({ t }: { t: number }) {
+  const [first] = useState(() => dayOf(t));
+  const day = dayOf(t);
+  // The clock above says the same, so a screen reader need not hear it twice.
+  return day === first ? null : <p key={day} className="st-day" aria-hidden="true"><span>{dayName(t)}</span></p>;
+}
+
 function Firm({ city }: { city: City }) {
   return (
     <details className="card">
@@ -212,9 +220,10 @@ export function DistrictScreen() {
           <section className="dst-street" aria-label="The street" ref={street}>
             {map === '3d' ? (
               <Suspense fallback={<div className="st-map"><p className="st-wait">The street is being built…</p></div>}>
-                <Street3D {...shared} view={view} onFail={() => { setMap('flat'); setTrouble('failed'); }} onSlow={() => setTrouble('slow')} />
+                <Street3D {...shared} view={view} step={STEP / speed} onFail={() => { setMap('flat'); setTrouble('failed'); }} onSlow={() => setTrouble('slow')} />
               </Suspense>
-            ) : <Street {...shared} trucks={trucksAt(city)} moving={runs && !prefersReducedMotion() ? STEP / speed : 0} />}
+            ) : <Street {...shared} trucks={trucksAt(city.t, sight.trips)} moving={runs && !prefersReducedMotion() ? STEP / speed : 0} />}
+            <NewDay key={`${city.seed} ${scene}`} t={city.t} />
             {trouble && <p className="st-trouble" role="status">{trouble === 'failed' ? 'This device cannot draw the street in 3D, so here is the simple map. Everything else is the same.' : 'This device draws the 3D street slowly. The simple map shows the same.'}</p>}
             <StreetFoot {...shared} is3D={map === '3d'} onVisit={(shop) => view.current?.visit(shop)} onPanel={showPanel} onHide={() => setFollowed(null)} onSwitch={() => chooseMap(map === '3d' ? 'flat' : '3d')} />
           </section>

@@ -1,7 +1,7 @@
 # Primul cartier, în 3D
 
 - **Data:** 29 decembrie 2026
-- **Stare:** D3a, strada brută, e construit și se deschide la `#/district`; așteaptă să fie văzut de autor. D3b și D3c nu sunt începuți. E pasul D3 din [primul cartier jucabil](first-district.md).
+- **Stare:** D3a, strada brută, e construit și se deschide la `#/district`; așteaptă să fie văzut de autor. D3b, camioanele, scrisorile și semnele, e construit și el. D3c nu e început. E pasul D3 din [primul cartier jucabil](first-district.md).
 - **Pornește de la:** cartierul plat (`#/district`), care se joacă, și cartierul 3D de probă (`#/quarter`), pe care autorul l-a acceptat ca aspect.
 - **Cum a fost făcut:** măsurători pe motor, un calcul al camerei și o rundă cu Codex (`gpt-6.3-astra`), doar pe idei și critică.
 - **Surse de idei:** [OpenTTD](https://github.com/OpenTTD/OpenTTD), [Unknown Horizons](https://github.com/unknown-horizons/unknown-horizons), [fde-interview-handbook](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [generative-ai-for-beginners](https://github.com/microsoft/generative-ai-for-beginners).
@@ -139,21 +139,32 @@ Oamenii, bicicletele, mașinile mici și bărcile rămân decor. Dubele și auto
 
 - [ ] **D3a. Strada, brută.** Așezarea nouă, camera, numele, legăturile și panoul adevărat, pe calculator și telefon. Trei situații gata făcute: o marți liniștită, joia cu bonul schimbat și 34 de cereri la o firmă. Fără oameni și fără finisaje. Construit; autorul îl bifează după ce îl vede.
 - [ ] **Autorul joacă strada plată.** Trei întrebări: ai observat legătura cu Rosa? Ai înțeles biroul? Ai vrut încă o săptămână?
-- [ ] **D3b. Viața din motor:** camioane, scrisori, semne, trecerea dintre zile.
+- [ ] **D3b. Viața din motor:** camioane, scrisori, semne, trecerea dintre zile. Construit; autorul îl bifează după ce îl vede.
 - [ ] **D3c. Finisajele:** clădiri, decor, lumină, viteză, telefon adevărat.
 
-**De ce jocul vine înainte de D3b:** insula, casele și camera rămân bune și dacă se schimbă regulile. Animațiile pentru cozi și necazuri s-ar putea arunca.
+**De ce jocul vine înainte de D3b:** insula, casele și camera rămân bune și dacă se schimbă regulile. Animațiile pentru cozi și necazuri s-ar putea arunca. Pe 29 decembrie 2026 autorul a ales să treacă la camioane înainte să joace; întrebările despre joc rămân deschise.
 
 ### Ce a ieșit la D3a
 
 - **Unde e codul:** `game/street.ts` face rezumatul pentru ambele hărți, `map/district/plan.ts` așază casele, camera și numele, `map/district/street-view.ts` desenează, iar `ui/district/Street3D.tsx` pune numele deasupra. Camera, degetele, soarele și firmele de pe case stau acum în `map/quarter/rig.ts`, comune cu cartierul de probă.
 - **Legătura prin furnizor și cea prin program sunt linii diferite.** Rândul de sub hartă spune în cuvinte ce arată fiecare și când a venit sau vine camionul.
-- **Numele au nevoie de două rânduri** în fața rândului din față, altfel „Nora 2” stă pe propria ușă. De aceea harta are 430 de puncte pe calculator și 400 pe telefon.
+- **Numele au nevoie de două rânduri** în fața rândului din față, altfel „Nora 2” stă pe propria ușă. De aceea harta are 460 de puncte pe calculator (430 până la D3b) și 400 pe telefon.
 - **Pe telefon** harta stă prima, iar alegerea unui loc de pe hartă nu mai mută pagina. „Arată mai multe, jos” duce la panou.
 - **Cele trei momente** sunt orașe jucate de la început cu ordine simple (`game/district-scenes.ts`), nu stări scrise de mână. Nu se salvează, iar orașul jucătorului revine neatins.
 - **Pe strada plată**, magazinele au ferestrele aprinse și când sistemul e oprit. Doar vitrina goală de lângă Nora e stinsă.
-- **Lipsesc încă din 3D:** camioanele. Până la D3b, ora livrării e singurul semn, iar strada plată le are mai departe.
 - **Măsurat:** aproximativ 120 de cadre pe secundă în browserul din aplicație, pe calculatorul autorului. Pe un telefon adevărat, încă nemăsurat.
+
+### Ce a ieșit la D3b
+
+- **Unde e codul:** `map/district/life.ts` spune unde e fiecare camion, scrisoare și semn, ca funcții de timp. Livrările zilei vin din `trips`, în `game/street.ts`, aceleași pentru ambele hărți.
+- **Camionul** pleacă de la furnizor, merge pe inel într-un singur sens, ajunge exact la ora livrării, stă 12 minute și se întoarce. Un pas înseamnă zece metri, deci se vede din timp și la ×4. Primul camion al zilei e deja la ușă la 9:00. Are culoarea furnizorului.
+- **Programările nu au camion.** Un sistem oprit nu oprește camionul: hârtiile vin, magazinul le citește singur.
+- **Scrisorile:** una până la trei deasupra ușii, iar numărul exact rămâne la nume. Înseamnă numai cereri care așteaptă aprobarea ta. Ce a plecat deja și poate fi verificat prin sondaj nu are scrisoare.
+- **Panoul de lângă ușă:** merge, oprit sau în construcție. Nu spune niciodată că răspunsurile sunt bune.
+- **Ziua nouă** scrie numele zilei pentru mai puțin de două secunde, iar lumina se întoarce spre dimineață. Nu e noapte.
+- **Harta e cu cel mult un pas în urma ceasului** și ajunge la el când ceasul stă. „Următoarea știre”, alt oraș și mișcarea redusă sar direct la locul final.
+- **Numele din rândul din față** stau acum sub stradă, altfel acopereau camioanele. Un nume mutat are o linie până la locul lui.
+- **Măsurat:** aproximativ 120 de cadre pe secundă, cu ceasul pornit, pe calculatorul autorului. Pe un telefon adevărat, încă nemăsurat.
 
 ## 11. Ce am schimbat după Codex
 

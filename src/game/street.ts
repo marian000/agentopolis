@@ -1,5 +1,5 @@
 import { DAY, dayOf, requestsOn, shopInfo, SHOPS, type ShopId, type SourceId } from '../sim/district-city';
-import { comingTo, GROWTH, isWrong, type City } from '../sim/district';
+import { comingTo, GROWTH, isWrong, sourceOf, type City } from '../sim/district';
 import { isKnown, usersOf } from './district';
 
 /**
@@ -26,12 +26,16 @@ export interface Delivery {
   readonly last?: number;
   readonly next?: number;
 }
+/** Papers that a supplier brings to a client today. When they come is no secret: every shop knows its hours. */
+export interface Trip { readonly shop: ShopId; readonly source: (typeof DEPOTS)[number]; readonly t: number }
 export interface Sight {
   readonly shops: Readonly<Record<ShopId, ShopSight>>;
   /** Who gets papers or rules from the source that the player follows. It names a fact, never a danger. */
   readonly link: { readonly source: SourceId; readonly users: readonly Delivery[] } | null;
   /** Clients that share one program. A repair goes this way, a new slip goes the other. */
   readonly twins: readonly (readonly ShopId[])[];
+  /** All deliveries of today, past ones too. They go on when a system is stopped: then the shop reads the papers itself. */
+  readonly trips: readonly Trip[];
 }
 
 /** Below this a client is about to leave, and says so. */
@@ -56,12 +60,20 @@ function deliveryTo(city: City, shop: ShopId): Delivery {
   return { shop, ...(came.length ? { last: Math.max(...came) } : {}), ...(next === undefined ? {} : { next }) };
 }
 
+const tripsOf = (city: City): readonly Trip[] => SHOPS.flatMap((shop): Trip[] => {
+  const source = sourceOf(city, shop);
+  if (!sourceIsHere(source) || !['runs', 'building'].includes(city.clients[shop].status)) return [];
+  const times = new Set(requestsOn(city.seed, shop, dayOf(city.t), GROWTH.volume ** city.clients[shop].grown).map(({ t }) => t));
+  return [...times].map((t) => ({ shop, source, t }));
+});
+
 export function sightOf(city: City, followed: SourceId | null): Sight {
   const groups = Map.groupBy(SHOPS.filter((shop) => ['runs', 'building'].includes(city.clients[shop].status)), (shop) => city.clients[shop].program);
   return {
     shops: Object.fromEntries(SHOPS.map((shop) => [shop, shopSight(city, shop)])) as Record<ShopId, ShopSight>,
     link: followed && { source: followed, users: usersOf(city, followed).map((shop) => deliveryTo(city, shop)) },
     twins: [...groups].filter(([program, shops]) => program !== undefined && shops.length > 1).map(([, shops]) => shops),
+    trips: tripsOf(city),
   };
 }
 

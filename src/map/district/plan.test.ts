@@ -4,7 +4,7 @@ import { placeName, shopTexts } from '../../levels/district';
 import { arc, eyeOf, firstLook, ISLAND, LOTS, lots, nameSpot, placeNames, projected, ROAD } from './plan';
 
 /** The map on a computer at 1280×720, on a tablet, on a phone on its side and on two upright. */
-const SIZES = [[828, 430], [616, 430], [788, 340], [351, 400], [366, 400]] as const;
+const SIZES = [[828, 460], [616, 460], [788, 340], [351, 400], [366, 400]] as const;
 
 describe('the 3D street', () => {
   it('has houses that stand apart, on the island and off the road', () => {
@@ -48,7 +48,7 @@ describe('the 3D street', () => {
         const text = isRomanian ? dictionary[placeName[id]] ?? placeName[id] : placeName[id];
         const [x, y] = projected(look, width, height, nameSpot(id));
         // The widest second line is a time with a word in front. Suppliers and the flat have none.
-        const second = id in shopTexts ? (width < 560 ? 78 : 94) : 44;
+        const second = id in shopTexts ? (width < 560 || height < 400 ? 78 : 94) : 44;
         return { id, x, y, width: Math.max(text.length * 8 + 16, second), height: 44 };
       });
       const places = placeNames(names, width, height);

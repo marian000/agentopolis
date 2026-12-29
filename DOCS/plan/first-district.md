@@ -1,7 +1,7 @@
 # Primul cartier jucabil
 
 - **Data:** 29 decembrie 2026
-- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-first-week.md) al primei săptămâni cu motorul scris și testat și cu un ecran plat care se joacă, la `#/district`. Varianta 3D are [planul ei](district-3d.md), iar primul pas al ei, strada brută, e construit. E pasul D din [orașul fără sfârșit](endless-city.md).
+- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-first-week.md) al primei săptămâni cu motorul scris și testat și cu un ecran plat care se joacă, la `#/district`. Varianta 3D are [planul ei](district-3d.md), iar primii doi pași ai ei, strada brută și camioanele, sunt construiți. E pasul D din [orașul fără sfârșit](endless-city.md).
 - **Pornește de la:** cererea autorului: un mod ca în Anno, în care pornești de la zero și crești firma cât ai chef. Patru runde cu Codex (`gpt-6.3-astra`), doar pe idei și critică, și un calcul de probă în care joacă roboți.
 - **Surse de idei:** [fde-interview-handbook](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [generative-ai-for-beginners](https://github.com/microsoft/generative-ai-for-beginners). Ca jocuri: [Unknown Horizons](https://github.com/unknown-horizons/unknown-horizons), [OpenTTD](https://github.com/OpenTTD/OpenTTD).
 

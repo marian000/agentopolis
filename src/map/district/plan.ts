@@ -64,10 +64,12 @@ export function projected(look: Look, width: number, height: number, [px, py, pz
   return [width / 2 + right * size, height / 2 - up * size];
 }
 
+/** Just south of the street, where the names of the front row begin. */
+const NAMES = ROAD.south + ROAD.half + 0.5;
 /** Room for the names: two lines of them below the front row, and above the back row on a phone. */
-const roomOn = (width: number) => (width < 560 ? { top: 100, bottom: 104, side: 4 } : { top: 50, bottom: 98, side: 6 });
-const fits = (look: Look, width: number, height: number, room = roomOn(width)) => Object.values(lots).every(({ x, z, width: w, depth, height: h, row }) => {
-  const corners = row === 'back' ? [[x, h, z], [x + w, h, z]] as const : [[x, 0, z + depth], [x + w, 0, z + depth]] as const;
+const roomOn = (width: number) => (width < 560 ? { top: 100, bottom: 104, side: 4 } : { top: 50, bottom: 104, side: 6 });
+const fits = (look: Look, width: number, height: number, room = roomOn(width)) => Object.values(lots).every(({ x, z, width: w, height: h, row }) => {
+  const corners = row === 'back' ? [[x, h, z], [x + w, h, z]] as const : [[x, 0, NAMES], [x + w, 0, NAMES]] as const;
   return corners.every((corner) => {
     const [a, b] = projected(look, width, height, corner);
     return a > room.side && a < width - room.side && b > room.top && b < height - room.bottom;
@@ -87,10 +89,10 @@ export function firstLook(width: number, height: number): Look {
 /* The names */
 
 export interface Name { readonly id: StreetId; readonly x: number; readonly y: number; readonly width: number; readonly height: number }
-/** Where a name hangs: over the roof in the back row, and under the door in the front row. */
+/** Where a name hangs: over the roof in the back row. In the front row below the street, or it would hide the trucks. */
 export const nameSpot = (id: StreetId): readonly [number, number, number] => {
   const { x, z, width, depth, height, row } = lots[id];
-  return row === 'back' ? [x + width / 2, height + 0.5, z + depth / 2] : [x + width / 2, 0, z + depth + 1];
+  return row === 'back' ? [x + width / 2, height + 0.5, z + depth / 2] : [x + width / 2, 0, NAMES];
 };
 const GAP = 4;
 /** Every second name of a row is placed first. The ones between them then have a free line further out. */

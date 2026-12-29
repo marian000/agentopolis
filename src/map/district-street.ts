@@ -1,5 +1,5 @@
-import { DAY, dayOf, shopInfo, SHOPS, type ShopId, type SourceId } from '../sim/district-city';
-import { comingTo, sourceOf, type City } from '../sim/district';
+import type { Trip } from '../game/street';
+import { DAY, dayOf, type ShopId, type SourceId } from '../sim/district-city';
 
 /** Where everything stands on the street of the first district, and where a truck is. Pure functions, no drawing. */
 
@@ -33,16 +33,14 @@ export function pinOf(id: PlaceId): { readonly left: number; readonly top: numbe
 
 /** So many steps before a delivery the truck leaves the supplier. */
 export const DRIVE = 4;
+/** So many steps it stands at the door. */
+const UNLOAD = 2;
 export interface Truck { readonly shop: ShopId; readonly source: SourceId; readonly x: number }
-/** Trucks drive only for deliveries that really come, and only to shops that you work for. */
-export function trucksAt(city: City): readonly Truck[] {
-  return SHOPS.flatMap((shop): Truck[] => {
-    if (shopInfo[shop].family !== 'reader' || !['runs', 'building'].includes(city.clients[shop].status)) return [];
-    // The first truck of a day would have to leave the day before.
-    const next = comingTo(city, shop, 1).find(({ t }) => dayOf(t) === dayOf(city.t) && t - city.t <= DRIVE && t % DAY >= DRIVE);
-    if (!next) return [];
-    const source = sourceOf(city, shop);
-    const [from, to] = [middle(lots[source as 'miller' | 'harbor']), middle(lots[shop])];
-    return [{ shop, source, x: from + ((to - from) * (DRIVE - (next.t - city.t))) / DRIVE }];
+export function trucksAt(now: number, trips: readonly Trip[]): readonly Truck[] {
+  return trips.flatMap(({ shop, source, t }): Truck[] => {
+    // The first truck of a day would have to leave the day before, so it is only seen at the door.
+    if (dayOf(t) !== dayOf(now) || t - now > DRIVE || now - t >= UNLOAD || (now < t && t % DAY < DRIVE)) return [];
+    const [from, to] = [middle(lots[source]), middle(lots[shop])];
+    return [{ shop, source, x: from + ((to - from) * (DRIVE - Math.max(0, t - now))) / DRIVE }];
   });
 }

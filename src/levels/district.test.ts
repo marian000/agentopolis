@@ -62,7 +62,7 @@ describe('the texts of the first district', () => {
   it('sends trucks only to clients, and always from their own supplier', () => {
     let seen = 0;
     watch(0, 4, (city) => {
-      for (const { shop, source } of trucksAt(city)) {
+      for (const { shop, source } of trucksAt(city.t, sightOf(city, null).trips)) {
         seen++;
         expect(['runs', 'building']).toContain(city.clients[shop].status);
         expect(source).toBe(sourceOf(city, shop));

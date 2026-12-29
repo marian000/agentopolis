@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { hourOf, sourceIsHere, type Sight } from '../../game/street';
+import { sourceIsHere, type Sight } from '../../game/street';
 import { clockOf, deliveryText, placeName, shopTexts, sightText, sourceTexts } from '../../levels/district';
-import { linkColor, LOTS, placeNames, TWIN_COLOR, type Name } from '../../map/district/plan';
+import { linkColor, LOTS, lots, placeNames, TWIN_COLOR, type Name } from '../../map/district/plan';
 import { StreetView, type Line, type Spots } from '../../map/district/street-view';
 import type { ShopId } from '../../sim/district-city';
 import { isTouchScreen, prefersReducedMotion } from '../browser';
@@ -23,11 +23,13 @@ function linesOf({ link }: Sight, twins: readonly ShopId[] | undefined): readonl
 
 interface Props extends StreetProps {
   readonly view: RefObject<StreetView | null>;
+  /** Milliseconds that a step of the clock lasts at this speed. */
+  readonly step: number;
   readonly onFail: () => void;
   readonly onSlow: () => void;
 }
 /** The street in 3D. The names are buttons over the picture, so it also works with a keyboard. */
-export default function Street3D({ now, sight, twins, picked, onPick, view, onFail, onSlow }: Props) {
+export default function Street3D({ now, sight, twins, picked, onPick, view, step, onFail, onSlow }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const names = useRef<Partial<Record<string, HTMLButtonElement | null>>>({});
   const seen = useRef<{ spots: Spots; width: number; height: number } | null>(null);
@@ -45,7 +47,14 @@ export default function Street3D({ now, sight, twins, picked, onPick, view, onFa
       if (name) name.style.visibility = isHere ? 'visible' : 'hidden';
       return name && isHere ? [{ id, x, y, width: name.offsetWidth, height: name.offsetHeight }] : [];
     });
-    for (const [id, [x, y]] of Object.entries(placeNames(all, width, height))) names.current[id]!.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    for (const [id, [x, y]] of Object.entries(placeNames(all, width, height))) {
+      const name = names.current[id]!;
+      const spot = spots[id as keyof Spots][1];
+      name.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+      const isOver = lots[id as keyof Spots].row === 'back';
+      name.classList.toggle('over', isOver);
+      name.style.setProperty('--stem', `${Math.max(0, Math.round(isOver ? spot - y - name.offsetHeight : y - spot))}px`);
+    }
   }
 
   const pick = (id: (typeof LOTS)[number]) => {
@@ -86,7 +95,11 @@ export default function Street3D({ now, sight, twins, picked, onPick, view, onFa
   const isRented = !['away', 'asks'].includes(sight.shops.nora2.status);
   useEffect(() => view.current?.setLines(lines), [drawn]);
   useEffect(() => view.current?.setRented(isRented), [isRented]);
-  useEffect(() => view.current?.setHour(hourOf(now)), [now]);
+  useEffect(() => {
+    view.current?.setClock(now, step);
+    view.current?.setTrips(sight.trips);
+    view.current?.setShops(sight.shops);
+  }, [now, step, sight]);
   useLayoutEffect(place);
 
   const home = () => view.current?.home();
