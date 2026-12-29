@@ -25,6 +25,7 @@ export type Route =
   | '#/doors'
   | '#/rollout'
   | '#/quarter'
+  | '#/district'
   | '#/trace'
   | '#/city'
   | '#/codex';

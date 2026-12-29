@@ -1,7 +1,7 @@
 # Orașul: modul infinit și grafica nouă
 
 - **Data:** 24 decembrie 2026
-- **Stare:** direcția 3D e acceptată de autor (25 decembrie 2026). E construită proba de aspect (`#/quarter`), care merge și pe telefon. Regulile modului infinit rămân propunere.
+- **Stare:** direcția 3D e acceptată de autor (25 decembrie 2026). E construită proba de aspect (`#/quarter`), care merge și pe telefon. Regulile modului infinit rămân propunere; pasul D are acum [planul lui](first-district.md), care înlocuiește cifrele din secțiunea 3.
 - **Pornește de la:** cererea autorului: grafică de joc de pe Steam și un mod ca în Anno, în care pornești de la zero și crești firma cât ai chef. O rundă cu Codex (`gpt-6.3-astra`), doar pe idei. Ca model de citit: [Unknown Horizons](https://github.com/unknown-horizons/unknown-horizons) (un joc liber de felul Anno) și [OpenTTD](https://github.com/OpenTTD/OpenTTD).
 
 Toate cifrele sunt inventate pentru joc.
@@ -130,9 +130,9 @@ Modelul, indexul și verificarea stau în instalarea clientului, nu în clădiri
 ## 8. Ordinea
 
 - [x] **A. Proba de aspect.** Construită, `#/quarter`, și acceptată de autor. Merge și pe telefon.
-- [ ] **B. Versiunea 5, „Piesa greșită”.** Sistemul care rămâne și se poate deschide.
-- [ ] **C. Versiunea 6.** Piese comune și versiuni.
-- [ ] **D. Primul cartier jucabil.** Prima oră de mai sus. Cozile și cele două telefoane din versiunea 7 intră aici. Începe cu [o singură vineri](two-phones.md), care se poate juca de la 28 decembrie 2026.
+- [x] **B. Versiunea 5, „Piesa greșită”.** Sistemul care rămâne și se poate deschide.
+- [x] **C. Versiunea 6.** Piese comune și versiuni.
+- [ ] **D. Primul cartier jucabil.** Are un [plan](first-district.md), din 29 decembrie 2026, cu șase firme în loc de 12. Se joacă pe un ecran plat, la `#/district`; varianta 3D urmează. Cozile și cele două telefoane din versiunea 7 intră aici. Începe cu [o singură vineri](two-phones.md), care se poate juca de la 28 decembrie 2026.
 - [ ] **E. Al doilea cartier**, șefi de echipă, șabloane.
 - [ ] **F. Orașul fără sfârșit:** clienți generați, modele retrase, infrastructură proprie.
 

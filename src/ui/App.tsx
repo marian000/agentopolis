@@ -33,6 +33,7 @@ import { WeeksScreen } from './screens/WeeksScreen';
 import { HolidayScreen } from './screens/HolidayScreen';
 import { PartScreen } from './screens/PartScreen';
 import { ChangeScreen } from './screens/ChangeScreen';
+import { DistrictScreen } from './screens/DistrictScreen';
 import { DoorsScreen } from './screens/DoorsScreen';
 import { RolloutScreen } from './screens/RolloutScreen';
 import { TwiceScreen } from './screens/TwiceScreen';
@@ -60,6 +61,7 @@ const titles: Readonly<Record<string, string>> = {
   '#/change': 'Someone else’s change',
   '#/doors': 'Behind closed doors',
   '#/rollout': 'One quarter',
+  '#/district': 'Your district',
   '#/quarter': 'The city in 3D: a first look',
   '#/trace': 'Trace one request',
   '#/city': 'Your city',
@@ -138,6 +140,8 @@ export function App() {
         return <DoorsScreen />;
       case '#/rollout':
         return <RolloutScreen />;
+      case '#/district':
+        return <DistrictScreen />;
       case '#/quarter':
         return <QuarterScreen />;
       case '#/codex':

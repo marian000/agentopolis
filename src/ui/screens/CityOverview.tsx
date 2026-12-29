@@ -112,6 +112,13 @@ export function CityOverview() {
             </li>
           ))}
           <li>
+            <a href="#/district">
+              <b>Your district: a first try</b>
+              <span>A firm without an end, on one street. It has its own save, and your story is not touched.</span>
+              <strong>Play</strong>
+            </a>
+          </li>
+          <li>
             <a href="#/quarter">
               <b>The city in 3D: a first look</b>
               <span>How your city could look one day. It has no rules yet.</span>
