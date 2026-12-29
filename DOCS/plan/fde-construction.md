@@ -1,7 +1,7 @@
 # F2, construcția: ce ai dat voie sistemului să facă?
 
 - **Data:** 29 decembrie 2026
-- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-construction.md). Regulile sunt construite și testate (`src/sim/construction.ts`): vezi [secțiunea 14](#14-ce-a-ieșit-din-reguli). Ecranul nu e început.
+- **Stare:** construit, dar nejucat de autor. Are un [wireframe jucabil](../design/wireframe-fde-construction.md). Regulile sunt construite și testate (`src/sim/construction.ts`): vezi [secțiunea 14](#14-ce-a-ieșit-din-reguli). Ecranul: [secțiunea 15](#15-ecranul).
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md), pasul F2. Continuă după cele zece zile de la Northline (`#/northline`).
 - **Cine a contribuit:** două runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit codul, planurile, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners) și sursele din [secțiunea 13](#13-pe-ce-ne-bazăm).
 
@@ -199,7 +199,7 @@ Contează **care**, mai mult decât câte.
 
 - [ ] **F2a. [Wireframe](../design/wireframe-fde-construction.md), de 12–15 minute, cu o singură scriere, întreagă.** Făcut, de jucat. Mark cere extinderea; opt mesaje, patru deja verificate; dai exemple și vezi presupunerile; rulezi; un răspuns se pierde după ce s-a scris; citești cele trei liste; schimbi comanda sau revenirea și rulezi din nou; recomanzi o versiune restrânsă sau refuzi. Patru configurații ale programului vechi, un buget fix.
 - [ ] **F2b. Regulile și testele,** cu tot ce vine din F1. [Construite](#14-ce-a-ieșit-din-reguli); se bifează după ce le joci pe un ecran.
-- [ ] **F2c. Ecranul, salvarea, două limbi,** și finalul din F1 schimbat în estimare.
+- [ ] **F2c. Ecranul, salvarea, două limbi,** și finalul din F1 schimbat în estimare. [Construit](#15-ecranul), la `#/construction`; se bifează după ce îl joci.
 
 **Nu intră în wireframe:** ce vine din F1, găzduirea, framework-urile, calendarul, toți oamenii firmei.
 
@@ -273,5 +273,24 @@ Măsurat pe 128 de începuturi, cu Atlas și Forge, cu schițe sau cu amândouă
 - „Citește întâi” și „același număr” sunt la fel de bune când merg amândouă. Diferă doar prin două ore.
 - Când altcineva a schimbat fișa, „arată-i lui Denise” e aproape mereu cel mai bun pentru rezervări. Refacerea câștigă la schițe.
 - Dacă scrierea întreruptă pornește din nou după o repornire a programului (baza de date din secțiunea 8) nu e în reguli.
-- Jucătorul de probă care „se uită înainte” calculează perfect ce a aflat. Un om nu face asta, deci ecranul trebuie să-i arate o săptămână de probă înainte să recomande.
+- Jucătorul de probă care „se uită înainte” calculează perfect ce a aflat. Un om nu face asta, deci ecranul îi arată [o săptămână de probă](#15-ecranul) înainte să recomande.
 - Regulile spun că echilibrul ține, nu că e și interesant. Semnul de oprire din secțiunea 12 îl poate judeca doar cine joacă.
+
+## 15. Ecranul
+
+Se joacă la `#/construction`. La capătul celor zece zile de la Northline apare un buton care duce acolo cu recomandarea ta. În oraș, ușa apare după ce ai terminat cele zece zile.
+
+| Pagina | Ce faci |
+|---|---|
+| Săptămâna 3 | Alegi ce se construiește întâi și citești întrebarea lui Mark |
+| Comandă | Citești mesajele, le verifici cu Denise, dai exemple și vezi ce a hotărât agentul din ele și ce e doar ideea lui |
+| Copie de test | Pierzi un răspuns intenționat, încerci programul vechi, rulezi mesajele puse deoparte |
+| Recomandare | Vezi o săptămână de probă, alegi ce are voie programul, două hârtii pentru Irene și la ce te aștepți |
+| Prima săptămână din pilot | Câte ore a economisit, ce a mers prost, cine ce spune |
+
+- **Săptămâna de probă nu trișează.** Ia drept bun tot ce nu a verificat nimeni și scrie dedesubt ce presupune. De aceea e de obicei prea optimistă. Devine exactă abia când ai verificat toate mesajele și toate obiceiurile, iar un test dovedește asta.
+- **Salvarea ține o copie a celor zece zile.** Dacă joci din nou Northline, construcția începută rămâne cum era, până când mergi la construcție de la noul final. Finalul îți spune dacă o înlocuiește.
+- **Exemplul e numit exemplu.** Cine nu a terminat Northline sau a recomandat ceva ce nu se poate construi preia planul altui inginer.
+- **Finalul din F1 e acum o estimare** pentru sistemul terminat.
+
+Nu are tur și nici indicii, ca restul simulatorului pentru adulți. Pe telefon e așezat pe o coloană și nu se mișcă lateral la 375 px; pe un telefon adevărat nu a fost încercat.

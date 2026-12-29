@@ -6,6 +6,7 @@ import { help } from './help';
 import { levels } from './levels';
 import { live } from './live';
 import { morning } from './morning';
+import { construction } from './construction';
 import { northline } from './northline';
 import { part } from './part';
 import { quarter } from './quarter';
@@ -46,6 +47,7 @@ const dictionary: Dictionary = {
   ...twice,
   ...rollout,
   ...northline,
+  ...construction,
   ...phones,
   ...change,
   ...district,

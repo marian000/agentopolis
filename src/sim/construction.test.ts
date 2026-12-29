@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  APPROVALS, apply, briefOf, buildHours, CLASHES, cutsOf, deedOf, DEPOTS, dispatchOf, endOf, everyDispatch, exampleOf, firstOrder, GAPS, isSafe, isSimple, keepsDetails, keptBack, leftAfter, messageOf, messages, messagesFor,
+  APPROVALS, apply, briefOf, buildHours, CLASHES, cutsOf, deedOf, DEPOTS, dispatchOf, endOf, estimateOf, everyDispatch, exampleOf, firstOrder, GAPS, isSafe, isSimple, keepsDetails, keptBack, leftAfter, messageOf, messages, messagesFor,
   passes, PATIENCE, play, PROBES, promisedOf, readingOf, readings, readsChanges, refusalOf, RETRIES, SCOPES, sendsReplies, settledBy, silenceOf, splitOf, startSite, tallyOf, trusts, visible,
   type Brief, type Cut, type Dispatch, type Order, type Proof, type Scope, type Site, type Step,
 } from './construction';
@@ -307,6 +307,30 @@ describe('what can be seen', () => {
     const seen = visible(brief, play(brief, [{ do: 'cut', cut: 'drafts' }, { do: 'build', order: { ...firstOrder, examples: ['48225'] } }]));
     for (const one of seen.messages) expect(one.right === null, one.id).toBe(!one.known);
     expect(seen.end).toBeNull();
+  });
+});
+
+describe('the estimate', () => {
+  const steps = (books: boolean): readonly Step[] => [{ do: 'cut', cut: 'drafts' }, { do: 'build', order: { ...firstOrder, examples: ['48225'], books } }];
+  it('promises more than what comes, until somebody looks', () => {
+    for (const dispatch of everyDispatch) for (const books of [true, false]) {
+      const brief = briefWith('drafts', 'atlas', 'changes', dispatch);
+      const site = play(brief, steps(books));
+      for (const scope of SCOPES) {
+        const estimate = estimateOf(brief, site, scope);
+        if (!books && scope !== 'promised') expect(estimate).toBeNull();
+        else expect(estimate!).toBeGreaterThanOrEqual(tallyOf(brief, 'drafts', site.order!, scope).net - 0.01);
+      }
+    }
+    const blind = briefWith('drafts', 'atlas', 'changes', everyDispatch[0]!);
+    expect(estimateOf(blind, play(blind, steps(true)), 'all')! - tallyOf(blind, 'drafts', play(blind, steps(true)).order!, 'all').net).toBeGreaterThan(20);
+  });
+  it('is right once every message and every habit is known', () => {
+    for (const dispatch of everyDispatch) {
+      const brief: Brief = { ...briefWith('drafts', 'atlas', 'changes', dispatch, ids), room: 400 };
+      const site = play(brief, [...steps(true), ...PROBES.map((what): Step => ({ do: 'probe', what }))]);
+      for (const scope of SCOPES) expect(estimateOf(brief, site, scope)!).toBeCloseTo(tallyOf(brief, 'drafts', site.order!, scope).net);
+    }
   });
 });
 

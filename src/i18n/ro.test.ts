@@ -49,6 +49,8 @@ import { apply as applyTwice, askedSoFar, endOf as endOfTwice, judge, linesAt, n
 import { dangersOf, happenedIn, pilesOf as rolloutPiles } from '../game/rollout';
 import * as northline from '../levels/northline';
 import * as freight from '../sim/northline';
+import * as building from '../levels/construction';
+import * as site from '../sim/construction';
 import * as rollout from '../levels/rollout';
 import { afterSigning, everyEarly, everyLate, forecast as rolloutForecast, KINDS as SHOP_KINDS, NOTHING_LATER, play as playRollout, quarterOf, resultOf as resultOfRollout, sizesOf, type Step as RolloutStep } from '../sim/rollout';
 import { allTexts } from './extract';
@@ -417,6 +419,43 @@ describe('texts put together by the code', () => {
         add(northline.ruthAsks({ ...work, promise, show }, seen, { metric: null, plan }), northline.ellenSays(end, plan, show, one), ...northline.lessonsOf(end, done, one), northline.costText(end), ...northline.spentOf(end).map(([, , what]) => what));
       }
     });
+    expect(unknown(texts)).toEqual([]);
+    expect([...texts].filter((text) => /undefined|NaN|\d\.\d{3}/.test(text))).toEqual([]);
+  });
+
+  it('knows every message, version and ending of the construction', () => {
+    const texts = new Set<string>();
+    const add = (...some: readonly (string | null)[]) => some.forEach((text) => text && texts.add(text));
+    const all = site.messages.map(({ id }) => id);
+    for (const { from, text, now, want, ...rest } of Object.values(building.letters)) add(want, text, now.day, rest.day, from.split(', ')[0]!.includes('@') ? null : from.split(', ')[1]!);
+    for (const one of site.messages) for (const reading of site.readings) {
+      const deed = site.deedOf(reading, one);
+      add(building.madeOf(one, deed, reading).note, building.verdictOf(deed, site.passes(reading, one)), ...site.GAPS.map((gap) => building.gapText(gap, reading)));
+    }
+    let at = 0;
+    for (const dispatch of site.everyDispatch) for (const model of ['swift', 'atlas'] as const) for (const cut of site.CUTS) for (const books of site.readsChanges(cut) ? [true, false] : [false]) {
+      const base = site.exampleOf(0, freight.northlineOf(at), all);
+      const forms = { both: 'hybrid', narrow: 'hybrid', replies: 'rules', drafts: 'drafts', changes: 'drafts' } as const;
+      const brief: site.Brief = { ...base, dispatch, model: cut === 'replies' ? null : model, form: forms[cut], room: 500, known: at % 3 ? all : base.known };
+      const of = <T,>(list: readonly T[], shift: number) => list[(at + shift) % list.length]!;
+      const mine = site.messagesFor(cut).filter(({ id }) => brief.known.includes(id)).map(({ id }) => id);
+      const order: site.Order = { examples: mine.slice(0, 1 + (at % 3)), books, reply: of(site.RETRIES, 0), booking: of(site.RETRIES, 1), clash: of(site.CLASHES, 2), depot: of(site.DEPOTS, 0), approval: of(site.APPROVALS, 1) };
+      let now = site.startSite(brief);
+      const look = () => {
+        const seen = site.visible(brief, now);
+        add(building.ruthAsks(seen, now, { order, scope: 'all', show: [] }), building.ruthAsks(seen, now, { order, scope: 'all', show: ['green', 'lose'] }));
+        for (const what of site.PROBES) add(building.probeResult(what, seen));
+        for (const scope of site.SCOPES) add(...building.assumedIn(seen, now, scope));
+        for (const proof of site.PROOFS) add(...building.proofText(proof, seen));
+        if (seen.lose) add(building.silenceEnd(seen.lose.saved, books), building.silenceEnd(seen.lose.never, books));
+        if (seen.end) add(building.markSays(seen.end, now, brief), building.ireneSays(seen.end, now), ...building.lessonsOf(seen.end, now, brief), ...building.harmsOf(seen.end, now).flatMap(({ name, text }) => [name, text]));
+      };
+      const act = (...steps: readonly site.Step[]) => { for (const step of steps) { now = site.apply(brief, now, step); look(); } };
+      act({ do: 'cut', cut }, { do: 'build', order }, { do: 'build', order: { ...order, clash: of(site.CLASHES, 3) } }, { do: 'lose' }, { do: 'split' }, { do: 'back' }, ...site.PROBES.map((what) => ({ do: 'probe', what }) as const));
+      const ready = now;
+      for (const scope of site.SCOPES) for (const show of [['green', 'document'], ['lose', 'back']] as const) { now = ready; act({ do: 'tell', scope, show, guess: { value: 10, sure: 70 } }); }
+      at++;
+    }
     expect(unknown(texts)).toEqual([]);
     expect([...texts].filter((text) => /undefined|NaN|\d\.\d{3}/.test(text))).toEqual([]);
   });

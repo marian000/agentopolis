@@ -317,10 +317,11 @@ export interface Tally {
   /** Minutes that Denise spends on calls, comparing and clashes. */
   readonly denise: number;
 }
-/** One week with this version, as a replay on the test copy shows it. Averages, so no luck decides. */
-export function tallyOf(brief: Brief, cut: Cut, order: Order, scope: Scope): Tally {
+/** One week with this version. Averages, so no luck decides. With `checked`, whatever nobody has checked counts as right. */
+export function tallyOf(brief: Brief, cut: Cut, order: Order, scope: Scope, checked?: readonly string[]): Tally {
   const { northline, dispatch, model } = brief;
   const reading = readingOf(order.examples);
+  const deedIn = (one: Message): Deed => (checked && !checked.includes(one.id) && !isSafe(reading, one) ? 'right' : deedOf(reading, one));
   const wrong = { day: 0, place: 0, half: 0, stranger: 0, detail: 0 };
   const replies = { twice: 0, missed: 0, half: 0, stranger: 0, handed: 0 };
   let [booked, handed, asked, stopped, twice, missed, unheard, clashes, denise, base, extra] = Array<number>(11).fill(0) as [number, number, number, number, number, number, number, number, number, number, number];
@@ -353,7 +354,7 @@ export function tallyOf(brief: Brief, cut: Cut, order: Order, scope: Scope): Tal
     for (const one of messages) {
       if (one.kind !== 'change') continue;
       const count = (changes * one.share) / 100;
-      const deed = scope === 'simple' && !isSimple(one) ? 'person' : deedOf(reading, one);
+      const deed = scope === 'simple' && !isSimple(one) ? 'person' : deedIn(one);
       if (deed === 'person') { handed += count; continue; }
       if (deed === 'asks') { asked += count; continue; }
       const compared = order.approval === 'every' || (order.approval === 'address' && (one.address !== null || !one.known || one.id === '48244'));
@@ -384,7 +385,7 @@ export function tallyOf(brief: Brief, cut: Cut, order: Order, scope: Scope): Tal
     if (order.depot === 'confirm') extra -= writes * UNSURE * saved.change;
   } else if (changes > 0) {
     // A person reads every draft: a wrong one saves nothing.
-    for (const one of messages) if (one.kind === 'change' && !isSafe(reading, one)) base -= ((changes * one.share) / 100) * saved.change;
+    for (const one of messages) if (one.kind === 'change' && !['right', 'asks', 'person'].includes(deedIn(one))) base -= ((changes * one.share) / 100) * saved.change;
     clashes = changes * clashing;
     base -= clash(clashes, draftClash);
   }
@@ -394,7 +395,7 @@ export function tallyOf(brief: Brief, cut: Cut, order: Order, scope: Scope): Tal
     for (const one of messages) {
       if (one.kind !== 'tracking') continue;
       const count = (sent * one.share) / 100;
-      const deed = deedOf(reading, one);
+      const deed = deedIn(one);
       if (deed === 'person') { replies.handed += count; base -= count * minutes.tracking; continue; }
       writes += count;
       if (deed === 'half' || deed === 'stranger') { replies[deed] += count; base -= count * replyHarms[deed]; }
@@ -549,6 +550,21 @@ export const compare = (a: Ending, b: Ending) => (Math.abs(a.net - b.net) > 0.05
 
 /* What the player may see */
 
+/** The dispatch program as somebody has to picture it who has read the document and seen these proofs. */
+function believed({ dispatch }: Brief, site: Site): Dispatch {
+  const { found } = site;
+  const lost = found.includes('lose') ? riskyCall(site) : null;
+  return {
+    honours: found.includes('twice') || lost === 'same' ? dispatch.honours : true, fresh: found.includes('delay') || lost === 'look' ? dispatch.fresh : true,
+    shared: found.includes('history') && dispatch.shared, apart: found.includes('depot') && dispatch.apart,
+  };
+}
+/** What a week would save if everything that nobody has looked at were fine. It uses nothing that is still hidden. */
+export function estimateOf(brief: Brief, site: Site, scope: Scope): number | null {
+  const { cut, order, known } = site;
+  return cut && order && (scope === 'promised' || order.books) ? tallyOf({ ...brief, dispatch: believed(brief, site) }, cut, order, scope, known).net : null;
+}
+
 /** Everything that a screen may draw. The habits of the dispatch program leave this file only through a probe. */
 export function visible(brief: Brief, site: Site) {
   const { dispatch, form, model, rule, room, example } = brief;
@@ -558,7 +574,7 @@ export function visible(brief: Brief, site: Site) {
   const here = cut ? messagesFor(cut) : [];
   return {
     plan: { form, model, rule, room, example },
-    cuts: cutsOf(form).map((one) => ({ cut: one, hours: cutHours[one], left: leftAfter(brief, one) })),
+    cuts: cutsOf(form).map((one) => ({ cut: one, hours: room - waitFor(brief, one) - leftAfter(brief, one), left: leftAfter(brief, one) })),
     /** What the last answer of the test copy says about itself. The document is for version 3.1. */
     answer: { version: dispatch.honours ? '3.1' : '2.3', asOf: dispatch.fresh ? 'now' as const : 'night' as const },
     messages: here.map((one) => ({
@@ -579,6 +595,7 @@ export function visible(brief: Brief, site: Site) {
     },
     lose: found.includes('lose') && risky ? { saved: silenceOf(dispatch, risky, true), never: silenceOf(dispatch, risky, false) } : null,
     back: found.includes('back') && reading ? tested.map((id) => ({ id, safe: isSafe(reading, messageOf(id)!) })) : null,
+    estimates: { promised: estimateOf(brief, site, 'promised'), simple: estimateOf(brief, site, 'simple'), all: estimateOf(brief, site, 'all') },
     end: endOf(brief, site),
   };
 }

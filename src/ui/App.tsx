@@ -46,6 +46,7 @@ const QuarterScreen = lazy(() => import('./screens/QuarterScreen'));
 const PhonesScreen = lazy(() => import('./screens/PhonesScreen'));
 // The simulator for grown-ups brings its own look and fonts.
 const NorthlineScreen = lazy(() => import('./screens/NorthlineScreen'));
+const ConstructionScreen = lazy(() => import('./screens/ConstructionScreen'));
 
 const titles: Readonly<Record<string, string>> = {
   '#/client': 'The client',
@@ -65,6 +66,7 @@ const titles: Readonly<Record<string, string>> = {
   '#/rollout': 'One quarter',
   '#/district': 'Your district',
   '#/northline': 'Northline Freight',
+  '#/construction': 'Northline Freight: the construction',
   '#/quarter': 'The city in 3D: a first look',
   '#/trace': 'Trace one request',
   '#/city': 'Your city',
@@ -147,6 +149,8 @@ export function App() {
         return <DistrictScreen />;
       case '#/northline':
         return <NorthlineScreen />;
+      case '#/construction':
+        return <ConstructionScreen />;
       case '#/quarter':
         return <QuarterScreen />;
       case '#/codex':

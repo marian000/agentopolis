@@ -27,6 +27,7 @@ export type Route =
   | '#/quarter'
   | '#/district'
   | '#/northline'
+  | '#/construction'
   | '#/trace'
   | '#/city'
   | '#/codex';

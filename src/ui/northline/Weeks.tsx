@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { another, calibration, comparedOf, NEAR, type Compared } from '../../game/northline';
+import { follows, stateOf as stateOfConstruction, takeOver, useConstruction } from '../../game/construction';
 import { clientFile, costText, ellenSays, hoursText, leadInfo, lessonsOf, modelInfo, spentOf } from '../../levels/northline';
 import { endOf, northlineOf } from '../../sim/northline';
 import { Panel, type Desk } from './parts';
@@ -19,6 +20,7 @@ function Row({ one, model }: { one: Compared; model: string }) {
 
 export function WeeksPage({ desk: { save, work } }: { desk: Desk }) {
   const [file, setFile] = useState<string | null>(null);
+  const construction = useConstruction();
   const end = northlineOf(save.run);
   const outcome = endOf(end, work);
   if (!outcome || !work.plan || !work.leads) return null;
@@ -36,7 +38,7 @@ export function WeeksPage({ desk: { save, work } }: { desk: Desk }) {
     <div className="nl-page nl-end">
       <section className="nl-result" aria-label="The result">
         <p className="nl-huge">{hoursText(outcome.net)}</p>
-        <p>{built ? 'of staff time saved every week' : 'saved, and nothing built'}</p>
+        <p>{built ? 'of staff time saved every week, as an estimate for the finished system' : 'saved, and nothing built'}</p>
         {built && outcome.runs && <p>{costText(outcome)}</p>}
         <p><b>Ellen</b> <span>{ellenSays(outcome, plan, show, end)}</span></p>
       </section>
@@ -48,6 +50,11 @@ export function WeeksPage({ desk: { save, work } }: { desk: Desk }) {
             <ul className="nl-key">{spent.map(([id, hours, what]) => <li key={id}><i className={`nl-${id}`} aria-hidden="true" /><b>{Math.abs(hours)} h</b> <span>{what}</span></li>)}</ul>
           </section>
         )}
+        <Panel title={built ? 'Until then, somebody has to build it' : 'What building looks like'}>
+          <p>{built ? 'The number counts on a program that does what you meant. In the construction, agents write it, and you decide what it may do and prove that it does it.' : 'You advised against building, so there is nothing of yours to build. You can take over the plan of another engineer.'}</p>
+          {stateOfConstruction(construction) === 'open' && !follows(construction, save) && <p className="nl-soft">This replaces the construction that you have begun.</p>}
+          <a className="nl-go" href="#/construction" onClick={() => takeOver(save)}>Go to the construction</a>
+        </Panel>
         <Panel title="What happened" big>{lessonsOf(outcome, work, end).map((text) => <p key={text}>{text}</p>)}</Panel>
         <Panel title="What you expected, and what came" big>
           <ul className="nl-guesses">{comparedOf(save.run, work).map((one) => <Row key={one.at} one={one} model={work.runs[0] ? modelInfo[work.runs[0].model].name : ''} />)}</ul>

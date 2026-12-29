@@ -164,6 +164,13 @@ export const same: readonly string[] = [
   'Northline Freight', 'Swift 8', 'Atlas 35', 'Forge 14', 'Rules + API', 'NL-{n0}', 'Alan', 'Irene', 'Ellen', 'Tokens', 'p95',
   'Reyes Dental', 'Becker Tools', 'Nair Fabrics', 'Foster Print', 'Lind Ceramics', 'Haddad Foods', 'Doyle Interiors', 'Ortiz Lighting', 'Marsh Clinic', 'Whitlock Books', 'Cole Roofing', 'Silva Marine',
   'Grant Audio', 'Petrov Labs', 'Jensen Bikes', 'Osei Garden', 'Romero Wines', 'Morgan Optics', 'Adler Kitchens', 'Chung Paper', 'Whitaker Pools', 'Demir Rugs', 'Lowe Pharmacy', 'Hale Motors',
+  // The construction at Northline: customers, subjects and addresses
+  'Frost Audio', 'Quinn Paint', 'Walsh Print', 'Bell Supply', 'Fox Flooring', 'Ruiz Kitchens', 'Stone Hardware', 'Marlow Garden', 'Wu Ceramics',
+  'Nina Frost, Frost Audio', 'Paul Quinn, Quinn Paint', 'June Walsh, Walsh Print', 'Marcus Bell, Bell Supply', 'Lena Fox, Fox Flooring', 'Ana Ruiz, Ruiz Kitchens',
+  'Ray Stone, Stone Hardware', 'Dee Marlow, Marlow Garden', 'Hank Wu, Wu Ceramics',
+  'Our delivery', 'Re: Re: tomorrow', 'NL-48436 missed', 'NL-48442, new shop', 'NL-48447, address', 'NL-48482 and NL-48483',
+  '40 Harbor Way, dock 2', '6 Mill Road', '5 Foundry Street', '3 Canal Street', '3 Canal Street, back gate', '71 River Road', '52 Union Boulevard', '8 Oak Court', '9 Depot Road',
+  '114 Main Street', '27 Union Boulevard', '15 Pottery Lane', '88 Main Street', '61 Harbor Street, side door',
   // The scans, people and addresses in Northline's tracking system
   'DELIVERED', 'IN TRANSIT', 'OUT FOR DELIVERY', 'AT DEPOT', 'RETURNED', 'FAILED ATTEMPT', 'LOADED', 'TAKEN BACK', 'Columbus hub',
   'Northwest depot, dock 3', 'J. Pratt', 'T. Vance', 'Alma Reyes', '18 Mill Road', 'Tom Becker', '7 Canal Street', 'Priya Nair', '40 Harbor Way',

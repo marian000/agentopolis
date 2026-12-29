@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { cityHere } from '../../game/district';
 import { clientsOf, doorOfJob, isContract, jobState, newJobs, nextGroup, openJobs } from '../../game/practice';
 import { isPassed, starsFor } from '../../game/progress';
+import { stateOf as stateOfConstruction, useConstruction } from '../../game/construction';
 import { stateOf as stateOfNorthline, useNorthline } from '../../game/northline';
 import { canWait, doorOf, enter, isDone, nextStop, putOff } from '../../game/road';
 import { LEVELS, newGame, updateGame, useGame, type Progress } from '../../game/store';
@@ -53,6 +54,7 @@ export function CityOverview() {
   const built = LEVELS.filter((level) => isPassed(game, level)).map((level) => `built-${level}`);
   const now = nextStop(game);
   const northline = useNorthline();
+  const construction = stateOfConstruction(useConstruction());
   const done = road.filter((stop) => isDone(game, stop));
   const [district] = useState(cityHere);
   const knowsWeeks = done.some(({ id }) => id === 'weeks');
@@ -111,6 +113,12 @@ export function CityOverview() {
           <b>Northline Freight</b> <strong>{northlineState[stateOfNorthline(northline)]}</strong>{' '}
           <span>For grown-ups: ten working days as a forward deployed engineer at one client.</span>
         </a>
+        {(construction !== 'new' || stateOfNorthline(northline) === 'done') && (
+          <a className="city-door" href="#/construction">
+            <b>Northline Freight: the construction</b> <strong>{northlineState[construction]}</strong>{' '}
+            <span>For grown-ups: agents build what you recommended, and you decide what it may do.</span>
+          </a>
+        )}
       </div>
       {(done.length > 0 || game.visiting) && (
         <Fold id="practice" title="Practice" badge={fresh ? `${fresh} new` : undefined} note="Other clients, whenever you like. Their money does not reach your firm.">
