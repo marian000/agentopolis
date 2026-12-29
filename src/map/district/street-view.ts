@@ -7,8 +7,9 @@ import { SHOPS, type ShopId } from '../../sim/district-city';
 import type { Planted } from '../quarter/ground';
 import { cityMaterial, waterMaterial } from '../quarter/material';
 import { buildingAt, Daylight, listen, moveCamera, paintSigns, startRenderer, type CameraSpot, type Hands, type Sign } from '../quarter/rig';
-import { lamppost, letter, tree, van } from '../quarter/things';
-import { board, bushes, lampposts, secondShop, street, trees } from './ground';
+import { bike, boat, car, cypress, lamppost, letter, person, tree, van } from '../quarter/things';
+import { bikes, boatAt, boats, guest, lightHour, walkerAt, WALKERS } from './decor';
+import { board, bushes, cypresses, lampposts, secondShop, street, trees } from './ground';
 import { boardOf, BOARDS, boardSpot, follow, letterSpots, MOST_LETTERS, truckAt, type Board } from './life';
 import { arc, FIELD, firstLook, ISLAND, linkColor, lots, LOTS, nameSpot } from './plan';
 
@@ -28,6 +29,7 @@ interface Options {
 
 const LIMITS = { near: 30, low: 0.5, high: 1.2, turn: 0.8 } as const;
 const UP = new Vector3(0, 1, 0);
+const COATS = ['#e8573f', '#2b50f2', '#ffd02e', '#17a673', '#f7efe2', '#7a4bd6', '#ff9ac0', '#3a3f63', '#46b3c9', '#f08a3c'];
 /** Trucks of one supplier that can be on the road at once. */
 const MOST_TRUCKS = 8;
 const SIGNS: Readonly<Partial<Record<StreetId, string>>> = { frank: '#c93a2b', miller: '#8f2a20', harbor: '#25567f', nora: '#1f5f63', nora2: '#1f5f63', rosa: '#8a3d2c', hotel: '#25346e', clinic: '#1d6b52', dentist: '#2a7480' };
@@ -41,7 +43,10 @@ export class StreetView implements Hands {
   readonly #camera = new PerspectiveCamera(FIELD, 1, 4, 700);
   readonly #daylight = new Daylight(this.#scene);
   readonly #solid = cityMaterial();
+  readonly #tinted = cityMaterial(true);
   readonly #signMaterial = new MeshStandardMaterial({ roughness: 0.7 });
+  readonly #people: InstancedMesh;
+  readonly #boats: InstancedMesh;
   readonly #water: Mesh;
   readonly #empty: Mesh;
   readonly #rented: Mesh;
@@ -87,13 +92,18 @@ export class StreetView implements Hands {
     this.#rented = this.#add(secondShop(true).build());
     this.#rented.visible = false;
     this.#many(tree().build(), [...trees, ...bushes]);
+    this.#many(cypress().build(), cypresses);
     this.#many(lamppost().build(), lampposts.map(([x, z]) => ({ x, z, size: 1, turn: 0 })));
     this.#trucks = Object.fromEntries(DEPOTS.map((id) => {
-      const mesh = this.#moving(van().build(), MOST_TRUCKS, cityMaterial(true));
-      const color = new Color(linkColor(id));
-      mesh.geometry.setAttribute('tint', new InstancedBufferAttribute(new Float32Array(Array.from({ length: MOST_TRUCKS }, () => color.toArray()).flat()), 3));
-      return [id, mesh];
+      return [id, this.#moving(van().build(), MOST_TRUCKS, () => linkColor(id))];
     })) as unknown as Record<Trip['source'], InstancedMesh>;
+    this.#people = this.#moving(person().build(), WALKERS, (i) => COATS[(i * 7 + Math.floor(i / 9)) % COATS.length]!);
+    this.#boats = this.#moving(boat().build(), boats.length, (i) => boats[i]!);
+    for (const [geometry, spots] of [[bike().build(), bikes], [car().build(), [guest]]] as const) {
+      const mesh = this.#moving(geometry, spots.length, (i) => spots[i]!.color);
+      spots.forEach(({ x, z, turn }, i) => this.#put(mesh, i, x, 0.02, z, turn, 1));
+      this.#show(mesh, spots.length);
+    }
     this.#letters = this.#moving(letter().build(), this.#sizes.length);
     this.#boards = Object.fromEntries(BOARDS.map((one) => [one, this.#moving(board(one).build(), SHOPS.length)])) as unknown as Record<Board, InstancedMesh>;
     this.#water = new Mesh(new PlaneGeometry(900, 900).rotateX(-Math.PI / 2), waterMaterial());
@@ -246,8 +256,9 @@ export class StreetView implements Hands {
     mesh.frustumCulled = false;
     this.#scene.add(mesh);
   }
-  #moving(geometry: BufferGeometry, count: number, material: Material = this.#solid): InstancedMesh {
-    const mesh = new InstancedMesh(geometry, material, count);
+  #moving(geometry: BufferGeometry, count: number, color?: (i: number) => string): InstancedMesh {
+    const mesh = new InstancedMesh(geometry, color ? this.#tinted : this.#solid, count);
+    if (color) geometry.setAttribute('tint', new InstancedBufferAttribute(new Float32Array(Array.from({ length: count }, (_, i) => new Color(color(i)).toArray()).flat()), 3));
     mesh.instanceMatrix.setUsage(DynamicDrawUsage);
     mesh.castShadow = mesh.receiveShadow = true;
     mesh.frustumCulled = false;
@@ -270,6 +281,20 @@ export class StreetView implements Hands {
       all.forEach(({ x, z, angle, there }, i) => this.#put(mesh, i, x, 0.06, z, angle, 1.25 * there + 0.001));
       this.#show(mesh, all.length);
     }
+  }
+  #moveDecor(): void {
+    // A slow device draws fewer people first, because they mean nothing.
+    const people = this.#isLight ? WALKERS / 4 : WALKERS;
+    for (let i = 0; i < people; i++) {
+      const { x, z, angle } = walkerAt(i, this.#time);
+      this.#put(this.#people, i, x, Math.abs(Math.sin(this.#time * 5 + i)) * 0.05, z, angle, 1);
+    }
+    this.#show(this.#people, people);
+    boats.forEach((_, i) => {
+      const { x, z, angle } = boatAt(i, this.#time);
+      this.#put(this.#boats, i, x, -1.32 + Math.sin(this.#time * 0.9 + i * 2) * 0.09, z, angle + Math.sin(this.#time * 0.5 + i) * 0.025, 1);
+    });
+    this.#show(this.#boats, boats.length);
   }
   #moveLetters(part: number): void {
     let count = 0;
@@ -340,11 +365,12 @@ export class StreetView implements Hands {
     if (!isStill) this.#time += seconds;
     this.#shown = isStill || this.#shown < 0 ? this.#clock : follow(this.#shown, this.#clock, seconds * 1000, this.#step);
     this.#moveTrucks();
+    this.#moveDecor();
     this.#moveLetters(isStill ? 1 : 1 - Math.exp(-seconds * 7));
     // A new morning comes with a short turn of the light, not with a night.
     this.#shownHour += (hourOf(this.#shown) - this.#shownHour) * (isStill ? 1 : 1 - Math.exp(-seconds * 3));
     moveCamera(this.#camera, this.#now, this.#wanted, part);
-    this.#daylight.shine(this.#shownHour, this.#time, this.#now);
+    this.#daylight.shine(lightHour(this.#shownHour), this.#time, this.#now);
     const { uniforms } = this.#water.material as ReturnType<typeof waterMaterial>;
     uniforms['uCentre']!.value.set(this.#now.x, 0, this.#now.z);
     uniforms['uReach']!.value = 230;

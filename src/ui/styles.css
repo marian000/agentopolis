@@ -6070,6 +6070,18 @@ details[open] > summary {
   top: 12px;
   right: 12px;
 }
+/* Only with ?speed in the address. */
+.st-rate {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  max-width: 220px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: #ffffffd9;
+  font-size: 13px;
+  pointer-events: none;
+}
 .st-moment {
   display: flex;
   flex-wrap: wrap;
@@ -6146,9 +6158,17 @@ details[open] > summary {
     padding: 2px 5px;
     font-size: 13px;
   }
+  .st-rate {
+    position: static;
+    max-width: none;
+    margin: 0;
+    border-radius: 0;
+    background: #fff;
+  }
   /* Beside the names there is no room, so the buttons stand in a row under the map. */
   .district-city .quarter-camera {
     position: static;
+    margin: 0;
     padding: 6px;
     grid-auto-flow: column;
     justify-content: center;
@@ -6625,5 +6645,9 @@ details[open] > summary {
 @media (max-height: 500px) {
   .district-city .day-head {
     position: static;
+    padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+  }
+  .dst-main {
+    padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
   }
 }

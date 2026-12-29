@@ -2,8 +2,9 @@ import type { StreetId } from '../../game/street';
 import { flat, bed, bench, plant, row, strip, tub, type Look } from '../quarter/ground';
 import { DOOR, garage, GARAGE_DOORS, house } from '../quarter/houses';
 import { CLEAN, GLASS, Mesher, PAVING, PLANKS } from '../quarter/mesher';
+import { OPEN_DOOR } from './decor';
 import type { Board } from './life';
-import { ISLAND, lots, ROAD } from './plan';
+import { ISLAND, linkColor, lots, ROAD } from './plan';
 
 /** Everything on the street of the first district that never moves, as one shape. */
 
@@ -30,6 +31,15 @@ function depot(m: Mesher, id: 'miller' | 'harbor', wall: string, door: string): 
     m.box(at - 1.5, 0, z1 - 0.05, at + 1.5, 2.9, z1 + 0.1, trim);
     m.box(at - 1.32, 0, z1 + 0.06, at + 1.32, 2.7, z1 + 0.16, { color: door, kind: PLANKS });
   }
+  // Its own colour, the same as its trucks and its lines.
+  m.box(x - 0.06, 3.35, z1 - 0.02, x1 + 0.06, 3.75, z1 + 0.06, { color: linkColor(id), kind: CLEAN });
+  // Boxes that wait for the next truck, and what stands on every flat roof.
+  for (const [dx, y, size, color] of [[0.1, 0, 0.75, '#c08a5a'], [0.95, 0, 0.6, '#a9744a'], [0.2, 0.75, 0.55, '#d2a06a']] as const) {
+    const wood = { color, kind: PLANKS } as const;
+    m.box(x + dx, y, z1 + 0.18, x + dx + size, y + size, z1 + 0.18 + Math.min(size, 0.62), wood, wood);
+  }
+  m.box(x1 - 3, 4.7, z + 1.4, x1 - 1.2, 5.6, z + 2.8, { color: '#dfe4ee' });
+  m.tube(x1 - 2.1, z + 2.1, 5.6, 5.7, 0.5, 0.5, { color: '#2b2f45' });
   for (let i = 0; i < 2; i++) m.box(x + 1.6 + i * 3.4, 4.7, z + 2, x + 3.6 + i * 3.4, 5.1, z + 5, { color: '#dfe4ee' }, { color: '#7fa9c4', kind: GLASS, glow: 0.4 });
 }
 
@@ -51,7 +61,7 @@ export function street(): Mesher {
 
   const { frank } = lots;
   garage(m, frank.x, frank.z, frank.width, frank.depth);
-  for (const at of GARAGE_DOORS) m.box(frank.x + at - DOOR.width / 2, 0, frank.z + frank.depth - 0.3, frank.x + at + DOOR.width / 2, DOOR.height + 0.08, frank.z + frank.depth - 0.14, { color: '#2f7f9e', kind: PLANKS });
+  GARAGE_DOORS.forEach((at, i) => m.box(frank.x + at - DOOR.width / 2, i === OPEN_DOOR ? DOOR.height - 0.5 : 0, frank.z + frank.depth - 0.3, frank.x + at + DOOR.width / 2, DOOR.height + 0.08, frank.z + frank.depth - 0.14, { color: '#2f7f9e', kind: PLANKS }, undefined, true));
   depot(m, 'miller', '#d9705c', '#8f2a20');
   depot(m, 'harbor', '#8cc3e2', '#25567f');
   for (const [id, look] of Object.entries(looks)) house(m, { ...lots[id as keyof typeof looks], ...look });
@@ -60,7 +70,9 @@ export function street(): Mesher {
   bed(m, east - 2.7, -24, east - 0.9, 14);
   for (let i = 0; i < 5; i++) bed(m, -31 + i * 13, 15.1, -24.5 + i * 13, 16.1);
   for (const x of [-20, 6, 19]) bench(m, x, 17.2);
-  for (const id of ['nora', 'rosa'] as const) tub(m, lots[id].x + 0.6, lots[id].z + lots[id].depth + 0.7);
+  for (const id of ['nora', 'rosa', 'clinic', 'dentist', 'hotel'] as const) tub(m, lots[id].x + 0.6, lots[id].z + lots[id].depth + 0.55);
+  // Posts for the ropes of the boats.
+  for (let x = west + 3; x < east; x += 6) m.tube(x, south + 0.15, 0.1, 0.7, 0.16, 0.2, { color: '#5b3d2c', kind: CLEAN }, 8);
   return m;
 }
 
@@ -86,6 +98,8 @@ export const trees = plant([
   ...row(-22, 12, 5.4).flatMap((z) => [[ISLAND.west + 1.8, z], [ISLAND.east - 1.8, z]] as const),
   [-31.5, -21], [31.5, -21], [-31.5, -16.5], [31.5, -16.5],
 ], 1.05);
+/** Slim ones behind the back row, where they hide nothing. */
+export const cypresses = plant([[-30.4, -25.6], [-16.5, -26.2], [-5.5, -26.2], [6.4, -26.2], [16.5, -26.2], [30.6, -25.6]], 1);
 export const bushes = plant(row(0, 4, 1).flatMap((i) => [[-29.4 + i * 13, 15.6], [-26 + i * 13, 15.6]] as const), 0.42);
 export const lampposts = [...row(-26, 26, 13).map((x) => [x, ROAD.north - 3.6] as const), ...row(-26, 26, 13).map((x) => [x, ROAD.south + 3.2] as const)];
 

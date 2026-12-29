@@ -1,7 +1,7 @@
 # Primul cartier, în 3D
 
 - **Data:** 29 decembrie 2026
-- **Stare:** D3a, strada brută, e construit și se deschide la `#/district`; așteaptă să fie văzut de autor. D3b, camioanele, scrisorile și semnele, e construit și el. D3c nu e început. E pasul D3 din [primul cartier jucabil](first-district.md).
+- **Stare:** D3a, strada brută, e construit și se deschide la `#/district`; așteaptă să fie văzut de autor. D3b, camioanele, scrisorile și semnele, e construit și el, la fel D3c, finisajele. Rămâne de măsurat viteza pe un telefon adevărat. E pasul D3 din [primul cartier jucabil](first-district.md).
 - **Pornește de la:** cartierul plat (`#/district`), care se joacă, și cartierul 3D de probă (`#/quarter`), pe care autorul l-a acceptat ca aspect.
 - **Cum a fost făcut:** măsurători pe motor, un calcul al camerei și o rundă cu Codex (`gpt-6.3-astra`), doar pe idei și critică.
 - **Surse de idei:** [OpenTTD](https://github.com/OpenTTD/OpenTTD), [Unknown Horizons](https://github.com/unknown-horizons/unknown-horizons), [fde-interview-handbook](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [generative-ai-for-beginners](https://github.com/microsoft/generative-ai-for-beginners).
@@ -140,7 +140,7 @@ Oamenii, bicicletele, mașinile mici și bărcile rămân decor. Dubele și auto
 - [ ] **D3a. Strada, brută.** Așezarea nouă, camera, numele, legăturile și panoul adevărat, pe calculator și telefon. Trei situații gata făcute: o marți liniștită, joia cu bonul schimbat și 34 de cereri la o firmă. Fără oameni și fără finisaje. Construit; autorul îl bifează după ce îl vede.
 - [ ] **Autorul joacă strada plată.** Trei întrebări: ai observat legătura cu Rosa? Ai înțeles biroul? Ai vrut încă o săptămână?
 - [ ] **D3b. Viața din motor:** camioane, scrisori, semne, trecerea dintre zile. Construit; autorul îl bifează după ce îl vede.
-- [ ] **D3c. Finisajele:** clădiri, decor, lumină, viteză, telefon adevărat.
+- [ ] **D3c. Finisajele:** clădiri, decor, lumină, viteză, telefon adevărat. Construit, în afară de măsurarea pe un telefon adevărat, pe care o poate face doar autorul.
 
 **De ce jocul vine înainte de D3b:** insula, casele și camera rămân bune și dacă se schimbă regulile. Animațiile pentru cozi și necazuri s-ar putea arunca. Pe 29 decembrie 2026 autorul a ales să treacă la camioane înainte să joace; întrebările despre joc rămân deschise.
 
@@ -165,6 +165,16 @@ Oamenii, bicicletele, mașinile mici și bărcile rămân decor. Dubele și auto
 - **Harta e cu cel mult un pas în urma ceasului** și ajunge la el când ceasul stă. „Următoarea știre”, alt oraș și mișcarea redusă sar direct la locul final.
 - **Numele din rândul din față** stau acum sub stradă, altfel acopereau camioanele. Un nume mutat are o linie până la locul lui.
 - **Măsurat:** aproximativ 120 de cadre pe secundă, cu ceasul pornit, pe calculatorul autorului. Pe un telefon adevărat, încă nemăsurat.
+
+### Ce a ieșit la D3c
+
+- **Decorul nu înseamnă nimic și nu vede orașul.** `map/district/decor.ts` primește doar timpul. 24 de oameni merg pe trotuare și pe chei, la fel de mulți și când un sistem e oprit. Bărcile și bicicletele la fel. Pe stradă nu circulă nicio mașină de decor, ca să nu fie luată drept livrare.
+- **Clădirile:** depozitele au o dungă în culoarea furnizorului, aceeași ca la camioane și linii, și cutii la perete. La Frank, ușa din mijloc e ridicată și înăuntru e o mașină.
+- **Lumina** merge de la dimineață la o după-amiază caldă, deși ziua de lucru are doar șase ore. Așa simți cât e ceasul. Nu se întunecă niciodată.
+- **Viteza:** 3 milisecunde pe imagine pe calculatorul autorului, la 1280×720, din 16,7 câte permit 60 de cadre. Fără umbre, 1,9. În simulatorul de iPhone, 60 de cadre pe secundă, dar simulatorul folosește placa grafică a calculatorului, deci nu ține loc de telefon.
+- **Pe un dispozitiv lent** dispar întâi umbrele și trei sferturi din oameni.
+- **Cum se măsoară pe telefon:** deschizi site-ul cu `?speed` înainte de `#/district`, iar harta scrie câte imagini pe secundă desenează.
+- **Reparat pe iPhone:** pe un ecran mai scund, butoanele camerei se suprapuneau peste marginea hărții, iar cu telefonul culcat decupajul acoperea ziua.
 
 ## 11. Ce am schimbat după Codex
 

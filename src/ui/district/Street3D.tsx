@@ -11,6 +11,8 @@ import type { Pick, StreetProps } from './Street';
 
 /** Under this many pictures a second, so many seconds in a row, the picture gets simpler by itself. */
 const SLOW = { frames: 24, seconds: 4 } as const;
+/** `?speed` in the address shows how fast this device draws, for a look on a real phone. */
+const isMeasured = new URLSearchParams(globalThis.location?.search).has('speed');
 const signs = Object.fromEntries(LOTS.map((id) => [id, id === 'home' ? '' : id === 'miller' || id === 'harbor' ? sourceTexts[id].name : shopTexts[id].name]).filter(([, name]) => name));
 
 function linesOf({ link }: Sight, twins: readonly ShopId[] | undefined): readonly Line[] {
@@ -34,6 +36,7 @@ export default function Street3D({ now, sight, twins, picked, onPick, view, step
   const names = useRef<Partial<Record<string, HTMLButtonElement | null>>>({});
   const seen = useRef<{ spots: Spots; width: number; height: number } | null>(null);
   const [isStill] = useState(prefersReducedMotion);
+  const [rate, setRate] = useState<number | null>(null);
   const calls = useRef({ onPick, onFail, onSlow, sight });
   calls.current = { onPick, onFail, onSlow, sight };
 
@@ -73,6 +76,7 @@ export default function Street3D({ now, sight, twins, picked, onPick, view, step
           place();
         },
         onRate: (frames) => {
+          if (isMeasured) setRate(frames);
           if (document.hidden) return;
           slow = frames < SLOW.frames ? slow + 1 : 0;
           if (slow === SLOW.seconds) next.setLight(true);
@@ -132,6 +136,7 @@ export default function Street3D({ now, sight, twins, picked, onPick, view, step
           );
         })}
       </div>
+      {rate !== null && <p className="st-rate"><b>{rate}</b> pictures a second. 60 is smooth, 30 is still fine.</p>}
       <Camera view={view} onHome={home} />
     </div>
   );
