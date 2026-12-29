@@ -160,6 +160,10 @@ export const same: readonly string[] = [
   'Nala', 'June', 'Kiki', 'Toby', 'Bella', 'Cleo', 'Lake Lab', 'Omar', 'Ben', 'Dana',
   // The papers on the Friday with two phones
   'BP-41', 'TU-27', 'oil filter;OF-20;17.00;12', 'oil filter;OF-20;12;17.00',
+  // Northline’s people, customers and candidates
+  'Northline Freight', 'Swift 8', 'Atlas 35', 'Forge 14', 'Rules + API', 'NL-{n0}', 'Alan', 'Irene', 'Ellen', 'Tokens', 'p95',
+  'Reyes Dental', 'Becker Tools', 'Nair Fabrics', 'Foster Print', 'Lind Ceramics', 'Haddad Foods', 'Doyle Interiors', 'Ortiz Lighting', 'Marsh Clinic', 'Whitlock Books', 'Cole Roofing', 'Silva Marine',
+  'Grant Audio', 'Petrov Labs', 'Jensen Bikes', 'Osei Garden', 'Romero Wines', 'Morgan Optics', 'Adler Kitchens', 'Chung Paper', 'Whitaker Pools', 'Demir Rugs', 'Lowe Pharmacy', 'Hale Motors',
   // The scans, people and addresses in Northline's tracking system
   'DELIVERED', 'IN TRANSIT', 'OUT FOR DELIVERY', 'AT DEPOT', 'RETURNED', 'FAILED ATTEMPT', 'LOADED', 'TAKEN BACK', 'Columbus hub',
   'Northwest depot, dock 3', 'J. Pratt', 'T. Vance', 'Alma Reyes', '18 Mill Road', 'Tom Becker', '7 Canal Street', 'Priya Nair', '40 Harbor Way',

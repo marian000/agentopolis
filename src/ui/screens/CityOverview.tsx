@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { cityHere } from '../../game/district';
 import { clientsOf, doorOfJob, isContract, jobState, newJobs, nextGroup, openJobs } from '../../game/practice';
 import { isPassed, starsFor } from '../../game/progress';
+import { stateOf as stateOfNorthline, useNorthline } from '../../game/northline';
 import { canWait, doorOf, enter, isDone, nextStop, putOff } from '../../game/road';
 import { LEVELS, newGame, updateGame, useGame, type Progress } from '../../game/store';
 import { incidentPlace } from '../../levels/incident';
@@ -36,6 +37,7 @@ const districtsHere = currentLanguage() === 'en' ? districts : districts.replace
 );
 
 /** Which lists are open. It stays while the player visits a job and comes back. */
+const northlineState = { new: 'New', open: 'In progress', done: 'Done' } as const;
 const opened = { practice: false, all: false, everything: false };
 
 const Fold = ({ id, title, badge, note, children }: { id: 'practice' | 'all'; title: string; badge?: string; note: string; children: ReactNode }) => (
@@ -50,6 +52,7 @@ export function CityOverview() {
   const [confirming, setConfirming] = useState(false);
   const built = LEVELS.filter((level) => isPassed(game, level)).map((level) => `built-${level}`);
   const now = nextStop(game);
+  const northline = useNorthline();
   const done = road.filter((stop) => isDone(game, stop));
   const [district] = useState(cityHere);
   const knowsWeeks = done.some(({ id }) => id === 'weeks');
@@ -99,10 +102,16 @@ export function CityOverview() {
           );
         })}
       </ol>
-      <a className="city-door" href="#/district">
-        <b>Your district</b> <strong>{district.what === 'city' ? 'In progress' : 'New'}</strong>{' '}
-        {district.what === 'city' ? <CityLine city={district.city} /> : <span>A firm without an end, on one street. {knowsWeeks ? 'It has its own save, and your story is not touched.' : 'It is easier after “Your first four weeks” in your story.'}</span>}
-      </a>
+      <div className="city-doors">
+        <a className="city-door" href="#/district">
+          <b>Your district</b> <strong>{district.what === 'city' ? 'In progress' : 'New'}</strong>{' '}
+          {district.what === 'city' ? <CityLine city={district.city} /> : <span>A firm without an end, on one street. {knowsWeeks ? 'It has its own save, and your story is not touched.' : 'It is easier after “Your first four weeks” in your story.'}</span>}
+        </a>
+        <a className="city-door" href="#/northline">
+          <b>Northline Freight</b> <strong>{northlineState[stateOfNorthline(northline)]}</strong>{' '}
+          <span>For grown-ups: ten working days as a forward deployed engineer at one client.</span>
+        </a>
+      </div>
       {(done.length > 0 || game.visiting) && (
         <Fold id="practice" title="Practice" badge={fresh ? `${fresh} new` : undefined} note="Other clients, whenever you like. Their money does not reach your firm.">
           <Practice />

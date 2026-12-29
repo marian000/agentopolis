@@ -44,6 +44,8 @@ const RouterLevel = lazy(() => import('./screens/RouterLevel'));
 // three.js too, and only the screens with the 3D city use it.
 const QuarterScreen = lazy(() => import('./screens/QuarterScreen'));
 const PhonesScreen = lazy(() => import('./screens/PhonesScreen'));
+// The simulator for grown-ups brings its own look and fonts.
+const NorthlineScreen = lazy(() => import('./screens/NorthlineScreen'));
 
 const titles: Readonly<Record<string, string>> = {
   '#/client': 'The client',
@@ -62,6 +64,7 @@ const titles: Readonly<Record<string, string>> = {
   '#/doors': 'Behind closed doors',
   '#/rollout': 'One quarter',
   '#/district': 'Your district',
+  '#/northline': 'Northline Freight',
   '#/quarter': 'The city in 3D: a first look',
   '#/trace': 'Trace one request',
   '#/city': 'Your city',
@@ -142,6 +145,8 @@ export function App() {
         return <RolloutScreen />;
       case '#/district':
         return <DistrictScreen />;
+      case '#/northline':
+        return <NorthlineScreen />;
       case '#/quarter':
         return <QuarterScreen />;
       case '#/codex':

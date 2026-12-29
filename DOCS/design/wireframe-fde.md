@@ -1,7 +1,7 @@
 # Wireframe: Northline Freight, simulatorul FDE
 
 - **Unde se vede:** artefactul comun [Agentopolis wireframes](https://claude.ai/artifact/TBBCVD3iqCWgs9ESmsMLwD), pagina „Northline Freight”. E privat.
-- **Stare:** wireframe care se poate juca, 29 decembrie 2026. Regulile sunt construite în joc și s-au schimbat față de wireframe: cifrele bune sunt în [plan](../plan/fde-simulator.md#17-ce-a-ieșit-din-reguli).
+- **Stare:** wireframe care se poate juca, 29 decembrie 2026. Jocul e construit după el, la `#/northline`. Regulile s-au schimbat față de wireframe: cifrele bune sunt în [plan](../plan/fde-simulator.md#17-ce-a-ieșit-din-reguli).
 - **Planul:** [simulatorul FDE](../plan/fde-simulator.md), pasul F0.
 
 Toate firmele, modelele și cifrele sunt inventate. Textul e în engleză.

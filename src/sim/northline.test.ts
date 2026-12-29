@@ -220,7 +220,11 @@ describe('the work', () => {
     for (const northline of everyNorthline) {
       const seen = (one: Northline, steps: readonly Step[]) => JSON.stringify(visible(one, play(one, steps)));
       for (const access of ACCESSES) expect(seen({ ...northline, access }, blind)).toBe(seen(northline, blind));
-      for (const cause of CAUSES) expect(seen({ ...northline, cause }, blind.slice(0, 4))).toBe(seen(northline, blind.slice(0, 4)));
+      // On the first day nothing tells the causes apart. Later the customer's own words may, and only they do.
+      for (const cause of CAUSES) {
+        expect(seen({ ...northline, cause }, [])).toBe(seen(northline, []));
+        expect(seen({ ...northline, cause }, blind.slice(0, 4)).replace(`"why":"${cause}"`, '')).toBe(seen(northline, blind.slice(0, 4)).replace(`"why":"${northline.cause}"`, ''));
+      }
       // Rare or common shows in the other requests, and in the count.
       const old = [send(['threads', 'denise']), mark(FIRST)];
       expect(seen({ ...northline, common: !northline.common }, old)).toBe(seen(northline, old));

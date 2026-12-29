@@ -208,7 +208,7 @@ Două lucruri intră de acum, fiindcă mai târziu ar costa mult: previziunile s
 ## 13. Ordinea
 
 - [ ] **F0. Wireframe jucabil** al celor zece zile, în aspectul nou: [făcut](../design/wireframe-fde.md), așteaptă să-l joci. Aici hotărăști dacă direcția e bună.
-- [ ] **F1. Prima bucată:** reguli, teste, ecran, salvare, două limbi. Regulile și testele sunt [gata](#17-ce-a-ieșit-din-reguli); urmează ecranul.
+- [ ] **F1. Prima bucată:** reguli, teste, ecran, salvare, două limbi. Construită: [regulile](#17-ce-a-ieșit-din-reguli) și [ecranul](#18-ecranul), la `#/northline`. Așteaptă să o joci.
 - [ ] **F2. Construcția:** agenți, integrare, drepturi, verificarea schimbărilor.
 - [ ] **F3. Pilotul în lucru real:** folosire, escaladare, predare.
 - [ ] **F4. Al doilea client**, care moștenește piesele, obligațiile și reputația de la primul.
@@ -305,3 +305,25 @@ Niciun caz nu e marcat ca înșelător în date. Codul citește scanările o dat
 Mereu „oprește-te” e bun în 16 cazuri, exact cele blocate, și salvează zero ore în rest.
 
 **Ce rămâne slab:** cine deschide tot, dar judecă bine, ajunge la aceeași cifră în 40 de cazuri din 48, doar cu mai puține ore de rezervă. Ce le răspunzi celorlalți doi clienți costă ore și nu aduce încă nimic; asta vine cu al doilea client.
+
+## 18. Ecranul
+
+Construit pe 29 decembrie 2026, la `#/northline`. Se deschide și din ecranul orașului, de la „Northline Freight”. Are aspectul din wireframe, engleză și română, și salvarea lui.
+
+- **Se salvează pașii și alegerile neterminate.** După o reîncărcare continui de unde ai rămas.
+- **„Cât de bine te cunoști” numără doar prima încercare** la fiecare variantă. Când o joci din nou știi deja răspunsul.
+- **Ruth reacționează** la ce ai promis, la ce ai testat și la planul ales. Întreabă, nu dă soluția.
+- **Dosarul clientului se copiază la sfârșit,** în engleză: emailurile, scanările și un fel de a construi sistemul.
+
+### Drumul „AI Agent Developer în 4 luni”
+
+Autorul a trimis un infografic cu o listă de tehnologii de învățat. Ce face jocul cu ele:
+
+| Tema | Unde e acum |
+|---|---|
+| Compararea modelelor, prompt, tool calling, RAG, mai mulți agenți | În niveluri și joburi. Modelele au nume inventate |
+| Memorie, REST API, MCP | Parțial: contextul la nivelul 3, un asistent care ține minte clienții în „Schimbarea altcuiva”, tracking API la Northline, MCP doar explicat în AI Codex |
+| FastAPI, Docker, lansare în cloud, PostgreSQL | Doar FastAPI apare, în dosarul clientului. Locul lor e F2, ca hotărâri de construcție |
+| Baze de date vectoriale (Pinecone, ChromaDB, FAISS) | Căutarea se joacă, produsele nu sunt comparate. Se potrivesc la un client cu multe documente |
+| LangChain, LangGraph, LlamaIndex | Lipsesc. În F2 pot fi întrebarea „cu framework sau fără?” |
+| Python, JavaScript, Git | Jocul cere doar citit de cod. Se exersează în proiectele reale |

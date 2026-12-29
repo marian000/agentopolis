@@ -47,6 +47,8 @@ import { asksOf, clinicOf as vetClinic, endOf as endOfDoors, everyPlan as everyD
 import { changedText, letterText, lineNote, oldSlips, readingText, shopSays, twiceStory, versionText as twiceVersion, weekTexts, whyText } from '../levels/twice';
 import { apply as applyTwice, askedSoFar, endOf as endOfTwice, judge, linesAt, needs, play as playTwice, seasons as twiceSeasons, startJob, type Goes, type Shape } from '../sim/twice';
 import { dangersOf, happenedIn, pilesOf as rolloutPiles } from '../game/rollout';
+import * as northline from '../levels/northline';
+import * as freight from '../sim/northline';
 import * as rollout from '../levels/rollout';
 import { afterSigning, everyEarly, everyLate, forecast as rolloutForecast, KINDS as SHOP_KINDS, NOTHING_LATER, play as playRollout, quarterOf, resultOf as resultOfRollout, sizesOf, type Step as RolloutStep } from '../sim/rollout';
 import { allTexts } from './extract';
@@ -379,6 +381,44 @@ describe('texts put together by the code', () => {
     expect(unknown(texts)).toEqual([]);
     // Nothing a player reads about hours has a long tail of decimals.
     expect([...texts].filter((text) => /\d\.\d\d/.test(text))).toEqual([]);
+  });
+
+  it('knows every answer, question and ending of Northline Freight', () => {
+    const texts = new Set<string>();
+    const add = (...some: readonly string[]) => some.forEach((text) => texts.add(text));
+    const guess = { value: 30, sure: 70 };
+    const sentence = { metric: 'share', scope: 'both', unclear: 'person' } as const;
+    freight.everyNorthline.forEach((one, i) => {
+      let work = freight.startWork;
+      const act = (...steps: readonly freight.Step[]) => {
+        for (const step of steps) {
+          work = freight.apply(one, work, step);
+          const seen = freight.visible(one, work);
+          for (const metric of [null, ...freight.METRICS]) add(northline.ruthAsks(work, seen, { metric, plan: null }));
+          add(...work.found.map((finding) => northline.findingText(finding, seen)));
+          for (const { id, why } of seen.papers) add(northline.nextText(freight.requestOf(id)!, why));
+          for (const { id, who, what, knew } of work.asked) add(northline.replyText(who, what, freight.requestOf(id)!, knew, seen));
+          for (const run of seen.runs) for (const { id, answer, delivered } of run.each) add(northline.answerText(freight.requestOf(id)!, answer, run.rule, delivered));
+          if (seen.demo) for (const count of [null, 80]) for (const answer of ['true', 'false'] as const) { const { ellen, denise, often } = northline.demoStory({ ...seen.demo, answer }, count); add(ellen, denise, often); }
+        }
+      };
+      const id = freight.FIRST;
+      const other = freight.requests[i % freight.requests.length]!.id;
+      const who = freight.PEOPLE[i % 3]!;
+      act({ do: 'send', leads: { payroll: 'no', property: 'no' }, evidence: i % 2 ? ['events', 'denise'] : ['threads', 'denise'], promise: sentence, guess }, { do: 'open', id: other });
+      for (const what of freight.QUESTIONS) act({ do: 'ask', id: other, who, what });
+      act({ do: 'ask', id, who: 'denise', what: 'show' }, { do: 'mark', id, as: 'wrong' }, { do: 'count' }, { do: 'ask', id, who: 'alan', what: 'from' }, { do: 'ask', id, who: 'alan', what: 'approve' });
+      act({ do: 'run', model: freight.CANDIDATES[i % 4]!, rule: freight.RULES[i % 5]!, set: freight.requests.map((request) => request.id), guess });
+      act({ do: 'held', model: 'atlas', rule: one.cause }, { do: 'demo' }, { do: 'back' });
+      for (const plan of freight.everyPlan) for (const promise of [sentence, { metric: 'minutes', scope: 'tracking', unclear: 'model' } as const]) for (const show of [['count', 'access'], ['load', 'bench']] as const) {
+        const done = { ...work, phase: 'end' as const, plan, show, promise };
+        const end = freight.endOf(one, done)!;
+        const seen = freight.visible(one, work);
+        add(northline.ruthAsks({ ...work, promise, show }, seen, { metric: null, plan }), northline.ellenSays(end, plan, show, one), ...northline.lessonsOf(end, done, one), northline.costText(end), ...northline.spentOf(end).map(([, , what]) => what));
+      }
+    });
+    expect(unknown(texts)).toEqual([]);
+    expect([...texts].filter((text) => /undefined|NaN|\d\.\d{3}/.test(text))).toEqual([]);
   });
 
   it('knows every sentence and every story of the clinic with closed doors', () => {

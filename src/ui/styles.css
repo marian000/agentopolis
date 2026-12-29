@@ -1378,8 +1378,13 @@ details[open] > summary {
   background: rgb(0 0 0 / 18%);
   font-weight: 400;
 }
+.city-doors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 14px;
+}
 .city-door {
-  padding: 12px 16px;
+  padding: 6px 16px;
   border-radius: 16px;
   background: rgb(0 0 0 / 18%);
   color: inherit;

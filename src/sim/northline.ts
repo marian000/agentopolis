@@ -412,11 +412,12 @@ export const play = (northline: Northline, steps: readonly Step[]) => steps.redu
 
 /* Tests */
 
+/** `delivered`: whether the system would tell this customer that the shipment has come. */
 export interface Result {
   readonly right: number;
   readonly wrong: number;
   readonly person: number;
-  readonly each: readonly { readonly id: string; readonly answer: Answer; readonly right: boolean | null }[];
+  readonly each: readonly { readonly id: string; readonly answer: Answer; readonly right: boolean | null; readonly delivered: boolean }[];
 }
 /** The test believes the old replies of Northline, except those that the player marked as wrong. */
 export function resultOf(northline: Northline, { model, rule, set, round }: Run, marks: Work['marks']): Result {
@@ -424,7 +425,7 @@ export function resultOf(northline: Northline, { model, rule, set, round }: Run,
     const one = requestOf(id)!;
     const answer = answerOf(northline, model, one, rule, round);
     const believes = misleads(northline, one) && marks[id] !== 'wrong' ? 'false' : 'true';
-    return { id, answer, right: answer === 'person' ? null : answer === believes };
+    return { id, answer, right: answer === 'person' ? null : answer === believes, delivered: saysDelivered(shipmentOf(northline, one), rule) };
   });
   const count = (is: boolean | null) => each.filter(({ right }) => right === is).length;
   return { right: count(true), wrong: count(false), person: count(null), each };
@@ -580,6 +581,13 @@ export const everyPlan: readonly Plan[] = FORMS.flatMap((form): readonly Plan[] 
 
 /* What the player may see */
 
+/** The last candidate that was tested answers the first request in front of everybody. Without a test, the rules do. */
+function demoOf(northline: Northline, { runs }: Work) {
+  const { model, rule } = runs.at(-1) ?? { model: 'rules' as const, rule: 'api' as const };
+  const first = requestOf(FIRST)!;
+  return { model, rule, answer: answerOf(northline, model, first, rule, 0), delivered: saysDelivered(shipmentOf(northline, first), rule), cause: northline.cause };
+}
+
 /** Everything that a screen may draw. The beginning itself never leaves this file. */
 export function visible(northline: Northline, work: Work) {
   const { opened, evidence, asked, found, runs, marks, held } = work;
@@ -594,6 +602,8 @@ export function visible(northline: Northline, work: Work) {
         id, status: statusOf(shipment), at: one.at,
         scans: evidence.includes('events') ? shipment.scans : null,
         waiting: judged ? misleads(northline, one) : null,
+        /** What the customer or the dispatcher can tell about it. */
+        why: judged && misleads(northline, one) ? northline.cause : null,
       };
     }),
     week: found.includes('load') ? { tracking: week.tracking, change: week.change, exception: week.exception } : null,
@@ -602,5 +612,8 @@ export function visible(northline: Northline, work: Work) {
     access: alan('approve') ? northline.access : null,
     runs: runs.map((run) => ({ ...run, ...resultOf(northline, run, marks) })),
     held: held && { ...held, ...heldOf(northline, held.model, held.rule) },
+    demo: work.phase === 'demo' ? demoOf(northline, work) : null,
+    /** After ten weeks nothing is hidden any more. */
+    end: work.phase === 'end' ? northline : null,
   };
 }
