@@ -5862,6 +5862,12 @@ details[open] > summary {
 .district-city [data-tour] {
   scroll-margin-top: calc(var(--strip) + 70px);
 }
+/* Here the clock stands in two rows. */
+@media (max-width: 1279px) {
+  .district-city [data-tour] {
+    scroll-margin-top: calc(var(--strip) + 124px);
+  }
+}
 .district-city .day-head h1 {
   font-size: 20px;
 }
