@@ -160,4 +160,12 @@ export const same: readonly string[] = [
   'Nala', 'June', 'Kiki', 'Toby', 'Bella', 'Cleo', 'Lake Lab', 'Omar', 'Ben', 'Dana',
   // The papers on the Friday with two phones
   'BP-41', 'TU-27', 'oil filter;OF-20;17.00;12', 'oil filter;OF-20;12;17.00',
+  // The scans, people and addresses in Northline's tracking system
+  'DELIVERED', 'IN TRANSIT', 'OUT FOR DELIVERY', 'AT DEPOT', 'RETURNED', 'FAILED ATTEMPT', 'LOADED', 'TAKEN BACK', 'Columbus hub',
+  'Northwest depot, dock 3', 'J. Pratt', 'T. Vance', 'Alma Reyes', '18 Mill Road', 'Tom Becker', '7 Canal Street', 'Priya Nair', '40 Harbor Way',
+  'Glen Foster', '212 Oak Avenue', 'Sara Lind', '5 Kiln Lane', 'Omar Haddad', '91 Market Street', 'Kim Doyle', '33 Elm Street', 'Ruben Ortiz',
+  '14 Station Road', 'Helen Marsh', '2 Clinic Drive', 'Dana Whitlock', '76 College Avenue', 'Ian Cole', '9 Quarry Road', 'Marta Silva', '1 Pier Road',
+  'Joel Grant', '58 Union Boulevard', 'Nadia Petrov', '120 Science Park', 'Carl Jensen', '110 Union Boulevard', 'Beth Osei', '27 Garden Lane',
+  'Luis Romero', '64 Vine Street', 'Fay Morgan', '8 Lens Court', 'Paul Adler', '45 Bridge Street', 'Rita Chung', '300 Paper Mill Road',
+  'Sam Whitaker', '11 Lake Road', 'Yusuf Demir', '19 Weaver Street', 'Grace Lowe', '6 Pharmacy Row', 'Victor Hale', '83 Motor Mile',
 ];

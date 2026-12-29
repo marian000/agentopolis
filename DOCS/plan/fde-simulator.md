@@ -1,7 +1,7 @@
 # Simulatorul FDE: un joc pentru adulți
 
 - **Data:** 29 decembrie 2026
-- **Stare:** propunere, cu un [wireframe care se poate juca](../design/wireframe-fde.md). În joc nu e nimic construit.
+- **Stare:** propunere, cu un [wireframe care se poate juca](../design/wireframe-fde.md). Regulile primei bucăți sunt construite și testate (`src/sim/northline.ts`); ecranul încă nu.
 - **Pornește de la:** cererea autorului: un simulator pentru oameni care își încep cariera, în care te porți ca un *forward deployed engineer* (FDE), adică inginerul care intră la un client, adaptează și pune în funcțiune un produs în sistemele lui adevărate.
 - **Cine a contribuit:** două runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit planurile, codul, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook) (doar idei, licența nu ne lasă să copiem), [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners), [OpenTTD](https://github.com/OpenTTD/OpenTTD) și [Unknown Horizons](https://github.com/unknown-horizons/unknown-horizons).
 
@@ -208,7 +208,7 @@ Două lucruri intră de acum, fiindcă mai târziu ar costa mult: previziunile s
 ## 13. Ordinea
 
 - [ ] **F0. Wireframe jucabil** al celor zece zile, în aspectul nou: [făcut](../design/wireframe-fde.md), așteaptă să-l joci. Aici hotărăști dacă direcția e bună.
-- [ ] **F1. Prima bucată:** reguli, teste, ecran, salvare, două limbi.
+- [ ] **F1. Prima bucată:** reguli, teste, ecran, salvare, două limbi. Regulile și testele sunt [gata](#17-ce-a-ieșit-din-reguli); urmează ecranul.
 - [ ] **F2. Construcția:** agenți, integrare, drepturi, verificarea schimbărilor.
 - [ ] **F3. Pilotul în lucru real:** folosire, escaladare, predare.
 - [ ] **F4. Al doilea client**, care moștenește piesele, obligațiile și reputația de la primul.
@@ -252,3 +252,56 @@ Sursele despre meserie sunt mai ales articole, ghiduri de interviu și o discuț
 - [Ghidul de pe DEV](https://dev.to/truongpx396/the-forward-deployed-engineer-playbook-23d9), sinteză a altor surse: în primele zile afli cum se lucrează de fapt, demonstrația pe date reale vine în circa două săptămâni, iar proiectele cad din lipsa unui susținător în firmă și a unui responsabil după predare.
 - [Despre interviuri](https://www.tryexponent.com/blog/decomposition-interview): se cere să descompui o problemă vagă. Citit doar ca rezultat de căutare.
 - [Manualul FDE](../research/fde-handbook.md), analizat pe 24 decembrie 2026.
+
+## 17. Ce a ieșit din reguli
+
+Construite pe 29 decembrie 2026, în `src/sim/northline.ts`, cu teste în `src/sim/northline.test.ts`. Unde cifrele diferă de cele de mai sus, acestea sunt cele bune.
+
+### 48 de firme Northline
+
+| Ce se schimbă | Variante |
+|---|---|
+| De ce minte statusul „livrat” | cele patru cauze din secțiunea 9 |
+| Cât de des | 10% din întrebările de urmărire, sau 1% |
+| Ce cer clienții | 800 de urmăriri, 100 de schimbări, 100 de excepții; sau 500, 400, 100 |
+| Cât durează aprobarea | deloc; 90 de ore; blocat până după vârful de toamnă |
+
+Sunt 48, nu cel mult 32 cum scria planul: blocajul a adăugat cazul în care e cinstit să te oprești. „Etichetele vechi au fost verificate?” a fost înlocuit cu „cât de des”, fiindcă schimba doar drumul, nu și recomandarea.
+
+Niciun caz nu e marcat ca înșelător în date. Codul citește scanările o dată ca API-ul și o dată ca un client care așteaptă, iar diferența e problema.
+
+### Cea mai bună recomandare diferă
+
+| Situația | Recomandarea |
+|---|---|
+| Fără așteptare | Reguli și schițe împreună |
+| Aprobare lentă, multe urmăriri | Doar regulile, care nu cer aprobare |
+| Aprobare lentă, multe schimbări | Schițe verificate de om |
+| Aprobare lentă, status fals rar | Amândouă, fără reparație: 20 de ore pentru câteva cazuri nu mai încap |
+| Totul blocat | Oprește-te după analiză |
+
+- **Atlas e mai bun la excepții, Forge la schimbări,** fiindcă pricepe prescurtările din transport. Swift nu câștigă nicăieri. Forge costă acum 30 $ pe săptămână, nu 180 $: rulează pe un server pe care firma îl are deja.
+- **Costul modelului se scade** din orele câștigate, la 25 $ ora.
+- **Regula cu semnătura are un preț:** oprește și colete ajunse cu bine, pentru care nu a semnat nimeni.
+
+### Timpul strânge acum
+
+- O comparație costă 3 ore. Cine deschide tot nu mai apucă ultimele teste.
+- **Jumătate din orele libere dinainte de demonstrație intră în construcție.** Cercetatul peste măsură se plătește.
+- Fără o dovadă că răspunsurile vor fi adevărate, Mark cere o verificare de 40 de ore. O recomandare care încalcă promisiunea făcută lui Ellen costă încă 20.
+
+### Feluri de a juca, pe toate cele 48
+
+| Cum joci | De câte ori e cea mai bună | Ore pe săptămână, în medie |
+|---|---:|---:|
+| Urmezi dovezile | 48 | 25,1 |
+| Deschizi tot, apoi hotărăști bine | 40 | 24,2 |
+| Nu întrebi cine aprobă | 18 | 22,6 |
+| Mereu amândouă, cu Atlas | 7 | 21,9 |
+| Mereu doar reguli | 4 | 17,7 |
+| Cea mai mare cifră, nicio cerere deschisă | 1 | 17,1 |
+| Îi dai lui Ellen cei 70% | 0 | 0 |
+
+Mereu „oprește-te” e bun în 16 cazuri, exact cele blocate, și salvează zero ore în rest.
+
+**Ce rămâne slab:** cine deschide tot, dar judecă bine, ajunge la aceeași cifră în 40 de cazuri din 48, doar cu mai puține ore de rezervă. Ce le răspunzi celorlalți doi clienți costă ore și nu aduce încă nimic; asta vine cu al doilea client.
