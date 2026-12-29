@@ -16,7 +16,7 @@ export function Desk({ city }: { city: City }) {
     return { ...job, tight: !hasSam && job.due !== undefined && city.t + before > job.due };
   });
   return (
-    <section className="card dst-desk" aria-label="Your desk">
+    <section className="card dst-desk" aria-label="Your desk" data-tour="desk">
       <div className="dst-desk-head">
         <h2 className="small">Your desk</h2>
         <span>One job at a time, from the top.</span>

@@ -1,7 +1,7 @@
 # Tutorialul și indiciile
 
 - **Data:** 24 decembrie 2026
-- **Stare:** construite la toate cele șase niveluri, la cele cinci contracte și la proba de depanare. Se bifează după ce autorul le joacă. Lipsesc de la Frank, de la criză, de la negociere și de la firmă.
+- **Stare:** construite la toate cele șase niveluri, la cele cinci contracte și la proba de depanare, apoi la joburile de pe drum și la primul cartier, unde indiciile [urmează momentul](first-district.md#ce-a-ieșit-la-d4). Se bifează după ce autorul le joacă. Lipsesc de la Frank, de la criză, de la negociere și de la firmă.
 
 ## Ideea
 

@@ -9,7 +9,12 @@ import { advance, newCity, order, RULES, sourceOf, STOPS, untilNews, waits, type
  */
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
-export const cityKey = (visiting: boolean) => (visiting ? 'agentopolis-visit-city' : 'agentopolis-city');
+/** Three cities can live side by side. The first has the key from before there were three. */
+export const PLACES = [1, 2, 3] as const;
+export type Place = (typeof PLACES)[number];
+export const cityKey = (visiting: boolean, place: Place = 1) => `${visiting ? 'agentopolis-visit-city' : 'agentopolis-city'}${place === 1 ? '' : `-${place}`}`;
+const placeKey = (visiting: boolean) => `${cityKey(visiting)}-place`;
+export const placeNow = (store: Store, visiting = false): Place => PLACES.find((one) => String(one) === store.getItem(placeKey(visiting))) ?? 1;
 
 export const pack = (city: City) => JSON.stringify(city);
 
@@ -53,11 +58,11 @@ export function unpack(text: string | null): Loaded {
   return fits(newCity(), saved) && plays(city) ? { what: 'city', city } : { what: 'damaged' };
 }
 
-export const loadCity = (store: Store, visiting = false): Loaded => unpack(store.getItem(cityKey(visiting)));
+export const loadCity = (store: Store, visiting = false, place: Place = 1): Loaded => unpack(store.getItem(cityKey(visiting, place)));
 
 /** False when the browser has no room or does not allow it, so that the screen can say it. */
-export function saveCity(store: Store, city: City, visiting = false): boolean {
-  const key = cityKey(visiting);
+export function saveCity(store: Store, city: City, visiting = false, place: Place = 1): boolean {
+  const key = cityKey(visiting, place);
   try {
     const old = store.getItem(key);
     // A city that this version cannot read is put aside before the first save over it.
@@ -77,6 +82,7 @@ export const SAVE_EVERY = DAY / 6;
 export type Speed = 1 | 2 | 4;
 export interface Town {
   readonly city: City;
+  readonly place: Place;
   /** What became of the save when the page opened. */
   readonly found: Loaded['what'];
   /** The browser refused to save. */
@@ -97,15 +103,17 @@ const browser = (): Store | undefined => {
 };
 function open(): Town {
   const store = browser();
-  const loaded = store ? loadCity(store, visiting) : { what: 'none' as const };
-  return { city: loaded.what === 'city' ? loaded.city : newCity(), found: loaded.what, full: false, answered: [], scene: null };
+  const place = store ? placeNow(store, visiting) : 1;
+  const loaded = store ? loadCity(store, visiting, place) : { what: 'none' as const };
+  return { place, city: loaded.what === 'city' ? loaded.city : newCity(), found: loaded.what, full: false, answered: [], scene: null };
 }
 export const useTown = create<Town>(open);
 
 /** Orders are saved at once, so that nobody can load the page again to take one back. */
 function put(city: City, save: boolean) {
-  const store = useTown.getState().scene ? undefined : browser();
-  useTown.setState({ city, ...(save && store ? { full: !saveCity(store, city, visiting) } : {}) });
+  const { scene, place } = useTown.getState();
+  const store = scene ? undefined : browser();
+  useTown.setState({ city, ...(save && store ? { full: !saveCity(store, city, visiting, place) } : {}) });
 }
 export const give = (...orders: readonly Order[]) => put(orders.reduce(order, useTown.getState().city), true);
 export const saveNow = () => put(useTown.getState().city, true);
@@ -120,6 +128,36 @@ export function startAgain(seed: number) {
   useTown.setState({ answered: [], found: 'none' });
   put(newCity(seed), true);
 }
+
+/**
+ * Goes to another place, and starts a city there if it is empty. The city here is saved first. If the browser has no
+ * room for it, the player stays, because leaving would lose it.
+ */
+export function goTo(place: Place, seed: number): boolean {
+  const store = browser();
+  if (!store || useTown.getState().scene) return false;
+  saveNow();
+  if (useTown.getState().full) return false;
+  try {
+    store.setItem(placeKey(visiting), String(place));
+  } catch {
+    useTown.setState({ full: true });
+    return false;
+  }
+  useTown.setState(open());
+  if (useTown.getState().found === 'none') put(newCity(seed), true);
+  return true;
+}
+/** What is in every place, for a list of them. */
+export const allCities = (): readonly { readonly place: Place; readonly loaded: Loaded }[] => {
+  const store = browser();
+  return PLACES.map((place) => ({ place, loaded: store ? loadCity(store, visiting, place) : { what: 'none' } }));
+};
+/** The city that the player left last, for the door on the city screen. */
+export const cityHere = (): Loaded => {
+  const store = browser();
+  return store ? loadCity(store, visiting, placeNow(store, visiting)) : { what: 'none' };
+};
 
 /** Shows a ready moment. The own city is saved first, and comes back with `leaveScene`. */
 export function openScene(scene: SceneId) {

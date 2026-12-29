@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { cityHere } from '../../game/district';
 import { clientsOf, doorOfJob, isContract, jobState, newJobs, nextGroup, openJobs } from '../../game/practice';
 import { isPassed, starsFor } from '../../game/progress';
 import { canWait, doorOf, enter, isDone, nextStop, putOff } from '../../game/road';
@@ -17,6 +18,7 @@ import { CAUSES } from '../../sim/yesterday';
 import districts from '../art/districts.svg?raw';
 import frank from '../art/frank.svg';
 import { Portrait } from '../contracts/Portrait';
+import { CityLine } from '../district/CityLine';
 import { Lake } from '../holiday/Lake';
 import { ScreenHead } from '../parts';
 import { StopButton } from '../road/NextStop';
@@ -49,6 +51,8 @@ export function CityOverview() {
   const built = LEVELS.filter((level) => isPassed(game, level)).map((level) => `built-${level}`);
   const now = nextStop(game);
   const done = road.filter((stop) => isDone(game, stop));
+  const [district] = useState(cityHere);
+  const knowsWeeks = done.some(({ id }) => id === 'weeks');
   const fresh = newJobs(game).length;
   const number = now ? road.indexOf(now) + 1 : road.length;
 
@@ -95,6 +99,10 @@ export function CityOverview() {
           );
         })}
       </ol>
+      <a className="city-door" href="#/district">
+        <b>Your district</b> <strong>{district.what === 'city' ? 'In progress' : 'New'}</strong>{' '}
+        {district.what === 'city' ? <CityLine city={district.city} /> : <span>A firm without an end, on one street. {knowsWeeks ? 'It has its own save, and your story is not touched.' : 'It is easier after “Your first four weeks” in your story.'}</span>}
+      </a>
       {(done.length > 0 || game.visiting) && (
         <Fold id="practice" title="Practice" badge={fresh ? `${fresh} new` : undefined} note="Other clients, whenever you like. Their money does not reach your firm.">
           <Practice />
@@ -111,13 +119,6 @@ export function CityOverview() {
               </a>
             </li>
           ))}
-          <li>
-            <a href="#/district">
-              <b>Your district: a first try</b>
-              <span>A firm without an end, on one street. It has its own save, and your story is not touched.</span>
-              <strong>Play</strong>
-            </a>
-          </li>
           <li>
             <a href="#/quarter">
               <b>The city in 3D: a first look</b>

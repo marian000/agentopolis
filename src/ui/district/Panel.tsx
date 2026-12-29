@@ -106,7 +106,7 @@ export function Decision({ city, news, more, onChoose }: { city: City; news: New
   const source = shop && sourceOf(city, shop);
   const failed = example && program && shop && source ? answerTo(example.request, source, example.revision, false, { ...program.version, ...(city.clients[shop].large ? { large: true as const } : {}) }) : undefined;
   return (
-    <section className="card dst-decision" aria-label="Your decision">
+    <section className="card dst-decision" aria-label="Your decision" data-tour="decision">
       <p className="dst-when" role="status">The clock stands still{more > 0 ? ` (${more} more after this)` : ''}</p>
       <h2>{newsText(city, news)}</h2>
       {open && <Asks city={city} shop={shop} />}
@@ -263,7 +263,7 @@ export function Diary({ city, onChoose }: { city: City; onChoose: Choose }) {
   const news = city.news.slice(-14).reverse();
   if (!news.length) return null;
   return (
-    <section className="card dst-diary" aria-label="What happened">
+    <section className="card dst-diary" aria-label="What happened" data-tour="diary">
       <h2 className="small">What happened</h2>
       <ul>
         {news.map((one, i) => (

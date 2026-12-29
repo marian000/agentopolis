@@ -248,13 +248,24 @@ Acestea nu se pot adăuga mai târziu fără să stricăm orașele salvate:
 - [ ] **D1b. Motorul și roboții**, fără ecran, cu salvare. Scris și testat; nu se vede încă nimic în joc.
 - [ ] **D2. Cartierul întreg pe ecran plat**, cu motorul adevărat. Construit la `#/district`, în engleză și română, cu salvare proprie. Așteaptă să fie jucat.
 - [ ] **D3. În cartierul 3D.** Are [planul lui](district-3d.md). Tot ce are un înțeles vine din motor, iar decorul rămâne decor. Merge și pe telefon.
-- [ ] **D4. Turul, indiciile**, mai multe locuri de salvat și ușa din „Orașul tău”.
+- [ ] **D4. Turul, indiciile**, mai multe locuri de salvat și ușa din „Orașul tău”. Construite; [ce a ieșit](#ce-a-ieșit-la-d4). Se bifează după ce le joacă autorul.
 
 D1a și D1b merg împreună. Codex a cerut asta: altfel putem echilibra frumos un joc care se dovedește plictisitor de jucat.
 
 **Semnul de oprire, după D1a:** după zece minute, vrei să vezi săptămâna a doua? Dacă nu, schimbăm primele zece minute. Motorul e scris între timp, la cererea autorului, iar regulile lui se pot schimba fără să stricăm ceva, pentru că nu există încă orașe salvate.
 
 Mai târziu: al doilea cartier, șefi de echipă, inginerul, modele retrase, clienți generați.
+
+### Ce a ieșit la D4
+
+- **Turul** are cinci pași: strada, hotărârea, biroul, jurnalul și ceasul. Pornește singur doar într-un oraș la primul minut. Ceasul stă pe loc cât citești turul sau un indiciu.
+- **Indiciile urmează momentul**, pentru că un oraș fără sfârșit nu e o singură problemă. Sunt patru seturi de câte trei: primul client, ceva greșit, prea mult pe birou, creșterea. Când se schimbă momentul, indiciile se închid și o iau de la început.
+- **Momentul vine doar din ce scrie deja în jurnal sau pe birou.** Altfel, cineva ar putea cere indicii ca să afle greșeli ascunse. Un test schimbă greșelile nevăzute și cere același set.
+- **Al treilea indiciu exclude un obicei, nu o hotărâre de azi.** Obiceiurile excluse nu câștigă în niciunul dintre cele 12 orașe din teste: totul pleacă nevăzut, deschizi tot la nesfârșit, oprești tot, trăiești din muncă obișnuită, pleci după a doua plată, te uiți doar când clientul e gata să sune.
+- **Trei locuri de salvat.** Primul are cheia veche, deci orașele de până acum rămân. Orașul curent se salvează înainte de plecare, iar dacă browserul nu mai are loc, rămâi unde ești.
+- **Ușa** stă sub drum, pe ecranul „Orașul tău”, și arată săptămâna, clienții și banii. E deschisă oricând. Până termini primele patru săptămâni din poveste, spune că e mai ușor după ele.
+
+Codex a cerut ca indiciile să nu devină o alarmă, să se golească la fiecare situație nouă, iar salvarea să vină înaintea schimbării orașului. A propus și ca al treilea indiciu să excludă o idee falsă, nu un obicei. Am păstrat obiceiul, pentru că se poate dovedi cu roboții, dar textul spune „de tot” și „la toate magazinele”.
 
 ## 13. Unde ne-am contrazis
 
@@ -272,6 +283,5 @@ Mai târziu: al doilea cartier, șefi de echipă, inginerul, modele retrase, cli
 
 ## 14. Ce rămâne de lămurit
 
-- **Când se deschide.** Propun: oricând, cu o vorbă care recomandă întâi primele patru săptămâni.
 - **Cât din poveste repetă.** Nora și cititorul de bonuri apar în ambele. Cine a jucat capitolul 2 poate găsi primele zece minute prea ușoare.
 - **Un telefon adevărat** nu a fost măsurat nici acum cu cartierul 3D.

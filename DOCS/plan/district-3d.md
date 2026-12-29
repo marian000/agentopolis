@@ -193,4 +193,4 @@ Am verificat în cod și în calcul ce a spus despre camion, așezare și camer�
 
 - După o jumătate de an banii tot nu au pe ce se duce.
 - Încercarea înainte de instalare contează tot prea puțin.
-- Turul și indiciile sunt pasul D4.
+- Turul și indiciile sunt pasul D4, construit după acest plan.

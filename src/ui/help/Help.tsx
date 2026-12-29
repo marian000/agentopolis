@@ -15,7 +15,7 @@ const setSlot = (slot: HTMLElement | null) => useSlot.setState({ slot });
 export const HelpSlot = () => <div className="help" ref={setSlot} />;
 
 /** The buttons for help on a screen: the tour of its controls, and hints for the puzzle that is open. They stand in the strip. */
-export function Help({ tour, puzzle, picked, nameOf = (idea) => ideas[puzzle]![idea]!, active = true, signals }: {
+export function Help({ tour, puzzle, picked, nameOf = (idea) => ideas[puzzle]![idea]!, active = true, mayStart = true, onReading, signals }: {
   /** Only on the screen whose parts the tour shows. */
   tour?: TourId;
   puzzle: HintId;
@@ -24,11 +24,15 @@ export function Help({ tour, puzzle, picked, nameOf = (idea) => ideas[puzzle]![i
   nameOf?: (idea: string) => string;
   /** Can the player change something now? */
   active?: boolean;
+  /** False for somebody who has played here before the tour was made. */
+  mayStart?: boolean;
+  /** Tells a screen with a clock that the player is reading. */
+  onReading?: (isReading: boolean) => void;
   signals: Signals;
 }) {
   const isNew = useGame(({ toured }) => tour !== undefined && !toured.includes(tour));
   const work = useGame((game) => game.hints[puzzle]) ?? noHints;
-  const [step, setStep] = useState<number | null>(isNew && active ? 0 : null);
+  const [step, setStep] = useState<number | null>(isNew && active && mayStart ? 0 : null);
   const [shown, setShown] = useState<HintId | null>(null);
   const tourButton = useRef<HTMLButtonElement>(null);
   const hintButton = useRef<HTMLButtonElement>(null);
@@ -42,6 +46,12 @@ export function Help({ tour, puzzle, picked, nameOf = (idea) => ideas[puzzle]![i
     setStep(null);
     if (tour) finishTour(tour);
   }, [active, step, tour]);
+
+  const isReading = active && (step !== null || isOpen);
+  useEffect(() => {
+    onReading?.(isReading);
+    return () => onReading?.(false);
+  }, [isReading, onReading]);
 
   if (!active || !slot) return null;
 

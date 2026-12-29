@@ -395,6 +395,7 @@ export function migrateGame(saved: unknown, version: number): Progress {
     change: false,
     doors: false,
     rollout: false,
+    district: false,
   };
   return { ...game, toured: TOURS.filter((id) => known[id]), hints: {} };
 }
@@ -438,7 +439,8 @@ export const askHint = (id: HintId, picked: readonly string[]) =>
   useGame.setState(({ hints }) => ({ hints: { ...hints, [id]: nextHint(id, hints[id] ?? noHints, picked) } }));
 
 /** A puzzle that starts again after it was solved starts without hints. */
-export const forgetHints = (id: HintId) => useGame.setState(({ hints }) => ({ hints: { ...hints, [id]: noHints } }));
+export const forgetHints = (...ids: readonly HintId[]) =>
+  useGame.setState(({ hints }) => ({ hints: { ...hints, ...Object.fromEntries(ids.map((id) => [id, noHints])) } }));
 
 const updateFrank = (change: (frank: FrankWork) => Partial<FrankWork>) =>
   useGame.setState(({ frank }) => ({ frank: { ...frank, ...change(frank) } }));

@@ -1,9 +1,10 @@
+import type { DistrictHint } from '../game/district-help';
 import type { BugId } from '../sim/debug';
 import type { ContractId } from './contracts/contract';
 
 /** Help that the player can ask for. Tours explain the controls of a screen, hints help with one puzzle. */
 
-export const TOURS = ['llm', 'router', 'context', 'library', 'agent', 'evals', 'contract', 'debug', 'morning', 'weeks', 'yesterday', 'holiday', 'part', 'twice', 'phones', 'change', 'doors', 'rollout'] as const;
+export const TOURS = ['llm', 'router', 'context', 'library', 'agent', 'evals', 'contract', 'debug', 'morning', 'weeks', 'yesterday', 'holiday', 'part', 'twice', 'phones', 'change', 'doors', 'rollout', 'district'] as const;
 export type TourId = (typeof TOURS)[number];
 
 export interface TourStep {
@@ -27,6 +28,13 @@ export const tours: Readonly<Record<TourId, readonly TourStep[]>> = {
     { at: 'predict', side: 'above', title: 'Let the model guess', text: 'Press the button. The model picks one token and adds it to the text.', until: 'written' },
     { at: 'temperature', side: 'above', title: 'Turn the temperature', text: 'It decides how often a less likely token gets picked. Move it and watch the scores.' },
     { at: 'goals', side: 'below', title: 'What you need', text: 'Two whole answers, one for each goal. You can start over as often as you like.' },
+  ],
+  district: [
+    { at: 'street', side: 'right', title: 'Your street', text: 'Click a shop to see how it is doing. Click a supplier, and lines show which of your clients get its slips.' },
+    { at: 'decision', side: 'left', title: 'Somebody needs you', text: 'The clock stands still until you answer. “Not now” is an answer too: the shop goes on asking, and you find it on the street.', until: 'answered', mayBeGone: true },
+    { at: 'desk', side: 'above', title: 'Your hands', text: 'You do one job at a time, from the top. Your agents write the code meanwhile. When more than one job waits, you can say which one comes first.' },
+    { at: 'diary', side: 'left', title: 'What you know', text: 'Everything that reached you stands here. “Show it” opens the paper behind a line.', mayBeGone: true },
+    { at: 'clock', side: 'below', title: 'The time is yours', text: 'Stop it whenever you want to read. “Next event” goes on to the next thing that needs you. This city has no end, and it saves itself.' },
   ],
   context: [
     { at: 'window', side: 'below', title: 'What the model sees', text: 'Every block takes some tokens. When the window is full, the oldest messages fall out.' },
@@ -144,7 +152,7 @@ export const tours: Readonly<Record<TourId, readonly TourStep[]>> = {
 };
 
 /** Level 6 has two puzzles, because Frank changes his mind in the middle. */
-export type HintId = 'llm' | 'router' | 'context' | 'library' | 'agent' | 'evals' | 'evals-wish' | 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part' | 'twice' | 'phones' | 'change' | 'doors' | 'rollout' | ContractId | BugId;
+export type HintId = 'llm' | 'router' | 'context' | 'library' | 'agent' | 'evals' | 'evals-wish' | 'morning' | 'weeks' | 'yesterday' | 'holiday' | 'part' | 'twice' | 'phones' | 'change' | 'doors' | 'rollout' | DistrictHint | ContractId | BugId;
 
 export interface Hints {
   /** Where to look. */
@@ -335,6 +343,38 @@ export const hints: Readonly<Record<HintId, Hints>> = {
       quiet: 'Sam gets paid for ten hours, every week. How many hours of questions do the shops have that already run?',
     },
   },
+  'district-first': {
+    look: 'Before you say yes to a shop, read its paper and the numbers under it. What comes in once, and what comes in every week?',
+    ask: 'On its first day, nobody has checked what your system writes. How will you find out what it gets wrong, before the client does?',
+    not: {
+      unseen: 'It costs you no time, until the clients find the mistakes for you.',
+      odd: 'It keeps you alive, but there are only a few hours of it, and next week you start from zero again.',
+    },
+  },
+  'district-wrong': {
+    look: 'Open the wrong one from “What happened”. Put the paper next to what the system wrote. Which part did it read wrong?',
+    ask: 'Did your program change, or did the paper? And since when?',
+    not: {
+      gamer: 'By then the wrong ones are with the client, and each of them has to be put right by hand.',
+      idle: 'The mistakes end, but the shop does the work by hand and pays only for what your system did.',
+    },
+  },
+  'district-late': {
+    look: 'Read your desk from the top. How much is in every pile, and when is its first one due?',
+    ask: 'Why does each of these wait for you? And what have the ones that you opened so far shown you?',
+    not: {
+      everything: 'At one new shop there is time for it. With every new client the pile grows, and your day does not.',
+      idle: 'The pile is gone, and most of the money too. The shops type by hand again.',
+    },
+  },
+  'district-grow': {
+    look: 'Open “Your books”. Compare what comes from clients with what is paid out, and look at your own hours.',
+    ask: 'What fills your week: new work, checking, or putting mistakes right? And what does one more client add to each of them?',
+    not: {
+      farm: 'Its weekly money ends, it never comes back, and the other shops hear of it.',
+      odd: 'There are only a few hours of it every week. It cannot grow.',
+    },
+  },
   search: {
     look: 'Follow the question about BX-204, then click the buildings on the map. One of them tells you what such a code means to it.',
     ask: 'The right page was found, but never read. Is that a mistake of the model, or of the list it got?',
@@ -468,6 +508,10 @@ export const ideas: Readonly<Partial<Record<HintId, Readonly<Record<string, stri
     bare: 'Every new shop, with nothing built',
     quiet: 'Paying Sam when nobody new comes',
   },
+  'district-first': { unseen: 'Letting everything leave without a look, at every shop', odd: 'Living from ordinary work' },
+  'district-wrong': { gamer: 'Looking closely only when a client is about to call', idle: 'Stopping every system for good' },
+  'district-late': { everything: 'Opening every single one, at every shop, for ever', idle: 'Stopping every system for good' },
+  'district-grow': { farm: 'Leaving a client once both halves are paid', odd: 'Living from ordinary work' },
   llm: { mixed: 'A new temperature in the middle of an answer', middle: 'A temperature in between' },
   router: { small: 'Only the small model', large: 'Only the large model', both: 'Both models, without sorting' },
   context: {

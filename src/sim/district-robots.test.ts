@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { DISTRICT_HINTS } from '../game/district-help';
+import { hints } from '../levels/help';
 import { WEEK, type ShopId } from './district-city';
 import { isLoose, newCity, playWith, running } from './district';
 import { habits, measure, nameOf, ordersOf, playHabit, special, type Habit } from './district-robots';
@@ -34,6 +36,10 @@ describe('half a year', () => {
     expect(Object.keys(wins).length).toBeGreaterThanOrEqual(5);
     // Nobody who lets everything leave without a look gets to the top.
     expect(Object.keys(wins).filter((name) => name.startsWith('none'))).toEqual([]);
+    // Nor does somebody who opens every single one for ever. Together with the shortcuts above, these are the habits that a hint may rule out.
+    expect(Object.keys(wins).filter((name) => name.startsWith('all'))).toEqual([]);
+    const proven = ['unseen', 'everything', 'odd', 'idle', 'farm', 'gamer'];
+    for (const id of DISTRICT_HINTS) for (const idea of Object.keys(hints[id].not)) expect(proven).toContain(idea);
   });
 
   it.each(CITIES.slice(0, 6))('follows every request to one end (city %i)', (seed) => {

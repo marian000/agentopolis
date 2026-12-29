@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { advance, newCity, order, RULES, STOPS } from '../sim/district';
 import { habits, playHabit } from '../sim/district-robots';
-import { answer, cityKey, give, loadCity, onTable, pack, saveCity, skip, unpack, useTown } from './district';
+import { allCities, answer, cityKey, give, goTo, loadCity, onTable, pack, placeNow, PLACES, saveCity, skip, unpack, useTown } from './district';
 
 const memory = (start: Record<string, string> = {}) => {
   const items = { ...start };
@@ -35,6 +35,45 @@ it('says when it cannot read a city, and puts it aside instead of throwing it aw
   saveCity(store, newCity());
   expect(store.items[`${cityKey(false)}-old`]).toBe(other);
   expect(loadCity(store).what).toBe('city');
+});
+
+it('keeps three cities apart, and the first one where it always was', () => {
+  expect(cityKey(false)).toBe('agentopolis-city');
+  expect(new Set([false, true].flatMap((visiting) => PLACES.map((place) => cityKey(visiting, place)))).size).toBe(6);
+  const store = memory();
+  for (const place of PLACES) saveCity(store, newCity(place), false, place);
+  for (const place of PLACES) expect(loadCity(store, false, place)).toMatchObject({ what: 'city', city: { seed: place } });
+  expect(placeNow(store)).toBe(1);
+  store.setItem('agentopolis-city-place', '3');
+  expect(placeNow(store)).toBe(3);
+  expect(placeNow(store, true)).toBe(1);
+});
+
+describe('going to another city', () => {
+  const real = globalThis.localStorage;
+  afterEach(() => vi.stubGlobal('localStorage', real));
+
+  it('saves this one first, and finds it again', () => {
+    const store = memory();
+    vi.stubGlobal('localStorage', store);
+    const mine = advance(order(newCity(), { do: 'take', shop: 'nora' }), 50);
+    useTown.setState({ city: mine, place: 1, scene: null, full: false });
+    expect(goTo(2, 7)).toBe(true);
+    expect(useTown.getState()).toMatchObject({ place: 2, city: { seed: 7, t: 0 } });
+    expect(goTo(1, 9)).toBe(true);
+    expect(useTown.getState().place).toBe(1);
+    expect(pack(useTown.getState().city)).toBe(pack(mine));
+    expect(allCities().map(({ loaded }) => loaded.what)).toEqual(['city', 'city', 'none']);
+  });
+
+  it('stays when there is no room to save', () => {
+    vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => { throw new Error('full'); } });
+    const mine = newCity(5);
+    useTown.setState({ city: mine, place: 1, scene: null, full: false });
+    expect(goTo(2, 7)).toBe(false);
+    expect(useTown.getState()).toMatchObject({ place: 1, city: { seed: 5 }, full: true });
+    useTown.setState({ full: false });
+  });
 });
 
 it('says when there is no room', () => {
