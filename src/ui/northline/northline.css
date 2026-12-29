@@ -594,6 +594,74 @@
   align-items: baseline;
 }
 
+/* The pilot */
+.nl-done {
+  background: var(--zone);
+}
+.nl-sides {
+  align-items: stretch;
+}
+.nl-sides table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.nl-sides th,
+.nl-sides td {
+  padding: 7px 8px 7px 0;
+  border-top: 1px solid #c9d2f5;
+  font-weight: 400;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.nl-sides thead th,
+.nl-sides tr:last-child > * {
+  font-weight: 600;
+}
+.nl-rows {
+  margin: 0;
+}
+.nl-rows > div {
+  padding: 10px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+  gap: 2px 16px;
+  border-top: 1px solid #c9d2f5;
+}
+.nl-rows dt {
+  font-weight: 600;
+}
+.nl-rows dd {
+  margin: 0;
+}
+.nl-past-day,
+.nl-four,
+.nl-paid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.nl-four li {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 16px;
+}
+.nl-paid li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 64px;
+  align-items: center;
+  gap: 4px 14px;
+}
+.nl-paid i {
+  height: 12px;
+  background: var(--orange);
+}
+.nl-paid b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 1080px) {
   .nl-requests {
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
@@ -638,6 +706,10 @@
   }
   .nl-guesses li,
   .nl-harms li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nl-four li,
+  .nl-rows > div {
     grid-template-columns: minmax(0, 1fr);
   }
   .nl-answer {

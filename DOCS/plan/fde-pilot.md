@@ -1,7 +1,7 @@
 # F3, pilotul: cine face munca pe care n-o numără nimeni?
 
 - **Data:** 30 decembrie 2026
-- **Stare:** plan, cu un [wireframe care se poate juca](../design/wireframe-fde-pilot.md). [Regulile și testele](#13-ce-a-ieșit-din-reguli) sunt construite. Ecranul, nu.
+- **Stare:** plan, cu un [wireframe care se poate juca](../design/wireframe-fde-pilot.md). [Regulile](#13-ce-a-ieșit-din-reguli) și [ecranul](#14-ecranul) sunt construite și se joacă la `#/pilot`. Autorul nu l-a jucat încă.
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md), pasul F3. Continuă după [construcția](fde-construction.md) (`#/construction`).
 - **Cine a contribuit:** două runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit codul, planurile, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners), [studiul ZenML](https://www.zenml.io/llmops-database/forward-deployed-engineering-for-enterprise-llm-adoption.md) și [ghidul de pe DEV](https://dev.to/truongpx396/the-forward-deployed-engineer-playbook-23d9).
 
@@ -153,7 +153,7 @@ Fiecare schimbare apare în cel puțin 15% din planurile bune și niciuna în ma
 
 - [ ] **F3a. Wireframe jucabil, 12–15 minute.** Trei semne: reparațiile lui Denise, tura de seară, depozitele. Ziua de probă are trei întâmplări. La sfârșit, o săptămână obișnuită fără tine și o zi de vârf. [Făcut](../design/wireframe-fde-pilot.md), cu o săptămână de vârf în loc de o zi. Se bifează după ce îl joci.
 - [ ] **F3b. Regulile și testele,** cu tot ce vine din construcție. [Construite](#13-ce-a-ieșit-din-reguli); se bifează după ce le joci pe un ecran.
-- [ ] **F3c. Ecranul, salvarea, două limbi.**
+- [ ] **F3c. Ecranul, salvarea, două limbi.** [Construite](#14-ecranul), la `#/pilot`; se bifează după ce joci.
 
 **Nu intră:** alte modele, framework-uri, angajări, personalități, configurarea raportului.
 
@@ -217,7 +217,7 @@ Măsurat pe șapte construcții, fiecare cu toate cele 256 de situații. Orele s
 
 - **Restrângerea are sens** fiindcă porțile și rampele se schimbă mai rar la jumătate dintre depozite.
 - **Apelurile depozitelor nu se scad de două ori:** ce număra construcția ca pagubă devine aici apel.
-- **Cine primește greșeli nereparate** scrie iar de mână. E singurul obicei al oamenilor din reguli, iar ecranul trebuie să spună că e o presupunere. „Citește mai repede după treizeci bune” nu a intrat.
+- **Cine primește greșeli nereparate** scrie iar de mână. E singurul obicei al oamenilor din reguli, iar finalul spune că e o presupunere. „Citește mai repede după treizeci bune” nu a intrat.
 - **Acordul șefului** e o condiție pentru Gail, nu o convorbire separată.
 
 ### Ce rămâne slab
@@ -225,6 +225,25 @@ Măsurat pe șapte construcții, fiecare cu toate cele 256 de situații. Orele s
 - Ziua de probă aduce în medie doar 0,4 ore pe săptămână. Contează mai ales când te ferește de o greșeală: cea mai mare pierdere scade de la 8,4 la 4,1 ore.
 - Oprirea e cea mai bună doar după o construcție proastă, unde prima versiune scrie totul singură. Restrângerea câștigă în 3% din cazuri.
 - Când cererile neobișnuite sunt dese, „lasă-le la oameni” e bun în 84% din cazuri.
-- Pentru cine a construit doar răspunsurile, regulile folosesc aceleași semne. Textele ecranului trebuie să vorbească despre răspunsuri, nu despre rezervări.
+- Pentru cine a construit doar răspunsurile, regulile folosesc aceleași semne. Ecranul are pentru ele povești despre răspunsuri, nu despre rezervări.
 - La ce te așteptai în construcție nu trece încă în pilot. Se compară doar așteptarea nouă.
 - Jucătorul de probă calculează perfect. Al doilea semn de oprire, dacă cele patru săptămâni te surprind, îl poate judeca doar cine joacă.
+
+## 14. Ecranul
+
+Se joacă la `#/pilot`, în engleză și română. Începe cu raportul verde al lui Mark, apoi are patru pagini și un final.
+
+| Pagina | Ce faci |
+|---|---|
+| Transporturi | Deschizi șapte transporturi, le urmărești, faci unul în ambele feluri, numeri |
+| Felul de lucru | Alegi din șapte schimbări. Fiecare spune ce este și cine are grijă de ea, nu ce problemă rezolvă |
+| O zi fără tine | Alegi cine folosește programul, apoi privești sau intervii la trei întâmplări |
+| Recomandare | Vezi estimarea și ce presupune, alegi, spui la ce te aștepți |
+| Final | Patru săptămâni, cu ce spune raportul lângă ce s-a economisit cu adevărat, și cine a plătit diferența |
+
+- **Se ajunge** din finalul construcției sau din oraș, după ce construcția e gata. Fără o construcție terminată, pilotul e al altui inginer și ecranul o spune.
+- **Salvarea** păstrează o copie a celor zece zile și a construcției. O construcție nouă nu schimbă pilotul început. Dacă îl înlocuiești, ești avertizat.
+- **Doar primul final** al unei situații intră la socoteala așteptărilor, fiindcă a doua oară știi răspunsul.
+- **`ro.test.ts`** joacă 256 de piloturi și cere traducerea fiecărui text.
+
+Verificat prin clicuri la 1280×720, 768 și 375 px, fără erori și fără derulare laterală. Nu a fost încercat pe un telefon adevărat.

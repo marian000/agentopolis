@@ -1,4 +1,5 @@
 import { another, comparedOf } from '../../game/construction';
+import { follows, stateOf as stateOfPilot, takeOver, usePilot } from '../../game/pilot';
 import { harmsOf, ireneSays, lessonsOf, markSays, proofText, scopeInfo } from '../../levels/construction';
 import { hoursText } from '../../levels/northline';
 import { Panel } from '../northline/parts';
@@ -9,6 +10,7 @@ const whole = (count: number) => (count < 1 ? 'Less than one' : `About ${Math.ro
 
 /** An ordinary week of the pilot. */
 export function EndPage({ desk: { save, brief, site, seen } }: { desk: Desk }) {
+  const pilot = usePilot();
   const { end } = seen;
   const guess = comparedOf(brief, site);
   if (!end || !guess || !site.scope) return null;
@@ -56,9 +58,14 @@ export function EndPage({ desk: { save, brief, site, seen } }: { desk: Desk }) {
           <p>{guess.value ? <>You expected {guess.value} h and were {guess.sure}% sure.</> : <>You expected nothing, or a loss, and were {guess.sure}% sure.</>} <strong className={guess.close ? 'nl-good' : 'nl-bad'}>{guess.close ? 'About right' : 'Far off'}</strong></p>
           <p className="nl-soft">Hours left for the pilot: {end.hours}</p>
         </Panel>
+        <Panel title="The pilot goes on">
+          <p>This was a week with you in the building. In the pilot, you find out what people do around the program, and who does it when you are gone.</p>
+          {stateOfPilot(pilot) === 'open' && !follows(pilot, save) && <p className="nl-soft">This replaces the pilot that you have begun.</p>}
+          <a className="nl-go" href="#/pilot" onClick={() => takeOver(save)}>Go to the pilot</a>
+        </Panel>
         <section className="nl-panel" aria-label="What next">
           <div className="nl-row">
-            <button type="button" className="nl-go" onClick={() => another(false)}>Another construction</button>
+            <button type="button" className="nl-button" onClick={() => another(false)}>Another construction</button>
             <button type="button" className="nl-button" onClick={() => another(true)}>Build this one again</button>
             <a className="nl-button" href="#/northline">The ten days at Northline</a>
           </div>

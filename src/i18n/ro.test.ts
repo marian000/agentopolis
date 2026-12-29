@@ -51,6 +51,8 @@ import * as northline from '../levels/northline';
 import * as freight from '../sim/northline';
 import * as building from '../levels/construction';
 import * as site from '../sim/construction';
+import * as handover from '../levels/pilot';
+import * as pilots from '../sim/pilot';
 import * as rollout from '../levels/rollout';
 import { afterSigning, everyEarly, everyLate, forecast as rolloutForecast, KINDS as SHOP_KINDS, NOTHING_LATER, play as playRollout, quarterOf, resultOf as resultOfRollout, sizesOf, type Step as RolloutStep } from '../sim/rollout';
 import { allTexts } from './extract';
@@ -458,6 +460,40 @@ describe('texts put together by the code', () => {
     }
     expect(unknown(texts)).toEqual([]);
     expect([...texts].filter((text) => /undefined|NaN|\d\.\d{3}/.test(text))).toEqual([]);
+  });
+
+  it('knows every count, day and ending of the pilot', () => {
+    const texts = new Set<string>();
+    const add = (...some: readonly (string | null)[]) => some.forEach((text) => text && texts.add(text));
+    const follow = pilots.cases.map(({ id }) => ({ do: 'follow', id }) as const);
+    const changes = subsets(pilots.CHANGES);
+    for (let run = 0; run < 256; run++) {
+      const pilot = { ...pilots.pilotOf(run), room: 500 };
+      let work = pilots.startWork(pilot);
+      const act = (...steps: readonly pilots.Step[]) => {
+        for (const step of steps) {
+          work = pilots.apply(pilot, work, step);
+          const seen = pilots.visible(run, pilot, work);
+          for (const page of ['look', 'work', 'day', 'tell'] as const) add(handover.ruthAsks(seen, work, page));
+          for (const what of pilots.COUNTS) add(handover.countedText(what, seen));
+          if (seen.asks !== null) add(handover.asksText(seen.asks));
+          if (seen.lead !== null) add(handover.leadText(seen.lead));
+          for (const { way, past } of seen.days) for (const { trouble, who, left } of past) if (who !== 'you') add(...handover.dealtText(trouble, who, left, way.changes.includes('owner')));
+        }
+      };
+      const day = [{ do: 'day', scale: run % 2 ? 'keep' : 'widen' }, { do: 'watch' }, { do: run % 3 ? 'watch' : 'help' }, { do: 'watch' }] as const;
+      if (run % 5) act(...follow, { do: 'both' }, ...pilots.COUNTS.map((what) => ({ do: 'count', what }) as const), ...day);
+      act(...changes[(run * 37) % changes.length]!.map((what) => ({ do: 'change', what }) as const), ...(run % 5 ? day : []));
+      const ready = work;
+      for (const scale of pilots.SCALES) {
+        work = ready;
+        act({ do: 'tell', scale, guess: { value: 10, sure: 70 } });
+        const end = pilots.endOf(pilot, work)!;
+        add(handover.markSays(end, scale), handover.deniseSays(end, scale), ...handover.lessonsOf(end, work, pilot), ...handover.paidIn(end).map(({ name }) => name));
+      }
+    }
+    expect(unknown(texts)).toEqual([]);
+    expect([...texts].filter((text) => /undefined|NaN|\d\.\d{2}/.test(text))).toEqual([]);
   });
 
   it('knows every sentence and every story of the clinic with closed doors', () => {
