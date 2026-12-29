@@ -1,7 +1,7 @@
 # Simulatorul FDE: un joc pentru adulți
 
 - **Data:** 29 decembrie 2026
-- **Stare:** propunere, cu un [wireframe care se poate juca](../design/wireframe-fde.md). Regulile primei bucăți sunt construite și testate (`src/sim/northline.ts`); ecranul încă nu.
+- **Stare:** propunere, cu un [wireframe care se poate juca](../design/wireframe-fde.md). Prima bucată e construită și se joacă la `#/northline`.
 - **Pornește de la:** cererea autorului: un simulator pentru oameni care își încep cariera, în care te porți ca un *forward deployed engineer* (FDE), adică inginerul care intră la un client, adaptează și pune în funcțiune un produs în sistemele lui adevărate.
 - **Cine a contribuit:** două runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit planurile, codul, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook) (doar idei, licența nu ne lasă să copiem), [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners), [OpenTTD](https://github.com/OpenTTD/OpenTTD) și [Unknown Horizons](https://github.com/unknown-horizons/unknown-horizons).
 
@@ -209,7 +209,7 @@ Două lucruri intră de acum, fiindcă mai târziu ar costa mult: previziunile s
 
 - [ ] **F0. Wireframe jucabil** al celor zece zile, în aspectul nou: [făcut](../design/wireframe-fde.md), așteaptă să-l joci. Aici hotărăști dacă direcția e bună.
 - [ ] **F1. Prima bucată:** reguli, teste, ecran, salvare, două limbi. Construită: [regulile](#17-ce-a-ieșit-din-reguli) și [ecranul](#18-ecranul), la `#/northline`. Așteaptă să o joci.
-- [ ] **F2. Construcția:** agenți, integrare, drepturi, verificarea schimbărilor.
+- [ ] **F2. Construcția:** agenți, integrare, drepturi, verificarea schimbărilor. Are [planul ei](fde-construction.md) și un [wireframe](../design/wireframe-fde-construction.md), de jucat.
 - [ ] **F3. Pilotul în lucru real:** folosire, escaladare, predare.
 - [ ] **F4. Al doilea client**, care moștenește piesele, obligațiile și reputația de la primul.
 - [ ] **F5. Cariera fără sfârșit**, doar dacă primele patru țin.
