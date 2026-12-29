@@ -3,7 +3,7 @@ import { canDo, casesIn, firmOf, hasProof, hoursOf, nextFor, roomsOf, weeksIdeas
 import { answerPhone, decideWeek, newWeeks, sortCase, useGame, type MorningWork, type WeeksWork } from '../../game/store';
 import { gusSays, people, pileNames, pileStory, tripInfo } from '../../levels/morning';
 import {
-  contractOf, endStory, kindNames, lineText, noraLook, noraPiles, openings, ownerSays, priceInfo, proofText, searchInfo, shopInfo, slipText, startStory, stopNames, stopSays, supportInfo,
+  contractOf, endStory, kindNames, lineText, noraLook, noraPiles, openingAgain, openings, ownerSays, priceInfo, proofText, searchInfo, shopInfo, slipText, startStory, stopNames, stopSays, supportInfo,
   testRows, wareInfo, weeksSimplified, wishNames, wishNote, wishText,
 } from '../../levels/weeks';
 import { driveTo, noraParts, oddJobs, parkedAt } from '../../map/weeks';
@@ -210,6 +210,8 @@ function JobCard({ firm, shop, isChosen, isBusy, onVisit, onOpen }: { firm: Firm
   const left = buildLeft(job);
   const hours = next === 'build' ? left : hoursOf[next];
   const isShort = hoursOf[next] > firm.hours;
+  // The first contract is over, so this is not the same offer again.
+  const isAgain = job.trouble === 'unsafe' && (next === 'meet' || next === 'sign');
   return (
     <section className={isChosen ? 'firm-client weeks-job chosen' : 'firm-client weeks-job'} aria-label={name}>
       <div className="row">
@@ -225,7 +227,7 @@ function JobCard({ firm, shop, isChosen, isBusy, onVisit, onOpen }: { firm: Firm
         {next === 'visit' ? (
           <button type="button" className="button yellow" disabled={isBusy || isShort} onClick={onVisit}>{nextNames.visit}</button>
         ) : (
-          <button type="button" className="button pale" disabled={isBusy} onClick={onOpen}>{nextNames[next]}</button>
+          <button type="button" className="button pale" disabled={isBusy} onClick={onOpen}>{isAgain ? 'Make a new offer' : nextNames[next]}</button>
         )}
         {hours > 0 && <b>{hours} h</b>}
         {isShort && <span>Not enough hours this week.</span>}
@@ -356,9 +358,9 @@ function Watch({ work, firm, shop, go }: RoomProps) {
 
 function Meeting({ work, firm, shop, go }: RoomProps) {
   const { cast, jobs } = firm;
-  const { deal } = jobs[shop];
+  const { deal, trouble } = jobs[shop];
   const [offer, setOffer] = useState<Offer>(deal ?? { ware: waresOf[shop][0]!, price: 'normal', support: 'hour' });
-  const [answer, setAnswer] = useState<{ readonly offer: Offer; readonly reply: Reply } | null>(null);
+  const [answer, setAnswer] = useState<{ readonly offer: Offer; readonly reply: Reply; readonly again: boolean } | null>(null);
   const proof = hasProof(shop, cast, work.piles);
   const { ware } = offer;
   const isAdvice = ware === 'advice';
@@ -369,9 +371,9 @@ function Meeting({ work, firm, shop, go }: RoomProps) {
     setOffer({ ...offer, ...next });
   }
   function propose(next: Offer) {
-    const reaction = reply(cast, shop, next, proof);
+    const reaction = reply(cast, shop, next, proof, trouble);
     setOffer(next);
-    setAnswer({ offer: next, reply: reaction });
+    setAnswer({ offer: next, reply: reaction, again: trouble === 'unsafe' });
     if (reaction.yes) decideWeek({ do: 'sign', shop, offer: next, proof });
   }
 
@@ -379,7 +381,7 @@ function Meeting({ work, firm, shop, go }: RoomProps) {
     <div className="morning-page">
       <section className="card whole-row">
         <div className="row spread">
-          <Owner shop={shop}>{answer ? ownerSays(shop, cast, answer.offer, answer.reply) : deal ? 'We shook hands. Now show me.' : openings[shop]}</Owner>
+          <Owner shop={shop}>{answer ? ownerSays(shop, cast, answer.offer, answer.reply, answer.again) : deal ? 'We shook hands. Now show me.' : trouble === 'unsafe' ? openingAgain : openings[shop]}</Owner>
           <WeeksHelp work={work} />
         </div>
       </section>

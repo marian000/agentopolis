@@ -227,6 +227,7 @@ describe('texts put together by the code', () => {
               return [
                 ...contractOf(shop, cast, offer).flat(),
                 ...[true, false].map((proof) => ownerSays(shop, cast, offer, reply(cast, shop, offer, proof))),
+                ownerSays(shop, cast, offer, reply(cast, shop, offer, true, 'unsafe'), true),
                 ...firms.flatMap((firm) => {
                   const story = startStory(shop, firm);
                   const end = endStory(firm, resultOf(firm));

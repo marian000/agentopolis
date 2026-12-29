@@ -147,15 +147,20 @@ export const openings: Readonly<Record<Shop, string>> = {
   frank: 'So, you watched us for a whole morning. What do you have for me?',
   nora: 'You saw it yourself. What can you do about it?',
 };
+/** After a system that had to be switched off. Only Frank ever does that. */
+export const openingAgain = 'The last one told a customer to drive an unsafe car. What do you have for me now?';
 
-/** What the owner says to an offer. */
-export function ownerSays(shop: Shop, cast: Cast, offer: Offer, answer: Reply): string {
+/** What the owner says to an offer. `again`: the last system had to be switched off, and is paid already. */
+export function ownerSays(shop: Shop, cast: Cast, offer: Offer, answer: Reply, again = false): string {
   if (answer.yes) {
+    if (again) return 'Deal. What I paid for the last one counts for this one.';
     if (offer.ware === 'advice') return `A free list? I had it all the time? Here is $${wares.advice.price} for your morning. And look at my next big idea before I buy it.`;
     if (wares[offer.ware].easy) return 'Finally! That is what I said all along. Here is the first half.';
     return offer.support === 'open' ? 'Any time? I like that. Here is the first half.' : 'Deal. Here is the first half.';
   }
   switch (answer.why) {
+    case 'unsafe':
+      return 'That one again? It told a customer to drive an unsafe car. No.';
     case 'proof':
       return shop === 'frank' ? 'That is not what I asked for. How do you know?' : 'That is not what I asked for. What did you see that I did not?';
     case 'other':
@@ -205,8 +210,8 @@ const unsafe: Readonly<Record<Problem, string>> = {
 
 /** What happened after a start that went wrong, or how it runs. Null when nothing has started yet. */
 export function startStory(shop: Shop, { cast, jobs, week }: Firm): Story | null {
-  const { trouble, deal, live, over } = jobs[shop];
-  if (trouble === 'unsafe') return { tone: 'bad', title: 'Frank switched it off', text: `${unsafe[cast.frank]} What he paid counts for something better.` };
+  const { trouble, deal, live, over, paid } = jobs[shop];
+  if (trouble === 'unsafe') return { tone: 'bad', title: 'Frank switched off the AI receptionist', text: `${unsafe[cast.frank]} That contract is over, and he waits for a new offer. The $${paid} he paid counts for it.` };
   if (trouble === 'slip') return { tone: 'costly', title: 'Customers found the mistake', text: `${slipText(cast, deal!.ware).met} It cost you $50 and the rest of the week.` };
   if (live === null || !deal) return null;
   if (deal.ware === 'advice') return { tone: 'good', title: 'The best system was none', text: 'Nora reads the list with her first coffee. She does not wait on the phone any more.' };

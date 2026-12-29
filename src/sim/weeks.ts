@@ -154,12 +154,16 @@ export interface Offer {
 export const priceOf = ({ ware, price }: Offer) => wares[ware].price * (price === 'high' ? 1.25 : 1);
 export const weeklyOf = ({ ware, support }: Offer) => (support === 'none' ? 0 : wares[ware].weekly);
 
-export type Why = 'proof' | 'other' | 'price' | 'alone';
+export type Why = 'proof' | 'other' | 'price' | 'alone' | 'unsafe';
 export type Reply = { readonly yes: true } | { readonly yes: false; readonly why: Why; readonly counter: Offer | null };
 
-/** Frank turns every dollar around. Nora does not want to be left alone. Both believe what they said themselves, without proof. */
-export function reply(cast: Cast, shop: Shop, offer: Offer, proof: boolean): Reply {
+/**
+ * Frank turns every dollar around. Nora does not want to be left alone. Both believe what they said themselves, without proof.
+ * But nobody buys again what they had to switch off (`trouble`).
+ */
+export function reply(cast: Cast, shop: Shop, offer: Offer, proof: boolean, trouble: Job['trouble'] = null): Reply {
   const { ware, price, support } = offer;
+  if (trouble === 'unsafe' && check(cast, ware, 'seen').harm) return { yes: false, why: 'unsafe', counter: null };
   if (!wares[ware].easy && !proof) return { yes: false, why: 'proof', counter: null };
   if (!wares[ware].easy && !works(cast, ware)) return { yes: false, why: 'other', counter: null };
   if (ware === 'advice') return { yes: true };
@@ -293,7 +297,7 @@ export function apply(firm: Firm, move: Move): Firm | null {
       return !job.visited || job.meeting || deal || hours < MEET_HOURS ? null : change(firm, shop, { meeting: true }, MEET_HOURS);
     case 'sign': {
       const { offer, proof } = move;
-      if (!job.meeting || deal || !waresOf[shop].includes(offer.ware) || !reply(cast, shop, offer, proof).yes) return null;
+      if (!job.meeting || deal || !waresOf[shop].includes(offer.ware) || !reply(cast, shop, offer, proof, job.trouble).yes) return null;
       if (offer.ware === 'advice') return change(firm, shop, { deal: { ...offer, price: 'normal', support: 'hour' }, live: week, slip: 'gone', tested: true, trouble: null }, 0, ['advice', wares.advice.price]);
       // What was paid for a system that had to be stopped counts for the next one.
       const first = Math.max(0, priceOf(offer) / 2 - job.paid);

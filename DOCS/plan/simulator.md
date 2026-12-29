@@ -321,7 +321,7 @@ Fiecare se joacă singură și merită jucată singură.
 
 Fără niciun client: 840 $ la săptămâna 4, 520 $ la săptămâna 12, iar banii ajung până în săptămâna 25.
 
-**Ce se strică are un semn înainte.** Testul arată greșeala lăsată de agenți și răspunsul periculos al recepționerului. Contractul spune că patronul numără din nou după trei săptămâni.
+**Ce se strică are un semn înainte.** Testul arată greșeala lăsată de agenți și răspunsul periculos al recepționerului. După ce Frank îl oprește, contractul se încheie: Frank așteaptă altă ofertă, scade ce a plătit și nu mai cumpără același sistem. Contractul spune că patronul numără din nou după trei săptămâni.
 
 **Simplificat:** ambii patroni au mereu timp, un test găsește mereu greșeala, un refuz nu costă nimic, iar cele trei jocuri vin mereu în aceeași ordine. `src/levels/weeks.test.ts` joacă toate planurile, 14.504 pentru fiecare joc.
 

@@ -290,6 +290,20 @@ describe('one week after the other', () => {
     expect(play(0, [...again, ...at('frank', 'end', 'launch')]).jobs.frank).toMatchObject({ paid: 300, live: 3 });
   });
 
+  it('never sells a system again that Frank had to switch off, and always leaves another way', () => {
+    const steps = at('frank', 'visit', 'meet', offer('robot'), 'build', 'test', 'end', 'fix', 'launch', 'meet');
+    for (const run of [0, 1, 2]) {
+      const back = play(run, steps);
+      expect(back.jobs.frank).toMatchObject({ meeting: true, deal: null, trouble: 'unsafe' });
+      for (const price of PRICES) for (const support of SUPPORTS) expect(apply(back, { do: 'sign', shop: 'frank', offer: offer('robot', support, price), proof: true })).toBeNull();
+      const others = waresOf.frank.filter((ware) => apply(back, { do: 'sign', shop: 'frank', offer: offer(ware), proof: true }));
+      expect(others.length).toBeGreaterThan(0);
+      expect(others).not.toContain('robot');
+      // An old save that sold it twice goes on without the second sale.
+      expect(play(run, [...steps, ...at('frank', offer('robot'), 'build')])).toEqual(back);
+    }
+  });
+
   it('takes the first half back for work that never ran', () => {
     const firm = play(0, at('frank', 'visit', 'meet', offer('list'), 'end', 'end', 'end', 'end'));
     expect(firm.bills.at(-1)!.lines).toContainEqual({ id: 'back', shop: 'frank', amount: -100 });
