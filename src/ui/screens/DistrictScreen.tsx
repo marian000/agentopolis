@@ -1,13 +1,31 @@
-import { useEffect, useRef, useState } from 'react';
-import { give, onTable, saveNow, skip, startAgain, tick, useTown, type Speed } from '../../game/district';
-import { assetTexts, clockOf, dayName, DAYS_SHORT, dollars, simplified } from '../../levels/district';
-import { DAY, dayOf, DAYS, FIRST_CITY, weekOf } from '../../sim/district-city';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { SCENES, type SceneId } from '../../game/district-scenes';
+import { give, leaveScene, onTable, openScene, saveNow, skip, startAgain, tick, useTown, type Speed } from '../../game/district';
+import { assetTexts, clockOf, dayName, DAYS_SHORT, dollars, sceneTexts, simplified } from '../../levels/district';
+import { sightOf } from '../../game/street';
+import { trucksAt } from '../../map/district-street';
+import type { StreetView } from '../../map/district/street-view';
+import { DAY, dayOf, DAYS, FIRST_CITY, weekOf, type SourceId } from '../../sim/district-city';
 import { ASSETS, isPossible, LIVING, prices, repeating, type City } from '../../sim/district';
 import { newSeed, prefersReducedMotion } from '../browser';
 import { Desk } from '../district/Desk';
 import { Decision, Diary, Panel, type Chosen } from '../district/Panel';
-import { Street } from '../district/Street';
+import { Street, type Pick } from '../district/Street';
+import { StreetFoot } from '../district/StreetFoot';
 import { Simplified } from '../live/LiveHead';
+
+const Street3D = lazy(() => import('../district/Street3D'));
+
+/** Which map the player chose. It has nothing to do with the city, so it is kept apart. */
+const MAP = 'agentopolis-street';
+type MapKind = '3d' | 'flat';
+const savedMap = (): MapKind => {
+  try {
+    return localStorage.getItem(MAP) === 'flat' ? 'flat' : '3d';
+  } catch {
+    return '3d';
+  }
+};
 
 /** A step is six minutes of the city. */
 const STEP = 1400;
@@ -82,14 +100,30 @@ function OtherCity({ onStart }: { onStart: () => void }) {
   );
 }
 
-/** The first district of the endless city, on a flat street. */
+function Moments({ onOpen }: { onOpen: (scene: SceneId) => void }) {
+  return (
+    <details className="card">
+      <summary><h2 className="small">Three moments to look at</h2></summary>
+      <p>See how the street looks on different days. Your own city is saved and waits for you.</p>
+      <div className="dst-controls">{SCENES.map((scene) => <button key={scene} type="button" className="button pale" onClick={() => onOpen(scene)}>{sceneTexts[scene]}</button>)}</div>
+    </details>
+  );
+}
+
+/** The first district of the endless city. The map is in 3D, or simple; everything else is the same. */
 export function DistrictScreen() {
-  const { city, found, full, answered } = useTown();
+  const { city, found, full, answered, scene } = useTown();
   const [speed, setSpeed] = useState<Speed>(1);
   // Whoever comes back finds the city as it was, and starts the clock.
   const [paused, setPaused] = useState(city.t > 0);
   const [chosen, setChosen] = useState<Chosen | null>(null);
+  /** The supplier whose lines stay on the map, also when a shop is chosen after it. */
+  const [followed, setFollowed] = useState<SourceId | null>(null);
+  const [map, setMap] = useState<MapKind>(savedMap);
+  const [trouble, setTrouble] = useState<'failed' | 'slow' | null>(null);
   const side = useRef<HTMLDivElement>(null);
+  const street = useRef<HTMLElement>(null);
+  const view = useRef<StreetView | null>(null);
   const table = onTable(city, answered);
   const news = table[0];
   const runs = !paused && !news;
@@ -107,13 +141,39 @@ export function DistrictScreen() {
     return () => {
       window.removeEventListener('pagehide', leave);
       leave();
+      leaveScene();
     };
   }, []);
-  // On a narrow screen the panel stands under the street, so go there.
-  const choose = (next: Chosen) => {
+  // On a narrow screen the map, the decision and the panel stand under each other.
+  const scrollTo = (element: Element | null | undefined) => element?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+  const showPanel = () => scrollTo(side.current?.querySelector('.dst-panel'));
+  /** On the map one stays at the map, or the lines would be out of sight. */
+  const pick = (next: Pick) => {
     setChosen(next);
-    if (window.innerWidth < 1000) requestAnimationFrame(() => side.current?.querySelector('.dst-panel')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' }));
+    if (next.what === 'source') setFollowed(next.source);
   };
+  const choose = (next: Chosen) => {
+    if (next.what === 'case') setChosen(next);
+    else pick(next);
+    if (window.innerWidth < 1000) requestAnimationFrame(() => (next.what === 'source' ? scrollTo(street.current) : showPanel()));
+  };
+  const chooseMap = (next: MapKind) => {
+    setMap(next);
+    setTrouble(null);
+    try {
+      localStorage.setItem(MAP, next);
+    } catch {
+      // Without storage the choice only lasts until the page closes.
+    }
+  };
+  const start = () => {
+    setChosen(null);
+    setFollowed(null);
+  };
+  const picked = chosen && chosen.what !== 'case' ? chosen : null;
+  const sight = sightOf(city, followed);
+  const twins = picked?.what === 'shop' ? sight.twins.find((shops) => shops.includes(picked.shop)) : undefined;
+  const shared = { now: city.t, sight, twins, picked, onPick: pick };
 
   const today = dayOf(city.t) % DAYS;
   const income = Math.round(repeating(city));
@@ -141,13 +201,28 @@ export function DistrictScreen() {
           {full ? 'Your browser has no room to save this city. When you close the page, it is lost.' : found === 'outdated' ? 'Your last city was made with older rules and cannot go on. It is put aside, and this is a new one.' : 'Your last city could not be read. It is put aside, and this is a new one.'}
         </p>
       )}
+      {scene && (
+        <div className="dst-warning st-moment">
+          <p>This is a ready moment, not your city. Nothing here is saved.</p>
+          <button type="button" className="text-button" onClick={() => { leaveScene(); start(); setPaused(true); }}>Back to my city</button>
+        </div>
+      )}
       <div className="dst-main">
         <div className="dst-left">
-          <Street city={city} picked={chosen && chosen.what !== 'case' ? chosen : null} onPick={choose} moving={runs && !prefersReducedMotion() ? STEP / speed : 0} />
+          <section className="dst-street" aria-label="The street" ref={street}>
+            {map === '3d' ? (
+              <Suspense fallback={<div className="st-map"><p className="st-wait">The street is being built…</p></div>}>
+                <Street3D {...shared} view={view} onFail={() => { setMap('flat'); setTrouble('failed'); }} onSlow={() => setTrouble('slow')} />
+              </Suspense>
+            ) : <Street {...shared} trucks={trucksAt(city)} moving={runs && !prefersReducedMotion() ? STEP / speed : 0} />}
+            {trouble && <p className="st-trouble" role="status">{trouble === 'failed' ? 'This device cannot draw the street in 3D, so here is the simple map. Everything else is the same.' : 'This device draws the 3D street slowly. The simple map shows the same.'}</p>}
+            <StreetFoot {...shared} is3D={map === '3d'} onVisit={(shop) => view.current?.visit(shop)} onPanel={showPanel} onHide={() => setFollowed(null)} onSwitch={() => chooseMap(map === '3d' ? 'flat' : '3d')} />
+          </section>
           <Desk city={city} />
           <Firm city={city} />
           <Books city={city} />
-          <OtherCity onStart={() => { setChosen(null); setPaused(false); }} />
+          <Moments onOpen={(next) => { openScene(next); start(); setPaused(true); }} />
+          {!scene && <OtherCity onStart={() => { start(); setPaused(false); }} />}
         </div>
         <div className="dst-side" ref={side}>
           {news && <Decision key={`${news.t} ${news.what} ${news.shop}`} city={city} news={news} more={table.length - 1} onChoose={choose} />}

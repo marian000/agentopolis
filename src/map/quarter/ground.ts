@@ -8,7 +8,7 @@ const STONE = '#cfc3b2';
 const ASPHALT = '#5d6076';
 const GRASS = '#86bd68';
 
-type Look = Omit<House, 'x' | 'z' | 'width' | 'depth'>;
+export type Look = Omit<House, 'x' | 'z' | 'width' | 'depth'>;
 const looks: Readonly<Record<Exclude<PlaceId, 'frank'>, Look>> = {
   nora: { floors: 1, wall: '#79c4b4', roof: 'gable', roofColor: '#c4583f', shutters: '#fff6e0', shop: { awning: ['#ff7a45', '#fff6e0'], sign: '#1f5f63' }, seed: 11 },
   bakery: { floors: 1, wall: '#ffd98a', roof: 'steep', roofColor: '#8c5a6b', shutters: '#c4583f', shop: { awning: ['#c93a2b', '#fff6e0'], sign: '#8a3d2c' }, seed: 5 },
@@ -20,7 +20,7 @@ const looks: Readonly<Record<Exclude<PlaceId, 'frank'>, Look>> = {
   travel: { floors: 2, wall: '#e78fa0', roof: 'steep', roofColor: '#5f5a86', shutters: '#fff6e0', shop: { awning: ['#7a4bd6', '#fff6e0'], sign: '#4a2f86' }, seed: 73 },
 };
 
-function strip(m: Mesher, ring: readonly [number, number, number, number, number], from: number, to: number, y: number, color: string, dash?: readonly [on: number, off: number], kind: 0 | 4 = 0): void {
+export function strip(m: Mesher, ring: readonly [number, number, number, number, number], from: number, to: number, y: number, color: string, dash?: readonly [on: number, off: number], kind: 0 | 4 = 0): void {
   const [west, north, east, south, corner] = ring;
   const length = ringLength(west, north, east, south, corner);
   const step = dash ? dash[0] + dash[1] : 0.9;
@@ -33,15 +33,15 @@ function strip(m: Mesher, ring: readonly [number, number, number, number, number
   for (let i = 0; i < pieces; i++) m.quad(at(i, from), at(i + full, from), at(i + full, to), at(i, to), { color, kind });
 }
 
-const flat = (m: Mesher, x0: number, z0: number, x1: number, z1: number, y: number, color: string, kind: 0 | 3 | 4 | 7 = 0) =>
+export const flat = (m: Mesher, x0: number, z0: number, x1: number, z1: number, y: number, color: string, kind: 0 | 3 | 4 | 7 = 0) =>
   m.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], { color, kind });
 
-function bed(m: Mesher, x0: number, z0: number, x1: number, z1: number): void {
+export function bed(m: Mesher, x0: number, z0: number, x1: number, z1: number): void {
   m.box(x0, 0, z0, x1, 0.2, z1, { color: STONE, kind: CLEAN }, { color: STONE, kind: CLEAN });
   flat(m, x0 + 0.14, z0 + 0.14, x1 - 0.14, z1 - 0.14, 0.21, GRASS, CLEAN);
 }
 
-function bench(m: Mesher, x: number, z: number): void {
+export function bench(m: Mesher, x: number, z: number): void {
   const wood = { color: '#b57a4c', kind: CLEAN } as const;
   const iron = { color: '#2b2f45', kind: CLEAN } as const;
   for (const side of [-0.75, 0.75]) m.box(x + side - 0.06, 0, z - 0.25, x + side + 0.06, 0.45, z + 0.25, iron);
@@ -60,7 +60,7 @@ function table(m: Mesher, x: number, z: number, color: string): void {
   }
 }
 
-function tub(m: Mesher, x: number, z: number): void {
+export function tub(m: Mesher, x: number, z: number): void {
   m.tube(x, z, 0, 0.55, 0.28, 0.36, { color: '#b5553f', kind: CLEAN }, 9);
   m.ball(x, 0.85, z, 0.42, 0.42, { color: '#4f9a5b', kind: CLEAN }, 8, 5);
   for (const [a, b] of [[0.2, 0.2], [-0.25, 0.1], [0.05, -0.28]] as const) m.ball(x + a, 1.12, z + b, 0.1, 0.1, { color: '#ffd02e', kind: CLEAN }, 5, 3);
@@ -121,14 +121,14 @@ export function quarter(): Mesher {
   return m;
 }
 
-const row = (from: number, to: number, step: number) => Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step);
+export const row = (from: number, to: number, step: number) => Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step);
 export interface Planted {
   readonly x: number;
   readonly z: number;
   readonly size: number;
   readonly turn: number;
 }
-const plant = (spots: readonly (readonly [number, number])[], size: number): readonly Planted[] =>
+export const plant = (spots: readonly (readonly [number, number])[], size: number): readonly Planted[] =>
   spots.map(([x, z], i) => ({ x: x + ((i * 0.37) % 0.4) - 0.2, z, size: size * (0.86 + ((i * 0.618) % 1) * 0.32), turn: i * 2.4 }));
 
 export const trees = plant([

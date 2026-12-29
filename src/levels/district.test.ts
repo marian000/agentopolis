@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import dictionary from '../i18n/ro';
 import { find, setDictionary } from '../i18n/translate';
 import { isKnown } from '../game/district';
+import { sightOf } from '../game/street';
 import { trucksAt } from '../map/district-street';
 import { SHOPS, SOURCES, WEEK } from '../sim/district-city';
 import { deskOf, isWrong, newCity, playWith, sourceOf, STOPS, type City } from '../sim/district';
 import { special, ordersOf } from '../sim/district-robots';
-import { approveTexts, causeText, everyRule, jobText, messageText, itemOf, newsText, shopTexts, sourceTexts, whenText } from './district';
+import { approveTexts, causeText, everyRule, jobText, messageText, deliveryStory, deliveryText, itemOf, newsText, placeName, sceneTexts, shopTexts, sightText, sourceTexts, whenText } from './district';
 
 /** Looks at a city again and again while somebody plays. */
 function watch(seed: number, weeks: number, look: (city: City) => void) {
@@ -24,6 +25,7 @@ describe('the texts of the first district', () => {
     setDictionary('ro', dictionary);
     const texts = new Set<string>([
       ...everyRule, ...Object.values(approveTexts).flatMap(({ name, text }) => [name, text]),
+      ...Object.values(placeName), ...Object.values(sceneTexts),
       ...SHOPS.flatMap((shop) => Object.values(shopTexts[shop])), ...SOURCES.flatMap((source) => Object.values(sourceTexts[source])),
       ...(['changed', 'flaw', 'note', 'slip'] as const).flatMap((cause) => SOURCES.flatMap((source) => (['reader', 'desk'] as const).map((family) => causeText(cause, family, source)))),
     ]);
@@ -31,6 +33,9 @@ describe('the texts of the first district', () => {
       watch(seed, 20, (city) => {
         for (const news of city.news.slice(-6)) texts.add(newsText(city, news));
         for (const job of deskOf(city)) texts.add(jobText(city, job)).add(whenText(city.t, job.due ?? city.t));
+        const { shops, link } = sightOf(city, 'miller');
+        for (const shop of SHOPS) texts.add(sightText(shops[shop]) ?? 'Runs');
+        for (const one of link!.users) texts.add(deliveryText(city.t, one) ?? 'Runs').add(deliveryStory(city.t, one) ?? 'Runs');
         for (const { request } of city.waiting) texts.add('boxes' in request ? itemOf(request) : messageText(request));
       });
     }

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { DAY, DAYS, requestsOn, SHOPS, WEEK, type ShopId, type SourceId } from '../sim/district-city';
+import { sceneOf, type SceneId } from './district-scenes';
 import { advance, newCity, order, RULES, sourceOf, STOPS, untilNews, waits, type Approval, type Case, type City, type News, type Order } from '../sim/district';
 
 /**
@@ -82,6 +83,8 @@ export interface Town {
   readonly full: boolean;
   /** News that the player has answered. Everything else that stops the clock is still on the table. */
   readonly answered: readonly string[];
+  /** One of the ready moments, only to look at. Nothing of it is saved, and the player's own city waits. */
+  readonly scene: SceneId | null;
 }
 
 const visiting = new URLSearchParams(globalThis.location?.search).has('visit');
@@ -95,13 +98,13 @@ const browser = (): Store | undefined => {
 function open(): Town {
   const store = browser();
   const loaded = store ? loadCity(store, visiting) : { what: 'none' as const };
-  return { city: loaded.what === 'city' ? loaded.city : newCity(), found: loaded.what, full: false, answered: [] };
+  return { city: loaded.what === 'city' ? loaded.city : newCity(), found: loaded.what, full: false, answered: [], scene: null };
 }
 export const useTown = create<Town>(open);
 
 /** Orders are saved at once, so that nobody can load the page again to take one back. */
 function put(city: City, save: boolean) {
-  const store = browser();
+  const store = useTown.getState().scene ? undefined : browser();
   useTown.setState({ city, ...(save && store ? { full: !saveCity(store, city, visiting) } : {}) });
 }
 export const give = (...orders: readonly Order[]) => put(orders.reduce(order, useTown.getState().city), true);
@@ -116,6 +119,16 @@ export const skip = () => put(untilNews(useTown.getState().city, WEEK), true);
 export function startAgain(seed: number) {
   useTown.setState({ answered: [], found: 'none' });
   put(newCity(seed), true);
+}
+
+/** Shows a ready moment. The own city is saved first, and comes back with `leaveScene`. */
+export function openScene(scene: SceneId) {
+  if (!useTown.getState().scene) saveNow();
+  if (useTown.getState().full) return;
+  useTown.setState({ scene, city: sceneOf(scene), answered: [] });
+}
+export function leaveScene() {
+  if (useTown.getState().scene) useTown.setState(open());
 }
 
 const nameOf = ({ t, what, shop, program, cause }: News) => [t, what, shop, program, cause].join(' ');

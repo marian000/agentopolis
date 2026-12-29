@@ -1,16 +1,16 @@
 import {
-  BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, DynamicDrawUsage, HemisphereLight, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh,
-  MeshStandardMaterial, NeutralToneMapping, BasicShadowMap, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Quaternion, Raycaster, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer, Box3, type Material,
+  BoxGeometry, BufferGeometry, Color, DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, Vector3,
+  type Material, type WebGLRenderer,
 } from 'three';
 import { guestSpot, MOST_GUESTS, truckAt, type Waiter } from '../phones';
 import { boats, cypresses, guests, lampposts, parkedBikes, quarter, trees, type Planted } from './ground';
 import { DOOR, GARAGE_DOORS } from './houses';
-import { lightAt } from './light';
-import { cityMaterial, glowMaterial, shared, waterMaterial } from './material';
+import { cityMaterial, glowMaterial, waterMaterial } from './material';
 import { Mesher, PLANKS, type Vec } from './mesher';
 import {
   carAt, CARS, doorAt, hourAt, ISLAND, MOST_WAITING, PLACES, places, REQUEST_STOPS, requestAt, timeAt, waiterAt, waitingAt, walkerAt, WALKERS, type Mover, type PlaceId,
 } from './plan';
+import { buildingAt, Daylight, listen, moveCamera, paintSigns, startRenderer, type CameraSpot } from './rig';
 import { bike, boat, bus, car, cyclist, cypress, lamppost, letter, person, tree, van } from './things';
 
 /** What the panels next to the map show. */
@@ -62,6 +62,8 @@ const LIMITS = { near: 26, far: 150, low: 0.42, high: 1.12, turn: 1.05 } as cons
 const START = { x: -5, y: 2.5, z: -4, distance: 110, turn: 0.42, tilt: 0.62 } as const;
 const STREET = { x: -3.2, y: 6.6, z: 2, distance: 70, turn: 0.2, tilt: 0.56 } as const;
 const UP = new Vector3(0, 1, 0);
+/** What a finger can hit: the building without the top of its roof. */
+const tapBlocks = Object.fromEntries(PLACES.map((id) => [id, { ...places[id], height: places[id].height - 2 }])) as Readonly<Record<PlaceId, (typeof places)[PlaceId]>>;
 
 /** Draws the quarter with three.js. Knows nothing about React or the rules of the game. */
 export class QuarterView {
@@ -70,8 +72,7 @@ export class QuarterView {
   readonly #renderer: WebGLRenderer;
   readonly #scene = new Scene();
   readonly #camera = new PerspectiveCamera(26, 1, 4, 700);
-  readonly #sun = new DirectionalLight();
-  readonly #sky = new HemisphereLight();
+  readonly #daylight = new Daylight(this.#scene);
   readonly #solid = cityMaterial();
   readonly #tinted = cityMaterial(true);
   readonly #signMaterial: MeshStandardMaterial;
@@ -95,8 +96,8 @@ export class QuarterView {
   readonly #size = new Vector3();
 
   /** Where the camera wants to be, and where it is now. */
-  readonly #wanted: { x: number; y: number; z: number; distance: number; turn: number; tilt: number } = { ...START };
-  readonly #now: { x: number; y: number; z: number; distance: number; turn: number; tilt: number } = { ...START };
+  readonly #wanted: CameraSpot = { ...START };
+  readonly #now: CameraSpot = { ...START };
   #time = timeAt(9.4);
   #speed = 1;
   #request: number | null = null;
@@ -119,22 +120,8 @@ export class QuarterView {
     this.#host = host;
     this.#options = options;
     this.#speed = options.isStill ? 0 : 1;
-    const renderer = new WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    const renderer = startRenderer(host, options.isTouch);
     this.#renderer = renderer;
-    renderer.toneMapping = NeutralToneMapping;
-    renderer.shadowMap.enabled = true;
-    // A phone gets one look at the shadow for each dot, not five. It is lighter, and the soft kind
-    // leaves the whole city in the shade where the graphics cannot compare depths, as in the iOS Simulator.
-    renderer.shadowMap.type = options.isTouch ? BasicShadowMap : PCFShadowMap;
-    renderer.domElement.setAttribute('aria-hidden', 'true');
-    host.append(renderer.domElement);
-
-    this.#scene.background = shared.uHaze.value;
-    this.#sun.castShadow = true;
-    this.#sun.shadow.mapSize.set(2048, 2048);
-    this.#sun.shadow.bias = -0.0004;
-    this.#sun.shadow.normalBias = 0.06;
-    this.#scene.add(this.#sun, this.#sun.target, this.#sky);
 
     // The first quarter is the real one. The others are only for the test with a big city.
     for (let row = 0; row < 5; row++) for (const column of [0, 1, -1, 2, -2]) this.#copies.push(new Vector3(column * SPACING.x, 0, -row * SPACING.z));
@@ -202,7 +189,7 @@ export class QuarterView {
     this.#scene.add(this.#letter, this.#letterGlow, this.#water);
 
     this.#setCount();
-    this.#listen();
+    listen(renderer.domElement, this.#stop.signal, this, () => this.#height, (event) => this.#pick(event));
     this.#resize = new ResizeObserver(() => this.#fit());
     this.#resize.observe(host);
     this.#fit();
@@ -220,7 +207,7 @@ export class QuarterView {
       if (one instanceof InstancedMesh) one.dispose();
     });
     this.#signMaterial.map?.dispose();
-    this.#sun.dispose();
+    this.#daylight.dispose();
     this.#renderer.dispose();
     this.#renderer.domElement.remove();
   }
@@ -250,7 +237,7 @@ export class QuarterView {
   /** Fewer dots and no shadows, for a slow computer. */
   setLight(isLight: boolean): void {
     this.#isLight = isLight;
-    this.#sun.castShadow = !isLight;
+    this.#daylight.hasShadows = !isLight;
     this.#fit();
   }
   follow(isOn: boolean): void {
@@ -370,46 +357,15 @@ export class QuarterView {
 
   /** The names on the shops, all on one picture. */
   async #paintSigns(): Promise<void> {
-    const signs = Object.entries(this.#options.signs) as [PlaceId, string][];
-    const canvas = document.createElement('canvas');
-    canvas.width = 1024;
-    canvas.height = signs.length * 128;
-    const pen = canvas.getContext('2d')!;
-    await document.fonts.load('700 72px "Unbounded Variable"', 'A').catch(() => []);
-    if (this.#stop.signal.aborted) return;
-    const [position, normal, uv]: number[][] = [[], [], []];
-    signs.forEach(([id, name], i) => {
-      const isRoof = id === 'frank';
-      pen.fillStyle = isRoof ? '#c93a2b' : ({ nora: '#1f5f63', bakery: '#8a3d2c', hotel: '#25346e', vet: '#1d6b52', books: '#3b2a48', dental: '#2a7480', travel: '#4a2f86' } as Partial<Record<PlaceId, string>>)[id] ?? '#12163a';
-      pen.fillRect(0, i * 128, 1024, 128);
-      pen.fillStyle = '#fff6e0';
-      pen.textAlign = 'center';
-      pen.textBaseline = 'middle';
-      let size = 78;
-      do pen.font = `700 ${size--}px "Unbounded Variable", sans-serif`; while (pen.measureText(name).width > 950);
-      pen.fillText(name, 512, i * 128 + 68);
+    const colors: Readonly<Partial<Record<PlaceId, string>>> = { frank: '#c93a2b', nora: '#1f5f63', bakery: '#8a3d2c', hotel: '#25346e', vet: '#1d6b52', books: '#3b2a48', dental: '#2a7480', travel: '#4a2f86' };
+    const geometry = await paintSigns((Object.entries(this.#options.signs) as [PlaceId, string][]).map(([id, text]) => {
       const { x, z, width, depth } = places[id];
+      const isRoof = id === 'frank';
       const half = Math.min(width / 2 - 0.5, isRoof ? 5.6 : 3.1);
-      const tall = half * 0.25;
-      const [cx, cy, cz] = [x + width / 2, isRoof ? 7.05 : 3.66, z + depth + (isRoof ? -0.85 : 0.37)];
-      const [h, v] = [half, isRoof ? tall : Math.min(tall, 0.37)];
-      const wide = isRoof ? h : v * 8;
-      const corner = [[-wide, -v, 0, 1], [wide, -v, 1, 1], [wide, v, 1, 0], [-wide, -v, 0, 1], [wide, v, 1, 0], [-wide, v, 0, 0]] as const;
-      for (const [a, b, s, t] of corner) {
-        position!.push(cx + a, cy + b, cz);
-        normal!.push(0, 0, 1);
-        uv!.push(s, 1 - (i + t) / signs.length);
-      }
-    });
-    const texture = new CanvasTexture(canvas);
-    texture.colorSpace = SRGBColorSpace;
-    texture.anisotropy = 8;
-    this.#signMaterial.map = this.#signMaterial.emissiveMap = texture;
-    this.#signMaterial.needsUpdate = true;
-    const geometry = new BufferGeometry();
-    geometry.setAttribute('position', new BufferAttribute(new Float32Array(position!), 3));
-    geometry.setAttribute('normal', new BufferAttribute(new Float32Array(normal!), 3));
-    geometry.setAttribute('uv', new BufferAttribute(new Float32Array(uv!), 2));
+      const tall = isRoof ? half * 0.25 : Math.min(half * 0.25, 0.37);
+      return { text, color: colors[id] ?? '#12163a', x: x + width / 2, y: isRoof ? 7.05 : 3.66, z: z + depth + (isRoof ? -0.85 : 0.37), wide: isRoof ? half : tall * 8, tall };
+    }), this.#signMaterial, this.#stop.signal);
+    if (!geometry) return;
     this.#fixed(geometry, this.#signMaterial, [{ x: 0, z: 0, size: 1, turn: 0 }]);
     // The back of the sign on the roof.
     const back = new BoxGeometry(11.5, 3.05, 0.12);
@@ -434,66 +390,8 @@ export class QuarterView {
     at.z = clamp(at.z, ISLAND.north - (this.#isBig ? SPACING.z * 4 : 0), ISLAND.south);
   }
 
-  #listen(): void {
-    const { signal } = this.#stop;
-    const canvas = this.#renderer.domElement;
-    /** Every finger or button that is down. */
-    const down = new Map<number, { x: number; y: number }>();
-    let moved = 0;
-    let turns = false;
-    canvas.addEventListener('pointerdown', (event) => {
-      canvas.setPointerCapture(event.pointerId);
-      if (down.size === 0) {
-        moved = 0;
-        turns = event.button === 2 || event.shiftKey;
-      }
-      down.set(event.pointerId, { x: event.clientX, y: event.clientY });
-      // A second finger is never the start of a tap.
-      if (down.size > 1) moved = Infinity;
-    }, { signal });
-    canvas.addEventListener('pointermove', (event) => {
-      const from = down.get(event.pointerId);
-      if (!from) return;
-      const to = { x: event.clientX, y: event.clientY };
-      const other = [...down].find(([id]) => id !== event.pointerId)?.[1];
-      down.set(event.pointerId, to);
-      const [dx, dy] = [to.x - from.x, to.y - from.y];
-      if (other) {
-        // Two fingers: apart is closer, a twist turns, and the middle between them moves the map.
-        const [was, is] = [Math.hypot(from.x - other.x, from.y - other.y), Math.hypot(to.x - other.x, to.y - other.y)];
-        const twist = Math.atan2(to.y - other.y, to.x - other.x) - Math.atan2(from.y - other.y, from.x - other.x);
-        if (was > 10 && is > 10) this.zoom(was / is);
-        this.rotate(Math.atan2(Math.sin(twist), Math.cos(twist)));
-        this.pan(-dx / 2 / this.#height, -dy / 2 / this.#height);
-        return;
-      }
-      moved += Math.abs(dx) + Math.abs(dy);
-      if (turns) this.rotate(-dx * 0.006, dy * 0.004);
-      else if (moved > (event.pointerType === 'mouse' ? 4 : 10)) this.pan(-dx / this.#height, -dy / this.#height);
-    }, { signal });
-    canvas.addEventListener('pointerup', (event) => {
-      if (down.delete(event.pointerId) && down.size === 0 && !turns && moved <= (event.pointerType === 'mouse' ? 4 : 10)) this.#pick(event);
-    }, { signal });
-    canvas.addEventListener('pointercancel', (event) => down.delete(event.pointerId), { signal });
-    canvas.addEventListener('contextmenu', (event) => event.preventDefault(), { signal });
-    canvas.addEventListener('wheel', (event) => {
-      event.preventDefault();
-      this.zoom(Math.exp(Math.max(-60, Math.min(60, event.deltaY)) * 0.004));
-    }, { signal, passive: false });
-  }
-
   #pick(event: PointerEvent): void {
-    const box = this.#renderer.domElement.getBoundingClientRect();
-    const ray = new Raycaster();
-    ray.setFromCamera(new Vector2(((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2), this.#camera);
-    let best = Infinity;
-    let picked: PlaceId | null = null;
-    for (const id of PLACES) {
-      const { x, z, width, depth, height } = places[id];
-      const hit = ray.ray.intersectBox(new Box3(new Vector3(x, 0, z), new Vector3(x + width, height - 2, z + depth)), new Vector3());
-      const far = hit ? hit.distanceTo(this.#camera.position) : Infinity;
-      if (far < best) [best, picked] = [far, id];
-    }
+    const picked = buildingAt(event, this.#renderer.domElement, this.#camera, PLACES, tapBlocks);
     if (picked) this.#options.onPick(picked);
   }
 
@@ -545,41 +443,11 @@ export class QuarterView {
       to.y = spot.y;
       to.z = spot.z;
     }
-    const part = this.#options.isStill ? 1 : 1 - Math.exp(-seconds * 5);
-    for (const key of ['x', 'y', 'z', 'distance', 'turn', 'tilt'] as const) at[key] += (to[key] - at[key]) * part;
-    const flat = Math.cos(at.tilt) * at.distance;
-    this.#camera.position.set(at.x + Math.sin(at.turn) * flat, at.y + Math.sin(at.tilt) * at.distance, at.z + Math.cos(at.turn) * flat);
-    this.#camera.lookAt(at.x, at.y, at.z);
-    this.#camera.updateMatrixWorld();
+    moveCamera(this.#camera, at, to, this.#options.isStill ? 1 : 1 - Math.exp(-seconds * 5));
   }
 
   #shine(hour: number): void {
-    const light = lightAt(hour);
-    const { uTime, uNight, uHaze, uWater, uSun, uSunColor } = shared;
-    uTime.value = this.#time % 10000;
-    uNight.value = light.night;
-    uHaze.value.setRGB(...light.haze, SRGBColorSpace);
-    uWater.value.setRGB(...light.water, SRGBColorSpace);
-    uSun.value.set(...light.sun).normalize();
-    this.#sun.color.setRGB(...light.sunColor, SRGBColorSpace);
-    this.#sun.intensity = light.sunPower;
-    uSunColor.value.copy(this.#sun.color).multiplyScalar(Math.min(1, light.sunPower / 2));
-    this.#sky.color.setRGB(...light.sky, SRGBColorSpace);
-    this.#sky.groundColor.setRGB(...light.ground, SRGBColorSpace);
-    this.#sky.intensity = light.skyPower;
-    this.#signMaterial.emissiveIntensity = light.night * 0.75;
-    // The shadows cover what the camera sees. Their picture moves in whole dots, or the edges would crawl.
-    const reach = Math.max(26, Math.min(130, this.#now.distance * 0.62));
-    const dot = (reach * 2) / this.#sun.shadow.mapSize.x;
-    const snap = (value: number) => Math.round(value / (dot * 8)) * dot * 8;
-    this.#sun.target.position.set(snap(this.#now.x), 0, snap(this.#now.z));
-    this.#sun.position.copy(uSun.value).multiplyScalar(120).add(this.#sun.target.position);
-    this.#sun.target.updateMatrixWorld();
-    const { camera } = this.#sun.shadow;
-    if (Math.abs(camera.right - reach) > 0.5) {
-      Object.assign(camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 10, far: 260 });
-      camera.updateProjectionMatrix();
-    }
+    this.#signMaterial.emissiveIntensity = this.#daylight.shine(hour, this.#time, this.#now) * 0.75;
     const water = this.#water.material as ReturnType<typeof waterMaterial>;
     water.uniforms['uCentre']!.value.set(this.#now.x, 0, this.#now.z);
     water.uniforms['uReach']!.value = this.#isBig ? 420 : 190;

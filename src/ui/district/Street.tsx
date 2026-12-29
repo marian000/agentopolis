@@ -1,8 +1,8 @@
 import { memo } from 'react';
-import { at, ISLAND, lots, pinOf, trucksAt, VIEW, type Lot, type PlaceId } from '../../map/district-street';
-import { shopTexts, sourceTexts } from '../../levels/district';
+import type { ShopStatus, Sight } from '../../game/street';
+import { at, ISLAND, lots, pinOf, VIEW, type Lot, type PlaceId, type trucksAt } from '../../map/district-street';
+import { deliveryText, shopTexts, sightText, sourceTexts } from '../../levels/district';
 import { SHOPS, type ShopId, type SourceId } from '../../sim/district-city';
-import { sourceOf, type City } from '../../sim/district';
 
 /** What the panel on the right shows. */
 export type Pick = { readonly what: 'shop'; readonly shop: ShopId } | { readonly what: 'source'; readonly source: SourceId };
@@ -87,30 +87,29 @@ const Building = memo(({ id, live, lit }: { id: PlaceId; live: boolean; lit: boo
   );
 });
 
-/** A short status, only from what the player already knows. */
-function statusOf(city: City, shop: ShopId): { readonly text: string; readonly tone: 'plain' | 'calm' | 'ask' | 'bad' } | null {
-  const { status, stopped, trust } = city.clients[shop];
-  if (status === 'away') return null;
-  if (status === 'asks') return { text: 'Asks for help', tone: 'ask' };
-  if (status === 'building') return { text: 'You build here', tone: 'plain' };
-  if (status === 'gone') return { text: 'Works without you', tone: 'calm' };
-  if (stopped) return { text: 'Stopped', tone: 'bad' };
-  if (trust < 30) return { text: 'Is about to leave', tone: 'bad' };
-  const waiting = city.waiting.filter((one) => one.shop === shop).length;
-  return waiting ? { text: `${waiting} to check`, tone: 'plain' } : { text: 'Runs', tone: 'plain' };
+export interface StreetProps {
+  readonly now: number;
+  /** What the player knows. No map reads the city itself. */
+  readonly sight: Sight;
+  /** Clients that share a program with the chosen one. */
+  readonly twins: readonly ShopId[] | undefined;
+  readonly picked: Pick | null;
+  readonly onPick: (pick: Pick) => void;
 }
+const TONES: Readonly<Record<ShopStatus, string>> = { away: 'away', asks: 'ask', building: 'plain', runs: 'plain', stopped: 'bad', leaving: 'bad', gone: 'calm' };
 
-/** The street. Only its names can be pressed, so that it also works with a keyboard. */
-export function Street({ city, picked, onPick, moving }: { city: City; picked: Pick | null; onPick: (pick: Pick) => void; /** How long a step lasts, in milliseconds. Zero while the clock stands. */ moving: number }) {
+/** The simple street, without 3D. Only its names can be pressed, so that it also works with a keyboard. */
+export function Street({ now, sight, twins, picked, onPick, trucks, moving }: StreetProps & { readonly trucks: ReturnType<typeof trucksAt>; /** How long a step lasts, in milliseconds. Zero while the clock stands. */ readonly moving: number }) {
   const back = Object.keys(lots) as PlaceId[];
-  const isLive = (id: PlaceId) => !(id in city.clients) || !['away', 'gone'].includes(city.clients[id as ShopId].status);
-  const isLit = (id: PlaceId) => id === 'home' || (id in city.clients && city.clients[id as ShopId].status === 'runs' && !city.clients[id as ShopId].stopped);
-  // Choosing a supplier shows which shops use its papers.
-  const uses = (id: PlaceId) => picked?.what === 'source' && id in city.clients && isLive(id) && sourceOf(city, id as ShopId) === picked.source;
+  const { shops, link } = sight;
+  const isLive = (id: PlaceId) => !(id in shops) || !['away', 'gone'].includes(shops[id as ShopId].status);
+  // A shop is open with or without your system. Only the window that nobody rents is dark.
+  const isLit = (id: PlaceId) => id !== 'nora2' || shops.nora2.status !== 'away';
+  const deliveryOf = (id: PlaceId) => link?.users.find(({ shop }) => shop === id);
+  const uses = (id: PlaceId) => !!deliveryOf(id) || !!twins?.includes(id as ShopId);
   const sorted = back.sort((a, b) => lots[a].y - lots[b].y || lots[a].x - lots[b].x);
   const draw = (id: PlaceId) => <Building key={id} id={id} live={isLive(id)} lit={isLit(id)} />;
   return (
-    <section className="dst-street" aria-label="The street">
       <div className="dst-picture">
         <svg viewBox={VIEW.join(' ')} role="img" aria-label="Your flat, seven shops and two suppliers on one street">
           <Land />
@@ -122,7 +121,7 @@ export function Street({ city, picked, onPick, moving }: { city: City; picked: P
           {sorted.filter((id) => lots[id].y < 2).map(draw)}
           <Tree x={5.7} y={0.8} />
           <Tree x={8.75} y={0.8} />
-          {trucksAt(city).map(({ shop, source, x }) => {
+          {trucks.map(({ shop, source, x }) => {
             const [a, b] = at(x, 2.5);
             return (
               <g key={shop} className="dst-truck" style={{ transform: `translate(${a}px, ${b}px)`, transitionDuration: `${moving}ms` }}>
@@ -139,15 +138,17 @@ export function Street({ city, picked, onPick, moving }: { city: City; picked: P
         </svg>
         <ul className="dst-pins">
           {SHOPS.map((shop) => {
-            const status = statusOf(city, shop);
+            const { status } = shops[shop];
+            const delivery = deliveryOf(shop);
+            const text = (delivery && deliveryText(now, delivery)) ?? sightText(shops[shop]);
             // The second shop of Nora is an empty window until she rents it.
-            if (shop === 'nora2' && !status) return null;
+            if (shop === 'nora2' && status === 'away') return null;
             const { left, top } = pinOf(shop);
             return (
               <li key={shop} style={{ left: `${left}%`, top: `${top}%` }}>
-                <button type="button" className={`dst-pin ${status?.tone ?? 'away'}${uses(shop) ? ' uses' : ''}`} aria-pressed={picked?.what === 'shop' && picked.shop === shop} disabled={!status} onClick={() => onPick({ what: 'shop', shop })}>
+                <button type="button" className={`dst-pin ${TONES[status]}${uses(shop) ? ' uses' : ''}`} aria-pressed={picked?.what === 'shop' && picked.shop === shop} disabled={status === 'away'} onClick={() => onPick({ what: 'shop', shop })}>
                   <b>{shopTexts[shop].name}</b>
-                  {status && <span>{status.text}</span>}
+                  {text && <span>{text}</span>}
                 </button>
               </li>
             );
@@ -164,6 +165,5 @@ export function Street({ city, picked, onPick, moving }: { city: City; picked: P
           })}
         </ul>
       </div>
-    </section>
   );
 }

@@ -1,3 +1,5 @@
+import type { SceneId } from '../game/district-scenes';
+import { deliveryNow, type Delivery, type ShopSight, type StreetId } from '../game/street';
 import { DAY, dayOf, DAYS, houseRule, printOf, TOPICS, weekOf, type Column, type Family, type Message, type ShopId, type Slip, type SourceId } from '../sim/district-city';
 import { type Approval, type Asset, type Cause, type City, type DeskJob, type Kind, type News, type Program, type Sample } from '../sim/district';
 
@@ -21,6 +23,32 @@ export const sourceTexts: Readonly<Record<SourceId, { readonly name: string; rea
   hotel: { name: 'The hotel’s house rules', what: 'Opening hours, prices and what guests may do.' },
   clinic: { name: 'The clinic’s house rules', what: 'Opening hours, prices and what patients may do.' },
 };
+
+/** Names on the 3D street, where whole names would cover each other. The whole one shows when a place is chosen. */
+export const placeName: Readonly<Record<StreetId, string>> = {
+  miller: 'Miller', home: 'You', clinic: 'Hannah', dentist: 'Dentist', hotel: 'Hotel', frank: 'Frank', nora: 'Nora', nora2: 'Nora 2', rosa: 'Rosa', harbor: 'Harbor',
+};
+/** What a shop on the street says about itself. */
+export function sightText({ status, waiting }: ShopSight): string | null {
+  if (status === 'runs' && waiting) return `${waiting} to check`;
+  return { away: null, asks: 'Asks for help', building: 'You build here', runs: 'Runs', stopped: 'Stopped', leaving: 'Is about to leave', gone: 'Works without you' }[status];
+}
+
+/** When the truck comes, or came. Short enough for the map. */
+export function deliveryText(now: number, delivery: Delivery): string | null {
+  const one = deliveryNow(now, delivery);
+  if (!one) return null;
+  const [day, time] = [DAYS_SHORT[dayOf(one.t) % DAYS]!, clockOf(one.t)];
+  if (one.what === 'came') return `Came ${time}`;
+  return dayOf(one.t) === dayOf(now) ? `Comes ${time}` : `Comes ${day} ${time}`;
+}
+/** The same in whole sentences, under the map. */
+export function deliveryStory(now: number, { last, next }: Delivery): string | null {
+  if (last !== undefined && next !== undefined) return `Delivered today, ${clockOf(last)}. Next: ${whenText(now, next)}.`;
+  if (last !== undefined) return `Delivered today, ${clockOf(last)}.`;
+  return next === undefined ? null : `Next: ${whenText(now, next)}.`;
+}
+export const sceneTexts: Readonly<Record<SceneId, string>> = { quiet: 'A quiet Tuesday', slip: 'The Thursday with another slip', pile: 'A big pile at Nora’s' };
 
 /* Time and money */
 

@@ -5933,6 +5933,227 @@ details[open] > summary {
   width: 100%;
   height: auto;
 }
+/* The street in 3D, with the names as buttons over it. */
+.st-map {
+  position: relative;
+  height: 430px;
+}
+.st-wait {
+  padding: 24px;
+}
+.st-canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 22px 22px 0 0;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+}
+.st-canvas:focus-visible {
+  outline-offset: -5px;
+}
+.st-canvas canvas {
+  display: block;
+  cursor: grab;
+}
+.st-name {
+  position: absolute;
+  top: 0;
+  left: 0;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 2px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--ink);
+  border-radius: 13px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.st-name b {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.st-name small {
+  font-size: 12px;
+  font-weight: 500;
+}
+.st-name.away,
+.st-name.calm {
+  min-height: 24px;
+  border-color: transparent;
+  background: #ffffffb8;
+}
+.st-name.away b,
+.st-name.calm b {
+  font-weight: 500;
+}
+.st-name:disabled {
+  pointer-events: none;
+}
+.st-name.source,
+.district-city button.st-name.source[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+.st-name.asks {
+  background: var(--yellow);
+}
+.st-name.stopped,
+.st-name.leaving {
+  background: #ffe3de;
+}
+.st-name.gone {
+  border-color: #a9b3d6;
+  opacity: 0.85;
+}
+.st-name.linked {
+  border-width: 3px;
+}
+.st-name[aria-pressed='true'] {
+  outline: 4px solid var(--blue);
+  outline-offset: 1px;
+}
+.st-waits {
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 7px;
+  background: var(--yellow);
+}
+/* A small letter: requests that wait for a person. */
+.st-waits i {
+  width: 11px;
+  height: 8px;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  background: linear-gradient(to bottom right, transparent 45%, var(--ink) 46% 56%, transparent 57%);
+}
+.st-name em {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: #b3261a;
+  color: #fff;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 20px;
+}
+.district-city .quarter-camera {
+  top: 12px;
+  right: 12px;
+}
+.st-moment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 18px;
+}
+.st-foot,
+.st-trouble {
+  padding: 8px 16px;
+  background: #fff;
+  font-size: 15px;
+}
+.st-trouble {
+  background: var(--yellow);
+}
+.st-foot-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 16px;
+}
+.st-foot-head p {
+  flex: 1 1 200px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+}
+.st-foot .text-button {
+  min-height: 44px;
+}
+.st-link {
+  padding: 6px 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border-top: 1px solid #e1e5f6;
+}
+.st-link > i {
+  flex: none;
+  width: 22px;
+  height: 6px;
+  margin-top: 9px;
+  border-radius: 3px;
+}
+.st-link > div {
+  flex: 1;
+  min-width: 0;
+}
+.st-link ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+@media (min-width: 1000px) {
+  .st-more {
+    display: none;
+  }
+}
+@media (max-width: 999px) {
+  .dst-street {
+    scroll-margin-top: 130px;
+  }
+}
+@media (max-width: 700px) {
+  .st-map {
+    height: auto;
+  }
+  .st-canvas {
+    position: relative;
+    inset: auto;
+    height: 400px;
+  }
+  .st-name {
+    padding: 2px 5px;
+    font-size: 13px;
+  }
+  /* Beside the names there is no room, so the buttons stand in a row under the map. */
+  .district-city .quarter-camera {
+    position: static;
+    padding: 6px;
+    grid-auto-flow: column;
+    justify-content: center;
+    background: #fff;
+  }
+  .st-foot {
+    padding: 4px 12px;
+  }
+}
+@media (max-height: 500px) {
+  .st-map {
+    height: 340px;
+  }
+  .district-city .st-map .quarter-camera {
+    grid-auto-flow: row;
+  }
+  .dst-street {
+    scroll-margin-top: 8px;
+  }
+}
 /* Inside a sentence. */
 .district-city p .text-button {
   min-height: 24px;
@@ -5982,7 +6203,7 @@ details[open] > summary {
   background: var(--ink);
   color: #fff;
 }
-.dst-pin.source[aria-pressed='true'] {
+.district-city button.dst-pin.source[aria-pressed='true'] {
   background: var(--ink);
 }
 .dst-pin.uses {
@@ -6291,16 +6512,16 @@ details[open] > summary {
     flex-direction: column;
     align-items: stretch;
   }
-  /* The decision and the choice come first, then the street and the desk. */
+  /* The street comes first, then the decision and the desk. */
   .dst-left,
   .dst-side {
     display: contents;
   }
   .dst-decision {
-    order: -3;
+    order: -2;
   }
   .dst-street {
-    order: -2;
+    order: -3;
   }
   .dst-desk {
     order: -1;

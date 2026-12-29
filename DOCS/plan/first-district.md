@@ -1,7 +1,7 @@
 # Primul cartier jucabil
 
 - **Data:** 29 decembrie 2026
-- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-first-week.md) al primei săptămâni și cu motorul scris și testat. Pe ecran nu e construit nimic. E pasul D din [orașul fără sfârșit](endless-city.md).
+- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-first-week.md) al primei săptămâni cu motorul scris și testat și cu un ecran plat care se joacă, la `#/district`. Varianta 3D are [planul ei](district-3d.md), iar primul pas al ei, strada brută, e construit. E pasul D din [orașul fără sfârșit](endless-city.md).
 - **Pornește de la:** cererea autorului: un mod ca în Anno, în care pornești de la zero și crești firma cât ai chef. Patru runde cu Codex (`gpt-6.3-astra`), doar pe idei și critică, și un calcul de probă în care joacă roboți.
 - **Surse de idei:** [fde-interview-handbook](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [generative-ai-for-beginners](https://github.com/microsoft/generative-ai-for-beginners). Ca jocuri: [Unknown Horizons](https://github.com/unknown-horizons/unknown-horizons), [OpenTTD](https://github.com/OpenTTD/OpenTTD).
 
@@ -247,7 +247,7 @@ Acestea nu se pot adăuga mai târziu fără să stricăm orașele salvate:
 - [ ] **D1a. Wireframe cu primele zece minute**, plat, care se poate juca. [E făcut](../design/wireframe-first-week.md); se bifează după ce îl joacă autorul.
 - [ ] **D1b. Motorul și roboții**, fără ecran, cu salvare. Scris și testat; nu se vede încă nimic în joc.
 - [ ] **D2. Cartierul întreg pe ecran plat**, cu motorul adevărat. Construit la `#/district`, în engleză și română, cu salvare proprie. Așteaptă să fie jucat.
-- [ ] **D3. În cartierul 3D.** Tot ce se mișcă vine din motor. Merge și pe telefon.
+- [ ] **D3. În cartierul 3D.** Are [planul lui](district-3d.md). Tot ce are un înțeles vine din motor, iar decorul rămâne decor. Merge și pe telefon.
 - [ ] **D4. Turul, indiciile**, mai multe locuri de salvat și ușa din „Orașul tău”.
 
 D1a și D1b merg împreună. Codex a cerut asta: altfel putem echilibra frumos un joc care se dovedește plictisitor de jucat.

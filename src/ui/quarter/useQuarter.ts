@@ -3,6 +3,7 @@ import { placeInfo } from '../../levels/quarter';
 import { PLACES, type PlaceId } from '../../map/quarter/plan';
 import { QuarterView, type LabelSpot, type QuarterNews, type Work } from '../../map/quarter/quarter-view';
 import { isTouchScreen, prefersReducedMotion } from '../browser';
+import { pressKey } from './keys';
 
 const signs = Object.fromEntries(PLACES.filter((id) => id !== 'home').map((id) => [id, placeInfo[id].name]));
 /** Under this many pictures a second, for this many looks at the clock in a row (five a second), the picture gets simpler by itself. */
@@ -85,26 +86,7 @@ export function useQuarter({ first, work, onPick, onHome }: Options) {
     if (work) view.current?.setWork(work);
   }, [work]);
 
-  function press(event: KeyboardEvent) {
-    const map = view.current;
-    if (!map || event.metaKey || event.ctrlKey || event.altKey) return;
-    const moves: Readonly<Record<string, () => void>> = {
-      ArrowLeft: () => map.pan(-0.12, 0),
-      ArrowRight: () => map.pan(0.12, 0),
-      ArrowUp: () => map.pan(0, -0.12),
-      ArrowDown: () => map.pan(0, 0.12),
-      '+': () => map.zoom(0.85),
-      '=': () => map.zoom(0.85),
-      '-': () => map.zoom(1.18),
-      q: () => map.rotate(-0.16),
-      e: () => map.rotate(0.16),
-      Home: onHome,
-    };
-    const move = moves[event.key];
-    if (!move) return;
-    event.preventDefault();
-    move();
-  }
+  const press = (event: KeyboardEvent) => pressKey(event, view.current, onHome);
 
   return {
     host, labels, view, news, failed, press, isStill, isTouch, isLight, isHelped,
