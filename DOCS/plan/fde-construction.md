@@ -1,7 +1,7 @@
 # F2, construcția: ce ai dat voie sistemului să facă?
 
 - **Data:** 29 decembrie 2026
-- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-construction.md). Regulile din joc nu sunt construite.
+- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-construction.md). Regulile sunt construite și testate (`src/sim/construction.ts`): vezi [secțiunea 14](#14-ce-a-ieșit-din-reguli). Ecranul nu e început.
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md), pasul F2. Continuă după cele zece zile de la Northline (`#/northline`).
 - **Cine a contribuit:** două runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit codul, planurile, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners) și sursele din [secțiunea 13](#13-pe-ce-ne-bazăm).
 
@@ -198,7 +198,7 @@ Contează **care**, mai mult decât câte.
 ## 12. Ordinea
 
 - [ ] **F2a. [Wireframe](../design/wireframe-fde-construction.md), de 12–15 minute, cu o singură scriere, întreagă.** Făcut, de jucat. Mark cere extinderea; opt mesaje, patru deja verificate; dai exemple și vezi presupunerile; rulezi; un răspuns se pierde după ce s-a scris; citești cele trei liste; schimbi comanda sau revenirea și rulezi din nou; recomanzi o versiune restrânsă sau refuzi. Patru configurații ale programului vechi, un buget fix.
-- [ ] **F2b. Regulile și testele,** cu tot ce vine din F1.
+- [ ] **F2b. Regulile și testele,** cu tot ce vine din F1. [Construite](#14-ce-a-ieșit-din-reguli); se bifează după ce le joci pe un ecran.
 - [ ] **F2c. Ecranul, salvarea, două limbi,** și finalul din F1 schimbat în estimare.
 
 **Nu intră în wireframe:** ce vine din F1, găzduirea, framework-urile, calendarul, toți oamenii firmei.
@@ -228,3 +228,50 @@ Citite ca rezumate de căutare, în afară de cele date lui Codex.
 - [Cum verifici cererile agenților, GitHub](https://github.blog/ai-and-ml/generative-ai/agent-pull-requests-are-everywhere-heres-how-to-review-them/) și [Latent Space, despre verificarea intenției](https://www.latent.space/i/189703430/from-reviewing-code-to-reviewing-intent): greul se mută de la scris la verificat, iar criteriile se scriu înaintea codului. Multe surse vând unelte, deci cifrele lor nu le folosim.
 - [Building effective agents, Anthropic](https://www.anthropic.com/engineering/building-effective-agents): începi cu apeluri directe și cu soluția cea mai simplă. Articolul spune că o parte din sfaturile despre unelte s-au învechit.
 - [Akka, despre repetări](https://akka.io/guides/retry-without-repeating-side-effects) și [un studiu despre apeluri verificate](https://arxiv.org/pdf/2608.02645): un timeout lasă rezultatul necunoscut. Studiul e un preprint, cu medii simulate.
+
+## 14. Ce a ieșit din reguli
+
+Cifrele de aici le înlocuiesc pe cele de probă din secțiunea 11. Sunt inventate pentru joc. Regulile sunt în `src/sim/construction.ts`, probele în `src/sim/construction.test.ts`.
+
+### Cum se joacă
+
+1. **Alegi ce construiești întâi.** Tot, o variantă îngustă (răspunsuri plus schițe doar pentru schimbări), doar răspunsurile sau doar schițele. Orele vin din F1 și nu se scad de două ori.
+2. **Verifici mesaje cu Denise,** cel mult patru, câte două ore. Cine a stat lângă ea în primele zece zile are deja două sigure în plus.
+3. **Dai comanda:** exemplele, dacă programul scrie singur, ce face fără răspuns, ce face când altcineva a schimbat fișa, cum află depozitul și ce compară Denise. O bucată construită nu se plătește de două ori. Fiecare versiune nouă costă 6 ore.
+4. **Cauți dovezi:** un contraexemplu (1 oră), patru probe pe copia de test (4 ore fiecare), un răspuns pierdut intenționat (4 ore), mesajele puse deoparte (2 ore). Ultimele două țin de o versiune și se pierd la următoarea.
+5. **Recomanzi:** doar ce ai promis, schimbările simple sau toate schimbările, cu două hârtii arătate lui Irene. Dacă nu o convinge ce arată hârtiile, Denise compară fiecare rezervare.
+
+Sunt 14 mesaje și 48 de feluri de a înțelege o comandă. Programul vechi are patru obiceiuri independente, deci 16 variante. Ce a presupus agentul nu e scris nicăieri: se calculează din exemple.
+
+### Ce dovedesc testele
+
+Măsurat pe 128 de începuturi, cu Atlas și Forge, cu schițe sau cu amândouă:
+
+| Ce e cel mai bine | De câte ori |
+|---|---:|
+| Refuzi extinderea lui Mark | 46 |
+| Scrie singur doar schimbările simple | 56 |
+| Scrie singur toate schimbările | 26 |
+
+- Cine se uită înainte ajunge la 37,1 ore pe săptămână, cât cel mai bun rezultat posibil, rotunjit. Cel mai rău pierde 1,8 ore, când nu-i ajung orele pentru probe.
+- Cel mai bun obicei fix (refuzi mereu, cu mesajele verificate) face 34,0 și câștigă în 8% din situații.
+- Prima versiune verde, lăsată să scrie tot, pierde 7,9 ore pe săptămână. Toate protecțiile la un loc fac doar 15.
+- „Toate schimbările” câștigă doar pentru cine a stat lângă Denise în F1. Așa contează cercetarea de atunci.
+- La clientul cu multe schimbări, varianta îngustă valorează cât întregul (diferență sub 2 ore) și lasă cu 60 de ore mai mult. La celălalt pierzi peste 4 ore.
+- A repeta orbește nu e niciodată cel mai bun lucru când programul scrie singur.
+- Cu Swift, care pierde detalii, nu merită să scrie singur.
+
+### Ce s-a schimbat față de plan
+
+- Așteptarea aprobării nu se mai scade când rămâi doar la reguli: ele nu cer aprobare.
+- Ce a rămas blocat în F1 pornește dintr-un exemplu, pe care ecranul trebuie să-l numească exemplu.
+- Dreptul clientului a intrat în calcul: un expeditor necunoscut cere o schimbare, iar comanda poate să nu spună nimic despre el.
+- Două semne se citesc gratis din orice răspuns al copiei de test: versiunea API-ului și de când sunt datele. Celelalte două obiceiuri cer o probă.
+
+### Ce rămâne slab
+
+- „Citește întâi” și „același număr” sunt la fel de bune când merg amândouă. Diferă doar prin două ore.
+- Când altcineva a schimbat fișa, „arată-i lui Denise” e aproape mereu cel mai bun pentru rezervări. Refacerea câștigă la schițe.
+- Dacă scrierea întreruptă pornește din nou după o repornire a programului (baza de date din secțiunea 8) nu e în reguli.
+- Jucătorul de probă care „se uită înainte” calculează perfect ce a aflat. Un om nu face asta, deci ecranul trebuie să-i arate o săptămână de probă înainte să recomande.
+- Regulile spun că echilibrul ține, nu că e și interesant. Semnul de oprire din secțiunea 12 îl poate judeca doar cine joacă.

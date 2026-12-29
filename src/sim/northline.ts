@@ -441,7 +441,7 @@ export function rangeOf(right: number, of: number): readonly [number, number] {
   return [Math.round(100 * (middle - half)), Math.round(100 * (middle + half))];
 }
 /** The share of requests of one sort that a model understands, on average. */
-function skillOn(model: Model, fits: (one: Request) => boolean): number {
+export function skillOn(model: Model, fits: (one: Request) => boolean): number {
   const some = requests.filter(fits);
   return some.reduce((sum, one) => sum + (chanceOf(model, one) ?? 0), 0) / some.length;
 }
