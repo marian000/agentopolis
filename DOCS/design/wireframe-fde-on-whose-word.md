@@ -5,7 +5,7 @@
 - **Unde e:** [artefactul cu toate wireframe-urile](https://claude.ai/artifact/TBBCVD3iqCWgs9ESmsMLwD), pagina „On whose word”. E privat.
 - **Planul:** [pe cuvântul cui?](../plan/fde-on-whose-word.md), pasul F8a.
 
-Firma, oamenii și cifrele sunt inventate. Regulile de aici sunt ale wireframe-ului, nu ale jocului.
+Firma, oamenii și cifrele sunt inventate. Regulile de aici sunt ale wireframe-ului. Cele [din joc](../plan/fde-on-whose-word.md#15-regulile-din-joc) sunt altele.
 
 ## Ce se joacă
 

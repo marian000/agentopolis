@@ -1,7 +1,7 @@
 # F8, pe cuvântul cui?
 
 - **Data:** 30 decembrie 2026
-- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-on-whose-word.md). Regulile și ecranul nu sunt începute.
+- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-on-whose-word.md). [Regulile și testele](#15-regulile-din-joc) sunt scrise. Ecranul nu e început.
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md). Vine după [sistemul moștenit](fde-inherited-system.md).
 - **Cine a contribuit:** două runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit planurile, regulile din cod, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners), [OpenTTD](https://github.com/OpenTTD/OpenTTD) și [Unknown Horizons](https://github.com/unknown-horizons/unknown-horizons).
 
@@ -179,7 +179,7 @@ Un wireframe de 12 minute: o firmă, opt plăți, trei dovezi, două hotărâri 
 
 - [ ] **Autorul joacă** măcar construcția și Summit. Poate schimba planul ăsta cu totul.
 - [x] **F8a. Wireframe jucabil,** în artefactul comun. Ce a rămas slab e notat în [document](../design/wireframe-fde-on-whose-word.md).
-- [ ] **F8b. Regulile și testele:** `sim/keystone.ts`.
+- [x] **F8b. Regulile și testele:** `sim/keystone.ts` și `sim/keystone.test.ts`. [Cifrele](#15-regulile-din-joc).
 - [ ] **F8c. Ecranul, salvarea, două limbi,** la `#/keystone`.
 
 **Ce trebuie să dovedească testele:** două firme cu plăți care arată la fel cer hotărâri diferite; tot ce hotărăște se poate vedea înainte de lansare; o plată fără dovadă nu poate fi răscumpărată cu minute câștigate; aceeași cerere a agentului dă alt rezultat doar din cauza regulii; nicio ordine fixă de cercetat nu e cea mai bună peste tot; precauția rămâne sigură peste tot, dar nu e cea mai bună în mai mult de o treime din firme; fiecare fel de a lucra cu agentul e undeva cel mai bun; niciun text nu spune că o dovadă e nesigură înainte să i se deschidă istoricul.
@@ -195,3 +195,59 @@ Un wireframe de 12 minute: o firmă, opt plăți, trei dovezi, două hotărâri 
 | Memoria otrăvită de luna trecută | Scoasă din prima versiune |
 | O pagubă care costă bani | O limită: fără dovadă nu se lansează |
 | Legi o acțiune de dovada ei | Deschizi cererea agentului și hotărăști ce verifică singur programul de plăți |
+
+## 15. Regulile din joc
+
+`sim/keystone.ts`, scrise pe 31 decembrie 2026. Unde diferă de secțiunile de mai sus, asta e varianta bună.
+
+**600 de firme**, fiecare cu 40 de plăți. Ce se schimbă:
+
+| Faptul | Valori | Se vede |
+|---|---|---|
+| Unde începe nota de primire | scanarea depozitului; scrisă de mână de oamenii firmei; emailul furnizorului, deși se scanează; emailul, și există doar bonul; depozitul scanează, șantierele nu | doar dacă urmezi o plată |
+| De unde e numărul la care s-a sunat | contract; email; **unul din patru** din email | doar dacă urmezi plata aceea |
+| Conturi schimbate, diferențe de preț, plăți oprite de Joyce, reduceri pentru plata în aceeași zi, câte facturi vin | puține sau multe | gratuit, în listă |
+| Lasă Joyce diferențele mici să treacă? | da sau nu | gratuit, din ce a plătit luna trecută |
+
+**Ce s-a schimbat după wireframe:**
+
+- **Cercetatul costă.** O plată urmată până la capăt: jumătate de oră. Depozitul: o oră. Ai 12 ore, nu 14, deci nu le poți deschide pe toate.
+- **O plată nu spune tot.** Marfa merge la depozit sau direct pe șantier, iar notele pot începe în locuri diferite.
+- **Așteptarea costă.** Banca ia plățile o dată pe zi, la prânz. Ce așteaptă un om pierde reducerea. O factură care nu trebuia plătită nu pierde nimic.
+- **Joyce are un rost.** Își amintește o înțelegere de fiecare dată când vede numele, oricare ar fi motivul. Lista ei câștigă și cu ore nelimitate.
+- **Conturile schimbate** au și o cale ieftină: Joyce caută numărul vechi în dosar. O oră de construit, dar un sfert de oră de fiecare dată.
+- Suma cerută și suma plătită se numără separat.
+
+| Cum joci | Din câștigul posibil | Oprit de Curtis |
+|---|---:|---:|
+| Urmezi 2–5 plăți, apoi alegi perfect | 98% | 0 din 600 |
+| Cineva nou: aceleași plăți, concluzii simple, fără să compare prețuri | 90% | 0 |
+| Un om apasă la fiecare plată | 83% | 0 |
+| Joyce nu primește niciodată lista | 83% | 0 |
+| Urmezi o singură plată | 84% | 130 |
+| Verifici doar telefonul | 77% | 198 |
+| Te îndoiești de orice | 66% | 0 |
+| Verifici doar marfa | 50% | 355 |
+| Crezi bifele | 41% | 432 |
+| Cea mai bună regulă fixă | 32% | 360 |
+
+Un om apasă în 362 de firme, serviciul plătește singur în 181, dosarul rămâne în 57. Nicio regulă nu e cea mai bună în mai mult de 57.
+
+**Prudența** e sigură peste tot și cea mai bună în cel mult o treime din firmele unde se poate câștiga ceva. În wireframe lua 77%; o regulă fixă lua 76%.
+
+**Ce a prins Codex în reguli:**
+
+| Ce a spus | Ce am făcut |
+|---|---|
+| O plată oprită pe bună dreptate pierdea reducerea | Reparat, cu test |
+| Joyce verifica un bon care poate nu există | Fiecare livrare are un bon semnat; scanarea vine în plus. E scris în reguli |
+| De ce ar fi bună o notă scrisă de agent? | Programele notează singure cine a scris ce, iar agentul nu poate schimba jurnalul. Ecranul trebuie să spună asta |
+| După construcție, o plată trădează de unde vin notele | Rămâne, dinadins: e livrarea cu bucăți lipsă, iar un FDE atent ar observa-o. Testul arată că e singura |
+| Jucătorul de 98% știe toate prețurile | Adevărat. De aceea măsor și pe cineva nou |
+| Orice atingere de om pierde reducerea | Explicația e plata de la prânz. Rămâne o simplificare |
+
+**Ce rămâne slab:**
+
+- Cine urmează o singură plată ia 84%, deși e oprit în 130 de firme.
+- Toate cifrele presupun un jucător care își amintește ce a citit. Măsoară regulile, nu jucătorul.
+- În prima firmă totul începe în email. Dacă jucătorul se oprește acolo, rămâne cu „nu crede nimic”. A doua firmă îl contrazice, deci ecranul trebuie să-l ducă la ea.
