@@ -212,7 +212,7 @@ Două lucruri intră de acum, fiindcă mai târziu ar costa mult: previziunile s
 - [ ] **F2. Construcția:** agenți, integrare, drepturi, verificarea schimbărilor. Are [planul ei](fde-construction.md), un [wireframe](../design/wireframe-fde-construction.md) de jucat, [regulile](fde-construction.md#14-ce-a-ieșit-din-reguli) și [ecranul](fde-construction.md#15-ecranul), la `#/construction`. Se bifează după ce o joci.
 - [ ] **F3. Pilotul în lucru real:** folosire, escaladare, predare. Are [planul lui](fde-pilot.md) și un [wireframe](../design/wireframe-fde-pilot.md) de jucat. [Regulile](fde-pilot.md#13-ce-a-ieșit-din-reguli) și [ecranul](fde-pilot.md#14-ecranul) sunt construite și se joacă la `#/pilot`. Autorul nu l-a jucat încă.
 - [ ] **F4. Al doilea client**, care moștenește piesele, obligațiile și reputația de la primul. Are [planul lui](fde-second-client.md) și un [wireframe](../design/wireframe-fde-second-client.md) de jucat. E construit și se joacă la `#/brightwater`; autorul nu l-a jucat încă.
-- [ ] **F5. Prima oră:** un client necunoscut, fără Ruth, la care afli singur unde se pierde timpul. Are [planul ei](fde-first-hour.md); nimic nu e construit. Se începe după ce autorul joacă primele patru.
+- [ ] **F5. Prima oră:** un client necunoscut, fără Ruth, la care afli singur unde se pierde timpul. Are [planul ei](fde-first-hour.md) și un [wireframe](../design/wireframe-fde-first-hour.md); în joc nimic nu e construit. Se începe după ce autorul joacă primele patru.
 - [ ] **F6. Cariera fără sfârșit**, doar dacă toate acestea țin.
 
 ### Mai târziu

@@ -1,7 +1,7 @@
 # F5, prima oră: unde se pierde de fapt timpul?
 
 - **Data:** 30 decembrie 2026
-- **Stare:** plan. Nimic nu e construit. Un [calcul de probă](#9-ce-am-verificat) refăcut după reparații, arată că ideea ține, și cu alte cifre. Ce nu poate arăta: dacă schița e plăcută de făcut.
+- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-first-hour.md) pe care autorul nu l-a jucat. În joc nu e construit nimic. Un [calcul de probă](#9-ce-am-verificat), refăcut după reparații, arată că ideea ține, și cu alte cifre. Ce nu poate arăta: dacă schița e plăcută de făcut.
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md), pasul F5. Vine după [Brightwater](fde-second-client.md) (`#/brightwater`).
 - **Cine a contribuit:** două runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit planurile, regulile din cod, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners) și [OpenTTD](https://github.com/OpenTTD/OpenTTD).
 
@@ -48,10 +48,10 @@ Urmărești o comandă de ieri:
 | 09:12 | Clientul cere oferta |
 | 09:19 | Greg a terminat-o |
 | 11:20 | Clientul comandă în altă parte |
-| 14:40 | Producția confirmă că are mașină liberă |
-| 14:43 | Oferta pleacă |
+| 11:30 | Producția confirmă că are mașină liberă |
+| 11:30 | Oferta pleacă |
 
-Pui în locul lui Greg un asistent care scrie oferta în treizeci de secunde și reiei ziua de ieri. **Oferta pleacă tot la 14:43.**
+Pui în locul lui Greg un asistent care scrie oferta în treizeci de secunde și reiei ziua de ieri. **Oferta pleacă tot la 11:30**, cu zece minute prea târziu.
 
 Paula: „Atunci pe ce să dau banii?”
 
@@ -201,7 +201,7 @@ Un wireframe de 10–12 minute: o situație, vreo opt cereri, schița, trei oame
 
 - [ ] **F5a. Autorul joacă Northline, construcția, pilotul și Brightwater,** iar eu repar ce nu merge. Poate schimba planul ăsta cu totul.
 - [ ] **F5b. Calculul refăcut.** Făcut, se bifează de autor. Cele trei slăbiciuni sunt reparate: [cifrele](#9-ce-am-verificat).
-- [ ] **F5c. Wireframe jucabil,** în artefactul comun.
+- [ ] **F5c. Wireframe jucabil,** în artefactul comun. [Făcut](../design/wireframe-fde-first-hour.md), autorul nu l-a jucat încă.
 - [ ] **F5d. Regulile și testele.**
 - [ ] **F5e. Ecranul, salvarea, două limbi.**
 
