@@ -1,7 +1,7 @@
 # F8, pe cuvântul cui?
 
 - **Data:** 30 decembrie 2026
-- **Stare:** plan. Nimic construit.
+- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-on-whose-word.md). Regulile și ecranul nu sunt începute.
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md). Vine după [sistemul moștenit](fde-inherited-system.md).
 - **Cine a contribuit:** două runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit planurile, regulile din cod, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners), [OpenTTD](https://github.com/OpenTTD/OpenTTD) și [Unknown Horizons](https://github.com/unknown-horizons/unknown-horizons).
 
@@ -178,7 +178,7 @@ Un wireframe de 12 minute: o firmă, opt plăți, trei dovezi, două hotărâri 
 ## 13. Ordinea
 
 - [ ] **Autorul joacă** măcar construcția și Summit. Poate schimba planul ăsta cu totul.
-- [ ] **F8a. Wireframe jucabil,** în artefactul comun.
+- [x] **F8a. Wireframe jucabil,** în artefactul comun. Ce a rămas slab e notat în [document](../design/wireframe-fde-on-whose-word.md).
 - [ ] **F8b. Regulile și testele:** `sim/keystone.ts`.
 - [ ] **F8c. Ecranul, salvarea, două limbi,** la `#/keystone`.
 
