@@ -1,7 +1,7 @@
 # F7, sistemul moștenit: ce face, de fapt?
 
 - **Data:** 30 decembrie 2026
-- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-inherited-system.md). Regulile și testele sunt în joc, fără ecran: [cum au ieșit](#15-regulile-din-joc). Unde diferă de secțiunile 5–9, contează secțiunea 15.
+- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-inherited-system.md). E construit tot, la `#/summit`: [regulile](#15-regulile-din-joc) și [ecranul](#16-ecranul-din-joc). Autorul nu l-a jucat încă. Unde diferă de secțiunile 5–9, contează secțiunea 15.
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md), pasul F7. Era în lista „Mai târziu” și aștepta construcția (F2), care există acum.
 - **Cine a contribuit:** două runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit planurile, regulile din cod, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners), [OpenTTD](https://github.com/OpenTTD/OpenTTD) și [Unknown Horizons](https://github.com/unknown-horizons/unknown-horizons).
 
@@ -173,7 +173,7 @@ Un wireframe de 12 minute: un sistem, opt cereri, un cititor din afară, trei ho
 - [x] **F7a. Calculul refăcut,** cu orele și cu verificatorul nou. Precauția câștiga, deci planul s-a schimbat: [cifrele](#9-ce-am-verificat).
 - [x] **F7b. Wireframe jucabil,** în artefactul comun. Verificatorul și împărțirea muncii s-au schimbat acolo: [ce și de ce](../design/wireframe-fde-inherited-system.md#ce-a-schimbat-codex).
 - [x] **F7c. Regulile și testele:** `sim/summit.ts` și `sim/summit.test.ts`. [Cifrele](#15-regulile-din-joc).
-- [ ] **F7d. Ecranul, salvarea, două limbi.**
+- [x] **F7d. Ecranul, salvarea, două limbi:** `ui/summit/`, `levels/summit.ts`, `game/summit.ts`. [Cum arată](#16-ecranul-din-joc).
 
 **Ce trebuie să dovedească testele:** niciun obicei nu câștigă în mai mult de o treime din situații; cine nu caută cititori ajunge uneori la varianta cu cele mai bune cifre, dar care nu poate fi lansată; orice pagubă se putea vedea înainte; fiecare fel de a împărți munca e undeva cel mai bun sau e scos.
 
@@ -224,3 +224,18 @@ Un wireframe de 12 minute: un sistem, opt cereri, un cititor din afară, trei ho
 - Cine păstrează tot ce scrie în jurnal ia 86%, cu puțin sub cine încearcă pe rând. Vizita ajută, dar nu decide partida.
 - Cu 20% mai multe greșeli decât azi e limita pe care o acceptă Karen. E o alegere a jocului, nu un calcul statistic.
 - Calculul nu spune dacă e plăcut. Asta află doar autorul, jucând.
+
+## 16. Ecranul din joc
+
+Patru pagini, în ordinea asta: **O cerere**, **Versiunea ta**, **Cine îl citește**, **Recomandarea ta**. „Cine îl citește” stă după versiune, ca ordinea butoanelor să nu dea răspunsul.
+
+- **O cerere.** Alegi un lucru (decizia, suma sau un câmp) și se aprind părțile care îl ating. Apeși pe o parte și citești ce a primit și ce a spus. Sub ele stă ce e în afara sistemului; cine citește un câmp apare abia după log.
+- **Versiunea ta.** Cele 40 de cereri sunt pătrate care se pot apăsa. Roșu e greșit, albastru era greșit și s-a îndreptat. Tabelul nu spune niciodată că un câmp îi trebuie cuiva, doar câte câmpuri se scriu.
+- **Cine îl citește.** Log-ul e gratuit și dă un nume. Vizita costă 2 ore și arată doar ce fac mâinile omului.
+- **Finalul.** Trei rezultate alături, care nu se adună: factura și așteptarea, deciziile, munca altora. Apoi prima lună, și ce făcea sistemul fără să fi spus cineva.
+
+Orele sunt puține intenționat: cu amândouă vizitele rămân 10, iar cea mai bună versiune din primul sistem cere 12. Log-ul spune pe cine merită să vizitezi.
+
+Salvarea ține pașii și planșeta, sub cheia `agentopolis-summit`. Ușa din oraș apare după Redwood, iar finalul de la Redwood trimite aici, apoi de aici la carieră.
+
+Jucat prin clicuri, de la început la sfârșit, la 1440, 1280, 768 și 375 px, în amândouă limbile. Nu l-a jucat încă un om.

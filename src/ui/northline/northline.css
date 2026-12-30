@@ -886,6 +886,220 @@
   min-width: 420px;
 }
 
+/* Summit Home Warranty */
+.sm-trace {
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+}
+.sm-build {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+}
+.sm-flow {
+  display: flex;
+  align-items: stretch;
+}
+.sm-col {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+.sm-arrow {
+  position: relative;
+  flex: 0 0 16px;
+  align-self: center;
+  height: 2px;
+  background: var(--rim);
+}
+.sm-arrow::after {
+  position: absolute;
+  top: -4px;
+  right: 0;
+  border: 5px solid transparent;
+  border-right: 0;
+  border-left-color: var(--rim);
+  content: '';
+}
+.sm-tile {
+  min-height: 112px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  border: 1px solid #a9abb1;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--night);
+  font-size: 14px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-align: left;
+  transition: border-color 0.15s;
+}
+button.sm-tile:hover {
+  border-color: var(--cobalt);
+}
+.sm-tile b {
+  font-weight: 600;
+}
+.sm-tile small {
+  color: var(--soft);
+  font-size: 14px;
+}
+.sm-tile em {
+  margin-top: auto;
+  padding-top: 4px;
+  color: var(--cobalt);
+  font-style: normal;
+  font-weight: 600;
+}
+.sm-tile.sm-on {
+  border-color: var(--cobalt);
+  background: #eaeefc;
+  box-shadow: inset 0 0 0 1px var(--cobalt);
+}
+.sm-tile[aria-pressed='true'] {
+  outline: 2px solid var(--night);
+  outline-offset: 2px;
+}
+.sm-tile.sm-gone {
+  border-color: #b42318;
+  background: #fdf1ef;
+}
+.sm-tile.sm-gone em {
+  color: #b42318;
+}
+.sm-out {
+  max-width: 300px;
+}
+.sm-out .sm-tile {
+  min-height: 0;
+  border-style: dashed;
+  box-shadow: none;
+}
+.nl-zone.sm-told {
+  align-items: stretch;
+}
+.sm-papers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sm-papers li {
+  padding: 3px 10px;
+  border: 1px solid var(--rim);
+  border-radius: 4px;
+  background: #fff;
+  font-size: 14px;
+}
+.sm-saw {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sm-saw li {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.sm-squares {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 4px;
+}
+.sm-squares button {
+  height: 44px;
+  border-radius: 6px;
+  background: #e3e3de;
+  color: var(--night);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.sm-squares .sm-bad {
+  background: #b42318;
+  color: #fff;
+}
+.sm-squares .sm-better {
+  background: var(--cobalt);
+  color: #fff;
+}
+.sm-squares button[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--night);
+}
+.sm-three {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+}
+.sm-three > section {
+  border-top: 4px solid var(--night);
+}
+.sm-three > .sm-broken {
+  border-top-color: #b42318;
+}
+.nl .sm-num {
+  font: 600 34px/1.1 var(--head);
+  font-variant-numeric: tabular-nums;
+}
+.nl .sm-head {
+  font: 600 40px/1.1 var(--head);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sm-flow .sm-on {
+    animation: sm-lit 0.45s ease-out backwards;
+  }
+  .sm-squares button {
+    animation: sm-land 0.3s ease-out backwards;
+  }
+}
+@keyframes sm-lit {
+  from {
+    background: #fff;
+    box-shadow: 0 0 0 6px rgb(18 64 224 / 0.3);
+  }
+}
+@keyframes sm-land {
+  from {
+    translate: 0 -8px;
+  }
+}
+@media (max-width: 1100px) {
+  .sm-trace,
+  .sm-build {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sm-trace .nl-list ul {
+    max-height: 230px;
+  }
+}
+@media (max-width: 800px) {
+  /* Both columns of numbers must be in sight on a phone. */
+  .sm-build .rw-table table {
+    min-width: 0;
+  }
+  .sm-flow {
+    flex-direction: column;
+  }
+  .sm-arrow {
+    flex-basis: 14px;
+    width: 2px;
+    height: 14px;
+  }
+  .sm-arrow::after {
+    top: 6px;
+    right: -4px;
+    border: 5px solid transparent;
+    border-bottom: 0;
+    border-top-color: var(--rim);
+  }
+  .sm-tile {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+
 @media (max-width: 1080px) {
   .nl-requests {
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);

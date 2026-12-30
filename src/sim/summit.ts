@@ -284,7 +284,7 @@ const hoursOf = (pieces: readonly Piece[]) => pieces.reduce((sum, one) => sum + 
 export const missing = ({ built }: Pick<Work, 'built'>, version: Version) => piecesOf(tidy(version)).filter((one) => !built.includes(one));
 export const priceOf = (work: Pick<Work, 'built'>, version: Version) => hoursOf(missing(work, version));
 export const hoursLeft = ({ spent }: Work) => HOURS - spent;
-const sameVersion = (a: Version, b: Version) => JSON.stringify(tidy(a)) === JSON.stringify(tidy(b));
+export const sameVersion = (a: Version, b: Version) => JSON.stringify(tidy(a)) === JSON.stringify(tidy(b));
 
 export type Refusal = 'over' | 'done' | 'unknown' | 'log' | 'time' | 'guess';
 export function refusalOf(work: Work, step: Step): Refusal | null {
@@ -426,7 +426,7 @@ export function visible(client: Client, work: Work) {
   const { outcomes: _, ...counts } = now;
   const { outcomes: __, ...countsBefore } = before;
   return {
-    hours: hoursLeft(work), version, claims, now: counts, before: countsBefore, same: claims.filter((one) => one.same).length,
+    hours: hoursLeft(work), version, patience: situation.patience, claims, now: counts, before: countsBefore, same: claims.filter((one) => one.same).length,
     /** Who opens which field, and never why. */
     log: log ? read.map((field) => ({ field, who: READER[field] })) : null,
     visits: PEOPLE.map((who) => ({

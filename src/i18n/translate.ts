@@ -66,7 +66,7 @@ const lowerFirst = (text: string) => (/^\p{Lu}{2}/u.test(text) ? text : text.sli
 const upperFirst = (text: string) => text.slice(0, 1).toUpperCase() + text.slice(1);
 
 /** 1,040 is written 1.040, 69.8% is written 69,8%, and $80 is written 80 $. */
-const formatNumbers = (text: string) => text.replace(/\$(\d[\d.,]*)/g, '$1 $$').replace(/\d{1,3}(?:,\d{3})+(?!\d)|\d+\.\d+/g, (number) => number.replace(/[.,]/g, (sign) => (sign === ',' ? '.' : ',')));
+const formatNumbers = (text: string) => text.replace(/\$(\d(?:[\d.,]*\d)?)/g, '$1 $$').replace(/\d{1,3}(?:,\d{3})+(?!\d)|\d+\.\d+/g, (number) => number.replace(/[.,]/g, (sign) => (sign === ',' ? '.' : ',')));
 
 /** One credit, two credits. Romanian adds "de" from 20 on: "20 de credite", but "101 credite". */
 function counted(number: string, forms: string): string {

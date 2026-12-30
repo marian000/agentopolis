@@ -1,6 +1,8 @@
 import { beforeAll, afterAll, describe, expect, it } from 'vitest';
 import { buildingInfo } from '../levels/buildings';
 import { contracts } from '../levels/contracts';
+import * as warranty from '../levels/summit';
+import * as summit from '../sim/summit';
 import { moneyFor, type WeekPlan } from '../game/week';
 import { CONTRACTS } from '../levels/contracts/contract';
 import { clientSays, seasonStory } from '../levels/contracts/story';
@@ -80,6 +82,11 @@ const told = ({ title, text }: { readonly title: string; readonly text: string }
 const unknown = (texts: Iterable<string>) => [...new Set(texts)].filter((text) => !find(text).known);
 
 describe('Romanian', () => {
+  it('keeps the full stop behind an amount of money', () => {
+    expect(find('Pays $240.').text).toBe('Plătește 240 $.');
+    expect(find('Pays $1,240').text).toBe('Plătește 1.240 $');
+  });
+
   it('has every text of the game', () => {
     const missing = [...allTexts('src')].flatMap(([file, texts]) =>
       CODE.test(file) ? [] : unknown(texts.filter((text) => !PIECES.test(text)).map((text) => text.replace(/\{\d+\}/g, '7'))).map((text) => `${file}: ${text}`));
@@ -567,6 +574,39 @@ describe('texts put together by the code', () => {
     for (const idea of shop.IDEAS) add(print.priceText(idea));
     expect(unknown(texts)).toEqual([]);
     expect([...texts].filter((text) => /undefined|NaN|\d\.\d{2}/.test(text))).toEqual([]);
+  });
+
+  it('knows every claim, version and first month at Summit Home Warranty', () => {
+    const texts = new Set<string>();
+    const add = (...some: readonly (string | null | undefined)[]) => some.forEach((text) => text && texts.add(text));
+    for (let run = 0; run < summit.RUNS; run += 5) {
+      const client = summit.clientOf(run);
+      for (const version of [summit.TODAY, ...summit.everyVersion.filter((_, i) => i % 7 === run % 7)]) {
+        const work = summit.play([{ do: 'log' }, { do: 'visit', who: 'linda' }, ...Array.from({ length: summit.CLAIMS }, (_, id) => ({ do: 'open', id }) as const), { do: 'build', version }]);
+        const seen = summit.visible(client, work);
+        add(warranty.sameText(seen.same), ...warranty.versionText(work.version));
+        for (const { id, open: claim } of seen.claims) {
+          const { what, say, amount } = warranty.customerOf(run, id);
+          add(what, say, warranty.reasonText(claim!.claim), warranty.cutText(claim!.pages));
+          for (const outcome of [claim!.now, claim!.before]) {
+            add(warranty.decisionText(claim!.claim, amount, outcome.wrong), outcome.wrong && warranty.wrongText[outcome.wrong]);
+            for (const { part } of outcome.stops) add(warranty.saidText(part, claim!, outcome, amount));
+          }
+        }
+        for (const share of summit.SHARES) for (const back of summit.BACK) for (const looked of [true, false]) {
+          const end = summit.endOf(client, summit.apply(looked ? work : { ...work, log: false, visits: [] }, { do: 'release', share, back, guess: 70 }))!;
+          expect(warranty.lessonsOf(end, work.version).length, `${run}`).toBeGreaterThan(0);
+          add(warranty.headText(end, work.version), warranty.karenEnds(end, work.version), ...warranty.monthRows(end, work.version).flat(), warranty.gapsText(end), ...warranty.lessonsOf(end, work.version), ...warranty.decidingOf(end));
+        }
+      }
+    }
+    for (const field of summit.FIELDS) for (const hands of ['uses', 'passes'] as const) add(warranty.handsText(field, hands));
+    for (const info of warranty.INFOS) for (const part of Object.keys(warranty.partInfo) as warranty.Tile[]) for (const folder of [true, false]) add(warranty.touchText(part, info, folder, summit.FIELDS));
+    add(warranty.saidText('lookup', { claim: {} } as never, {} as never, 0));
+    for (const one of ['over', 'done', 'unknown', 'log', 'time', 'guess'] as const) for (const doing of ['build', 'open'] as const) add(warranty.refusalText(one, doing));
+    for (const all of [...Object.values(warranty.howInfo), ...Object.values(warranty.checkInfo), warranty.routeInfo]) add(`${all[1]} Already built.`, `${all[1]} 4 h`);
+    expect(unknown(texts)).toEqual([]);
+    expect([...texts].filter((text) => /undefined|NaN|\d\.\d{3}/.test(text))).toEqual([]);
   });
 
   it('knows every paper, report and offer of the career', () => {
