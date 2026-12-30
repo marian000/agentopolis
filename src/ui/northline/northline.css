@@ -662,6 +662,39 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Brightwater */
+.nl .nl-papers {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+}
+.nl-paper {
+  align-content: start;
+}
+.nl-paper .nl-zone {
+  font-size: 15px;
+}
+.nl-tests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  font-size: 14px;
+}
+.nl-tests li {
+  padding: 1px 8px;
+  border: 1px solid var(--rim);
+  border-radius: 4px;
+}
+.nl-tests .nl-yes {
+  border-color: var(--cobalt);
+  color: var(--cobalt);
+}
+.nl-tests .nl-no {
+  border-color: #b42318;
+  color: #b42318;
+}
+.nl-tests .nl-unknown {
+  border-style: dashed;
+}
+
 @media (max-width: 1080px) {
   .nl-requests {
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);

@@ -179,4 +179,20 @@ export const same: readonly string[] = [
   'Joel Grant', '58 Union Boulevard', 'Nadia Petrov', '120 Science Park', 'Carl Jensen', '110 Union Boulevard', 'Beth Osei', '27 Garden Lane',
   'Luis Romero', '64 Vine Street', 'Fay Morgan', '8 Lens Court', 'Paul Adler', '45 Bridge Street', 'Rita Chung', '300 Paper Mill Road',
   'Sam Whitaker', '11 Lake Road', 'Yusuf Demir', '19 Weaver Street', 'Grace Lowe', '6 Pharmacy Row', 'Victor Hale', '83 Motor Mile',
+
+  // Brightwater
+  'Brightwater Residential',
+  'Linden Court',
+  'Linden Place',
+  'Linden Court {c0}',
+  'Linden Place {c0}',
+  'Rosa Klein',
+  'Tom Reyes',
+  'Ines Holt',
+  'Dana Wolfe',
+  'Ed Marsh',
+  'Lena Brooks',
+  'Omar Diaz',
+  'Joan',
+  'Karen',
 ];

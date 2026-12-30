@@ -525,7 +525,7 @@ export const compare = (a: Ending, b: Ending) => {
 export type Assumed = Count | 'answers' | 'luis' | 'register' | 'later';
 /** What an estimate takes for granted, because nobody has looked at it. */
 export function assumedIn(client: Client, work: Work): readonly Assumed[] {
-  const open = known.some((one) => !settled(client, work, one) && ['answer', 'file'].includes(answerOf(client.situation, work.plan.rule, one).why));
+  const open = known.some((one) => !settled(client, work, one) && ['answer', 'file'].includes(answerOf(triedIn(client, work), work.plan.rule, one).why));
   return [...COUNTS.filter((one) => !work.counts.includes(one)), ...(open ? ['answers' as const] : []), ...(work.sat ? [] : ['luis' as const]),
     ...(work.plan.rule.empty === 'register' && !work.compared ? ['register' as const] : []), 'later'];
 }

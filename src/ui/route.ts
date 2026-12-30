@@ -29,6 +29,7 @@ export type Route =
   | '#/northline'
   | '#/construction'
   | '#/pilot'
+  | '#/brightwater'
   | '#/trace'
   | '#/city'
   | '#/codex';

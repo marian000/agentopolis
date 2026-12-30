@@ -53,6 +53,8 @@ import * as building from '../levels/construction';
 import * as site from '../sim/construction';
 import * as handover from '../levels/pilot';
 import * as pilots from '../sim/pilot';
+import * as folder from '../levels/brightwater';
+import * as homes from '../sim/brightwater';
 import * as rollout from '../levels/rollout';
 import { afterSigning, everyEarly, everyLate, forecast as rolloutForecast, KINDS as SHOP_KINDS, NOTHING_LATER, play as playRollout, quarterOf, resultOf as resultOfRollout, sizesOf, type Step as RolloutStep } from '../sim/rollout';
 import { allTexts } from './extract';
@@ -492,6 +494,48 @@ describe('texts put together by the code', () => {
         add(handover.markSays(end, scale), handover.deniseSays(end, scale), ...handover.lessonsOf(end, work, pilot), ...handover.paidIn(end).map(({ name }) => name));
       }
     }
+    expect(unknown(texts)).toEqual([]);
+    expect([...texts].filter((text) => /undefined|NaN|\d\.\d{2}/.test(text))).toEqual([]);
+  });
+
+  it('knows every answer, count and ending at Brightwater', () => {
+    const texts = new Set<string>();
+    const add = (...some: readonly (string | null)[]) => some.forEach((text) => text && texts.add(text));
+    const openings = ['call', 'paid', 'no'] as const;
+    for (let run = 0; run < 512; run++) {
+      const at = <T,>(list: readonly T[], shift: number) => list[Math.floor(run / shift) % list.length]!;
+      const own = homes.clientOf(run, { opening: at(openings, 1) });
+      const piece = at(homes.PIECES, 1);
+      const client = { ...own, room: 500, piece, doubles: run % 2 === 1 && piece !== 'replies', word: { saves: run % 3 === 0, alone: run % 5 === 0 }, offer: 5 };
+      add(...folder.markSays(client.word));
+      let work = homes.startWork(client);
+      const act = (...steps: readonly homes.Step[]) => {
+        for (const step of steps) {
+          work = homes.apply(client, work, step);
+          const seen = homes.visible(client, work);
+          for (const page of ['look', 'find', 'rule', 'visit', 'tell'] as const) add(folder.ruthAsks(seen, work, page));
+          for (const { what, count } of seen.counts) if (count !== null) add(folder.countedText(what, count));
+          for (const { answer, asked } of seen.messages) {
+            add(folder.whyText(answer), folder.saysText(answer), ...answer.found.map((one) => folder.fateOf(one, answer, work.plan.rule)));
+            for (const { paper, holds } of asked) add(folder.joanSays(holds, paper), ...(holds === 'decides' ? (['landlord', 'tenant', null] as const).map((payer) => folder.besideText(answer, paper, payer)) : []));
+          }
+          if (seen.register) add(folder.registerText(seen.register.late));
+          if (seen.luis) add(folder.luisText(seen.luis.minutes), folder.graveText(seen.luis.grave));
+        }
+      };
+      const rule: homes.Rule = { home: at(homes.HOMES, 1), date: run % 2 === 0, signed: run % 4 < 2, gone: run % 8 < 4, hand: run % 16 < 8, empty: at(homes.EMPTIES, 3), meaning: client.opening === 'no' || run % 5 < 2, clause: run % 7 < 3, answers: run % 9 ? 'program' : 'file' };
+      if (run % 3) act({ do: 'open', id: homes.papers[run % homes.papers.length]!.id }, ...homes.known.slice(0, 4).flatMap(({ id }) => [{ do: 'ask', id, paper: homes.papers[run % homes.papers.length]!.id } as const, { do: 'ask', id, paper: null } as const]), ...homes.COUNTS.map((what) => ({ do: 'count', what }) as const), { do: 'compare' }, { do: 'sit' });
+      if (client.opening === 'paid') act(...homes.COUNTS.map((what) => ({ do: 'count', what }) as const));
+      act({ do: 'plan', plan: { rule, visit: at(homes.VISITS, 4) } }, { do: 'support', what: at(homes.SUPPORTS, 2) });
+      const refused = homes.refusedBy(client, work);
+      act({ do: 'tell', show: refused[run % Math.max(1, refused.length)] ?? null, guess: { value: 20, sure: 70 } });
+      const end = homes.endOf(client, work)!;
+      add(folder.karenSays(end.net), folder.joanEnds(end, work), folder.shownText(end.shown), ...folder.lessonsOf(end, work, client), ...folder.lostIn(end).map(({ name }) => name));
+      for (const one of homes.messages) add(folder.sentText(one, work.plan.visit, client.piece));
+    }
+    // A note and its hours, as the buttons show them.
+    for (const { any, use, joan } of [{ ...folder.ruleInfo.home, ...folder.ruleInfo.empty }]) for (const [, note] of [any, use, joan]) add(`${note} 2 h`, `${note} 4 h back`);
+    for (const [, note] of [...Object.values(folder.visitInfo), ...Object.values(folder.supportInfo)]) add(`${note} 3 h`, `${note} 3 h back`);
     expect(unknown(texts)).toEqual([]);
     expect([...texts].filter((text) => /undefined|NaN|\d\.\d{2}/.test(text))).toEqual([]);
   });

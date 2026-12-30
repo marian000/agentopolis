@@ -1,9 +1,9 @@
 # F4, al doilea client: care document hotărăște aici?
 
 - **Data:** 30 decembrie 2026
-- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-second-client.md). [Regulile și testele](#14-ce-a-ieșit-din-reguli) sunt scrise, ecranul nu. Autorul a cerut regulile înainte să joace Northline, construcția și pilotul; [întrebările](#12-ce-aștept-de-la-autor) rămân deschise.
+- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-second-client.md). [Regulile și testele](#14-ce-a-ieșit-din-reguli) și [ecranul](#15-ecranul) sunt construite, la `#/brightwater`. Autorul nu l-a jucat încă. A cerut construcția înainte să joace Northline, construcția și pilotul; [întrebările](#12-ce-aștept-de-la-autor) rămân deschise.
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md), pasul F4. Vine după [pilot](fde-pilot.md) (`#/pilot`).
-- **Cine a contribuit:** trei runde cu Codex (`gpt-6.3-astra`), doar pe idei: două pe plan, una pe reguli. A primit codul, planurile, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners) (căutare, RAG, baze de date vectoriale), [studiul ZenML](https://www.zenml.io/llmops-database/forward-deployed-engineering-for-enterprise-llm-adoption.md) și [ghidul de pe DEV](https://dev.to/truongpx396/the-forward-deployed-engineer-playbook-23d9).
+- **Cine a contribuit:** patru runde cu Codex (`gpt-6.3-astra`), doar pe idei: două pe plan, una pe reguli, una pe ecran. A primit codul, planurile, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners) (căutare, RAG, baze de date vectoriale), [studiul ZenML](https://www.zenml.io/llmops-database/forward-deployed-engineering-for-enterprise-llm-adoption.md) și [ghidul de pe DEV](https://dev.to/truongpx396/the-forward-deployed-engineer-playbook-23d9).
 
 Firmele, documentele, clauzele și cifrele sunt inventate pentru joc. Jocul nu învață pe nimeni dreptul locuințelor, iar ecranul spune asta.
 
@@ -215,7 +215,7 @@ Dacă la 5 răspunsul e „să folosesc în altă parte ce am construit”, F4 m
 - [ ] **F4a. Notele autorului** după cele trei părți, și ce repar în ele.
 - [ ] **F4b. Wireframe jucabil, 12 minute,** în artefactul comun. [Făcut](../design/wireframe-fde-second-client.md), autorul nu l-a jucat încă.
 - [ ] **F4c. Regulile și testele,** cu piesa moștenită și cele trei deschideri. Scrise: [ce a ieșit](#14-ce-a-ieșit-din-reguli).
-- [ ] **F4d. Ecranul, salvarea, două limbi.**
+- [ ] **F4d. Ecranul, salvarea, două limbi.** [Construite](#15-ecranul), la `#/brightwater`; se bifează după ce joci.
 
 **Nu intră:** firma de salarizare, angajări, drept real, comparații între produse de baze de date vectoriale, un al treilea client.
 
@@ -282,3 +282,35 @@ Ai 22 de ore după o discuție, 24 după o analiză plătită și 18 după un re
 - După ce ai construit la Northline doar răspunsuri, cel mai bun plan ajunge uneori la numai 1,8 ore pe săptămână.
 - Documentele și mesajele sunt aceleași în fiecare partidă. Se schimbă doar ce e adevărat despre ele și cât de des vin.
 - Dacă pare inginerie sau citit de contracte poate spune doar cine joacă.
+
+## 15. Ecranul
+
+Se joacă la `#/brightwater`. Ușa apare pe ecranul orașului după ce termini pilotul, iar finalul pilotului are o legătură care duce mai departe ce ai construit. Fără un pilot terminat primești un exemplu, iar ecranul o spune.
+
+| Pagina | Ce faci |
+|---|---|
+| Mesaje | Citești 12 mesaje, vezi ce răspunde programul și din ce hârtie, deschizi hârtiile, o întrebi pe Joan |
+| Ce afli | Numeri mesaje, compari registrul, asculți cu Luis, îi răspunzi lui Mark |
+| Regula | Alegi ce verifică programul și vezi imediat ce răspunde la cele 12 mesaje |
+| Vizite | Hotărăști când pleacă cineva la fața locului |
+| Recomandare | Vezi estimarea și ce presupune ea, îi arăți lui Karen un mesaj lăsat unui om, spui la ce te aștepți |
+
+La final vezi săptămâna de după patru săptămâni, unde s-au pierdut ore, ce s-a întâmplat și trei mesaje pe care nu le văzuseși.
+
+**Fișierele:** textele în `src/levels/brightwater.ts`, salvarea în `src/game/brightwater.ts`, desenul în `src/ui/brightwater/`, româna în `src/i18n/ro/brightwater.ts`.
+
+### Ce s-a reparat după Codex
+
+- Textul despre piesa de la Northline spunea direct că aici nu se schimbă nicio adresă. Acum spune doar ce făcea piesa acolo.
+- Lista de presupuneri de lângă estimare se uita la răspunsurile adevărate, deci putea trăda că registrul e în urmă. Acum pornește de la aceleași date ca estimarea.
+- Ruth vorbea mereu și împingea spre o regulă greșită. Acum răspunde doar dacă o chemi, cu altă întrebare.
+- Începutul spunea că una dintre hârtii hotărăște mereu. Nu e așa: uneori nu hotărăște niciuna.
+- Joan putea spune că nimeni nu primește o scrisoare greșită, deși câteva erau greșite. Karen vorbea despre ceva ce nu se măsoară.
+- La Vizite scria că Luis află într-un minut. Regulile numără șase, iar textul spune acum și că sună doar dacă are timp.
+- O alegere care nu schimbă nimic cu regula de acum o spune sub ea. Un test verifică asta în toate situațiile.
+
+### Ce rămâne slab
+
+- Dacă browserul nu poate salva, jocul nu te anunță. La fel e în tot jocul.
+- Ecranul nu arată câte apeluri rămân fără răspuns la Luis; spune doar că are timp puțin sau mult, după ce asculți cu el.
+- A fost verificat în browser la 1280×720, 768 și 375 px, nu pe un telefon adevărat.

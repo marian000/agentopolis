@@ -1,3 +1,4 @@
+import { follows, stateOf as stateOfBrightwater, takeOver, useBrightwater } from '../../game/brightwater';
 import { another, comparedOf } from '../../game/pilot';
 import { hoursText } from '../../levels/northline';
 import { changeInfo, deniseSays, lessonsOf, markSays, paidIn, scaleInfo } from '../../levels/pilot';
@@ -6,6 +7,7 @@ import { tenth, type Desk } from './parts';
 
 /** Four weeks without the player. */
 export function EndPage({ desk: { save, pilot, work, seen } }: { desk: Desk }) {
+  const next = useBrightwater();
   const { end } = seen;
   const guess = comparedOf(pilot, work);
   const { scale, changes } = work;
@@ -49,6 +51,11 @@ export function EndPage({ desk: { save, pilot, work, seen } }: { desk: Desk }) {
           {changes.length > 0 && <ul className="nl-findings">{changes.map((one) => <li key={one}>{changeInfo[one][0]}</li>)}</ul>}
           <p>{guess.value < 0 ? <>You expected a loss and were {guess.sure}% sure.</> : guess.value ? <>You expected {guess.value} h and were {guess.sure}% sure.</> : <>You expected about nothing and were {guess.sure}% sure.</>} <strong className={guess.close ? 'nl-good' : 'nl-bad'}>{guess.close ? 'About right' : 'Far off'}</strong></p>
           <p className="nl-soft">Hours that you did not use: {end.hours}</p>
+        </Panel>
+        <Panel title="A second client">
+          <p>Karen is in charge of operations at a firm that looks after rented homes. Tenants wait two days for an answer that is in a folder. You take one part from Northline along.</p>
+          {stateOfBrightwater(next) === 'open' && !follows(next, save) && <p className="nl-soft">This replaces the work at Brightwater that you have begun.</p>}
+          <a className="nl-go" href="#/brightwater" onClick={() => takeOver(save)}>Go to Brightwater</a>
         </Panel>
         <section className="nl-panel" aria-label="What next">
           <div className="nl-row">

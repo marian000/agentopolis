@@ -4,6 +4,7 @@ import { clientsOf, doorOfJob, isContract, jobState, newJobs, nextGroup, openJob
 import { isPassed, starsFor } from '../../game/progress';
 import { stateOf as stateOfConstruction, useConstruction } from '../../game/construction';
 import { stateOf as stateOfPilot, usePilot } from '../../game/pilot';
+import { stateOf as stateOfBrightwater, useBrightwater } from '../../game/brightwater';
 import { stateOf as stateOfNorthline, useNorthline } from '../../game/northline';
 import { canWait, doorOf, enter, isDone, nextStop, putOff } from '../../game/road';
 import { LEVELS, newGame, updateGame, useGame, type Progress } from '../../game/store';
@@ -57,6 +58,7 @@ export function CityOverview() {
   const northline = useNorthline();
   const construction = stateOfConstruction(useConstruction());
   const pilot = stateOfPilot(usePilot());
+  const brightwater = stateOfBrightwater(useBrightwater());
   const done = road.filter((stop) => isDone(game, stop));
   const [district] = useState(cityHere);
   const knowsWeeks = done.some(({ id }) => id === 'weeks');
@@ -125,6 +127,12 @@ export function CityOverview() {
           <a className="city-door" href="#/pilot">
             <b>Northline Freight: the pilot</b> <strong>{northlineState[pilot]}</strong>{' '}
             <span>For grown-ups: the report is green. Find out who does the work that it does not count.</span>
+          </a>
+        )}
+        {(brightwater !== 'new' || pilot === 'done') && (
+          <a className="city-door" href="#/brightwater">
+            <b>Brightwater Residential</b> <strong>{northlineState[brightwater]}</strong>{' '}
+            <span>For grown-ups: a second client, and a folder of genuine papers. Which one decides?</span>
           </a>
         )}
       </div>
