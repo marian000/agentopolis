@@ -57,6 +57,8 @@ import * as folder from '../levels/brightwater';
 import * as homes from '../sim/brightwater';
 import * as print from '../levels/redwood';
 import * as shop from '../sim/redwood';
+import * as firms from '../levels/career';
+import * as months from '../sim/career';
 import * as rollout from '../levels/rollout';
 import { afterSigning, everyEarly, everyLate, forecast as rolloutForecast, KINDS as SHOP_KINDS, NOTHING_LATER, play as playRollout, quarterOf, resultOf as resultOfRollout, sizesOf, type Step as RolloutStep } from '../sim/rollout';
 import { allTexts } from './extract';
@@ -565,6 +567,33 @@ describe('texts put together by the code', () => {
     for (const idea of shop.IDEAS) add(print.priceText(idea));
     expect(unknown(texts)).toEqual([]);
     expect([...texts].filter((text) => /undefined|NaN|\d\.\d{2}/.test(text))).toEqual([]);
+  });
+
+  it('knows every paper, report and offer of the career', () => {
+    const texts = new Set<string>();
+    const add = (...some: readonly (string | null | undefined)[]) => some.forEach((text) => text && texts.add(text));
+    for (const kind of months.KINDS) for (let face = 0; face < 6; face++) for (const id of [0, 1, 11, 25, 302]) {
+      const firm = { id, kind, face };
+      const trade = firms.tradeOf(firm);
+      add(trade.is, trade.asks, trade.one);
+      for (const fact of months.FACTS) for (const value of [true, false]) {
+        const paper = firms.paperOf(firm, fact, value);
+        if (paper.kind === 'final') add(paper.text);
+        else for (const row of paper.rows) add(...(typeof row === 'string' ? [row] : 'says' in row ? [row.says, row.was] : 'day' in row ? [row.day] : [row.came.day, row.begun.day]));
+      }
+    }
+    for (const kind of months.KINDS) for (const scope of months.SCOPES) { const [name, note] = firms.scopeOf(kind, scope); add(name, note, `Taken. ${name}`, `${note}. 44 h`, `${note}. 30 h more`); }
+    for (const scope of months.SCOPES) for (const fact of months.FACTS) add(firms.blameText(fact, scope), firms.missedNames[fact], ...firms.factNames[fact]);
+    add(firms.blameText('way', 'all'), firms.missedNames.way);
+    for (const one of ['gone', 'done', 'hours', 'offer', 'needless', 'used'] as const) add(firms.refusalText(one));
+    for (const way of [0, 1, 2, 3] as const) add(...firms.wayText(way));
+    for (const all of [...Object.values(firms.keepInfo), ...Object.values(firms.baseInfo), firms.checkInfo, ...firms.careerTerms]) add(...all);
+    for (const reads of [true, false, null]) add(firms.scoreText(reads));
+    for (const kind of months.KINDS) add(firms.pieceName({ kind, id: 3 }));
+    for (const keep of months.KEEPS) for (const stands of [true, false]) for (const busy of [true, false]) for (const saved of [null, 900]) for (const stopped of [null, 4]) for (const keeper of [true, false]) add(firms.stateText({ keep, stands, busy, saved, stopped, keeper }));
+    add(firms.guaranteeText, firms.priceText, firms.hoursNote, firms.lookNote, `Teaching a program a new way: ${firms.adaptNote}.`, 'Month 12');
+    expect(unknown(texts)).toEqual([]);
+    expect([...texts].filter((text) => /undefined|NaN/.test(text))).toEqual([]);
   });
 
   it('knows every sentence and every story of the clinic with closed doors', () => {

@@ -59,6 +59,7 @@ export function EndPage({ desk: { client, work, seen: { end } } }: { desk: Desk 
             <button type="button" className="nl-button" onClick={() => another(true)}>Do this one again</button>
           </div>
           <p className="nl-soft">In another one, Paula says the same sentence, and something else may be wrong. All firms, people and numbers are invented.</p>
+          <p>After this come many firms, and all of them stay with you: <a className="nl-button" href="#/career">On your own</a></p>
         </section>
       </div>
     </div>

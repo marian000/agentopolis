@@ -1,4 +1,4 @@
-import { act, BASES, FACTS, FIRST, HOURS, hoursLeft, hoursOf, KEEPS, LOOK, MEND, mendable, promised, restOf, readsOf, refusalOf, savesOf, SCOPES, sharing, soon, SPARE, start, SUPPORT, waysAt, type Base, type Fact, type Facts, type Firm, type Keep, type Offer, type Scope, type State } from './career';
+import { act, BASES, FACTS, FIRST, HOURS, hoursLeft, hoursOf, KEEPS, LOOK, MEND, mendable, needOf, promised, restOf, readsOf, refusalOf, savesOf, SCOPES, sharing, soon, SPARE, start, SUPPORT, waysAt, type Base, type Fact, type Facts, type Firm, type Keep, type Offer, type Scope, type State } from './career';
 
 /** Players made of habits, only for tests and balance. They know what the screen shows, and nothing else. */
 export interface Habit {
@@ -47,7 +47,7 @@ export function worthOf(state: State, firm: Firm, offer: Offer, facts: readonly 
   const fits = offer.base !== 'as' ? 1 : way === null ? old!.ways.length / 4 : old!.ways.includes(way) ? 1 : 0;
   // Another firm on a piece that is looked after anyway costs little. A new piece costs hours every month.
   const joins = offer.base !== 'new' && offer.base !== 'copy' && offer.piece !== null && sharing(state, offer.piece).length > 0;
-  const monthly = SUPPORT.hours + (joins ? 0 : SUPPORT.piece);
+  const monthly = SUPPORT.hours + (joins ? 0 : SUPPORT.piece) + (offer.base === 'both' && (way === null || !old!.ways.includes(way)) ? SUPPORT.way : 0);
   // The more is promised already, the dearer is every hour.
   const price = SPARE + (habit.press ?? 60) * promised(state) / HOURS;
   let [sum, all] = [0, 0];
@@ -75,7 +75,7 @@ const left = (state: State, firm: Firm) => everyFacts.filter((facts) => (state.l
 export function best(state: State, firm: Firm, habit: Habit, facts = left(state, firm)): { offer: Offer | null; worth: number } {
   let [offer, worth]: [Offer | null, number] = [null, 0];
   for (const one of offersFor(state, firm, habit)) {
-    if (hoursOf(state, one) > hoursLeft(state)) continue;
+    if (needOf(state, { do: 'take', firm: firm.id, offer: one, sure: 50 }) > hoursLeft(state)) continue;
     const value = worthOf(state, firm, one, facts, habit);
     if (value > worth) [offer, worth] = [one, value];
   }
@@ -98,6 +98,7 @@ function investigate(state: State, firm: Firm, habit: Habit): State {
 }
 export function month(state: State, habit: Habit): State {
   if (!habit.deaf) {
+    for (const { id, ways } of state.pieces) for (const way of ways) state = act(state, { do: 'drop', piece: id, way });
     const change = soon(state);
     if (change) {
       const way = waysAt(state.seed, state.month + 1)[change.software];

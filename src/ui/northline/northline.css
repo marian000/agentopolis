@@ -912,3 +912,92 @@
     font-size: 21px;
   }
 }
+
+/* The career */
+.ca-month {
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 2.6fr);
+}
+.nl .ca-asks {
+  font: 600 22px/1.35 var(--head);
+}
+.ca-notice {
+  border-left: 6px solid var(--orange);
+}
+.ca-papers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 18px 28px;
+}
+.ca-papers:empty {
+  display: none;
+}
+.ca-paper {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.ca-paper th,
+.ca-paper td {
+  padding: 5px 8px 5px 0;
+  border-top: 1px solid #c9d2f5;
+  text-align: left;
+  vertical-align: baseline;
+  font-variant-numeric: tabular-nums;
+}
+.ca-paper thead th {
+  border-top: 0;
+  font-weight: 600;
+}
+.ca-paper .ca-no {
+  color: #b42318;
+  font-weight: 600;
+}
+.ca-scroll {
+  overflow-x: auto;
+}
+.ca-pile {
+  margin: 0;
+  padding-left: 24px;
+  list-style: decimal;
+}
+.ca-news li,
+.ca-jobs > li {
+  padding: 8px 0;
+  border-top: 1px solid #c9d2f5;
+}
+.ca-news .ca-bad {
+  padding-left: 10px;
+  border-left: 4px solid #b42318;
+}
+.ca-news em {
+  font-style: normal;
+  font-weight: 600;
+}
+.ca-jobs > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+.ca-free {
+  max-height: 480px;
+  overflow-y: auto;
+}
+.ca-ways li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.ca-piece + .ca-piece {
+  margin-top: 18px;
+}
+.nl-list .ca-taken {
+  padding: 8px 16px;
+}
+@media (max-width: 800px) {
+  .ca-month {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -9,6 +9,7 @@ import { morning } from './morning';
 import { construction } from './construction';
 import { pilot } from './pilot';
 import { brightwater } from './brightwater';
+import { career } from './career';
 import { redwood } from './redwood';
 import { northline } from './northline';
 import { part } from './part';
@@ -54,6 +55,7 @@ const dictionary: Dictionary = {
   ...pilot,
   ...brightwater,
   ...redwood,
+  ...career,
   ...phones,
   ...change,
   ...district,

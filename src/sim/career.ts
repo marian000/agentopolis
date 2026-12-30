@@ -81,6 +81,10 @@ export interface Job {
   readonly stopped: number | null;
   /** What the player had looked at before the offer. */
   readonly looked: readonly Fact[];
+  /** Whether the player knew how the firm’s program writes. */
+  readonly tried: boolean;
+  /** Whether the system read the records right in its first month. */
+  readonly read: boolean | null;
   /** The person who was taught has got other work. */
   readonly busy: boolean;
 }
@@ -102,8 +106,9 @@ export const FLOW = 44;
 export const SCOPE_HOURS: Readonly<Record<Scope, number>> = { all: 0, usual: 30, draft: 8, flow: 0 };
 export const CHECK = 16;
 export const TEACH = 14;
-/** Hours a month for every piece in use, and for every firm on it. */
-export const SUPPORT = { piece: 9, hours: 2, fee: 450 } as const;
+/** Hours a month for every piece in use, for every way beyond the first that it reads, and for every firm on it. */
+export const SUPPORT = { piece: 9, way: 5, hours: 2, fee: 450 } as const;
+export const upkeep = (ways: readonly Way[]) => SUPPORT.piece + SUPPORT.way * (ways.length - 1);
 export const ADAPT = 24;
 /** Nobody has looked at it since, so it takes longer than a change that was seen coming. */
 export const MEND = 30;
@@ -211,7 +216,10 @@ export const standingOf = ({ jobs }: Pick<State, 'jobs'>) => jobs.filter(({ stan
 export const supported = ({ jobs }: Pick<State, 'jobs'>) => jobs.filter(({ keep, stands }) => keep === 'support' && stands);
 export const sharing = (state: Pick<State, 'jobs'>, piece: number) => supported(state).filter((job) => job.piece === piece);
 /** Hours that are promised before the month begins. */
-export const promised = (state: Pick<State, 'jobs'>) => { const all = supported(state); return all.length * SUPPORT.hours + new Set(all.map(({ piece }) => piece)).size * SUPPORT.piece; };
+export function promised(state: Pick<State, 'jobs' | 'pieces'>): number {
+  const all = supported(state);
+  return all.length * SUPPORT.hours + state.pieces.filter(({ id }) => all.some(({ piece }) => piece === id)).reduce((sum, { ways }) => sum + upkeep(ways), 0);
+}
 /** Nobody sells hours on credit. */
 export const extra = ({ money }: Pick<State, 'money'>) => (money > 0 ? EXTRA : 0);
 export const hoursLeft = (state: State) => HOURS + extra(state) - promised(state) - state.used;
@@ -231,8 +239,10 @@ export type Step =
   | { readonly do: 'mend'; readonly firm: number }
   | { readonly do: 'hand'; readonly firm: number }
   | { readonly do: 'end'; readonly firm: number }
+  /** Takes a way out of a piece that nobody on it needs any more. */
+  | { readonly do: 'drop'; readonly piece: number; readonly way: Way }
   | { readonly do: 'next' };
-export type Refusal = 'gone' | 'done' | 'hours' | 'offer' | 'needless';
+export type Refusal = 'gone' | 'done' | 'hours' | 'offer' | 'needless' | 'used';
 export const SURE = [10, 30, 50, 70, 90] as const;
 
 const wayOf = (state: State, firm: Firm) => waysAt(state.seed, state.month)[firm.software];
@@ -277,13 +287,25 @@ export function refusalOf(state: State, step: Step): Refusal | null {
     case 'hand': if (!job || !job.stands || job.scope === 'flow') return 'gone'; if (job.keep === 'teach' && job.keeper) return 'done'; break;
     case 'end': if (!job || job.keep !== 'support' || !job.stands) return 'gone'; break;
   }
-  return cost(state, step) > hoursLeft(state) ? 'hours' : null;
+  if (step.do === 'drop') {
+    const piece = state.pieces.find(({ id }) => id === step.piece);
+    if (!piece?.ways.includes(step.way) || piece.ways.length < 2) return 'gone';
+    if (sharing(state, step.piece).some(({ firm }) => wayOf(state, firm) === step.way)) return 'used';
+    return null;
+  }
+  return needOf(state, step) > hoursLeft(state) ? 'hours' : null;
+}
+/** The hours of this month that a step takes: its own, and those that it promises from now on. */
+export function needOf(state: State, step: Step): number {
+  if (step.do === 'next') return 0;
+  const after = changed(state, step);
+  return after.used + promised(after) - state.used - promised(state);
 }
 const swap = <T,>(all: readonly T[], is: (one: T) => boolean, by: (one: T) => T) => all.map((one) => (is(one) ? by(one) : one));
 export const readsOf = (state: Pick<State, 'pieces'>, job: Pick<Job, 'piece' | 'ways'>) => state.pieces.find(({ id }) => id === job.piece)?.ways ?? job.ways;
 
-export function act(state: State, step: Step): State {
-  if (refusalOf(state, step)) return state;
+export const act = (state: State, step: Step): State => (refusalOf(state, step) ? state : step.do === 'next' ? next(state) : changed(state, step));
+function changed(state: State, step: Exclude<Step, { do: 'next' }>): State {
   const spent = { ...state, used: state.used + cost(state, step) };
   switch (step.do) {
     case 'look': return { ...spent, looked: { ...state.looked, [step.firm]: [...(state.looked[step.firm] ?? []), step.fact] } };
@@ -296,7 +318,7 @@ export function act(state: State, step: Step): State {
     case 'hand': return { ...spent, jobs: swap(state.jobs, ({ firm }) => firm.id === step.firm, (job) => ({ ...job, keep: 'teach', ways: readsOf(state, job), piece: null, keeper: job.firm.facts.keeper, busy: false })) };
     case 'end': return { ...spent, jobs: swap(state.jobs, ({ firm }) => firm.id === step.firm, (job) => ({ ...job, keep: 'leave', ways: readsOf(state, job), piece: null })) };
     case 'take': return take(spent, state.offers.find(({ id }) => id === step.firm)!, step.offer, step.sure);
-    case 'next': return next(state);
+    case 'drop': return { ...spent, pieces: swap(state.pieces, ({ id }) => id === step.piece, (one) => ({ ...one, ways: one.ways.filter((way) => way !== step.way) })) };
   }
 }
 function take(state: State, firm: Firm, { scope, check, base, piece, keep }: Offer, sure: number): State {
@@ -311,7 +333,7 @@ function take(state: State, firm: Firm, { scope, check, base, piece, keep }: Off
   if (base === 'both') pieces = swap(pieces, ({ id }) => id === piece, (one) => ({ ...one, ways: [...new Set([...one.ways, way])] }));
   const ways = scope === 'flow' ? [] : base === 'as' ? old!.ways : pieces.find(({ id }) => id === mine)!.ways;
   const known = scope === 'flow' || base === 'as' || state.known.includes(firm.software) ? state.known : [...state.known, firm.software];
-  const job: Job = { firm, since: state.month, scope, check, keep: scope === 'flow' && keep === 'support' ? 'leave' : keep, piece: keep === 'support' && scope !== 'flow' ? mine : null, ways, stands: true, keeper: firm.facts.keeper, sure, saved: null, stopped: null, looked: state.looked[firm.id] ?? [], busy: false };
+  const job: Job = { firm, since: state.month, scope, check, keep: scope === 'flow' && keep === 'support' ? 'leave' : keep, piece: keep === 'support' && scope !== 'flow' ? mine : null, ways, stands: true, keeper: firm.facts.keeper, sure, saved: null, stopped: null, looked: state.looked[firm.id] ?? [], tried: state.known.includes(firm.software) || (base !== null && base !== 'as'), read: null, busy: false };
   return { ...state, pieces, nextPiece, known, offers: state.offers.filter(({ id }) => id !== firm.id), jobs: [...state.jobs, job], money: state.money + Math.round(firm.loses * FIRST) };
 }
 /** Below this share of what the problem costs, the firm does not call it help. */
@@ -348,7 +370,7 @@ function next(state: State): State {
     const rest = restOf(job.firm, saved);
     earned += rest;
     news.push({ kind: 'paid', firm: job.firm.id, first, rest, saved });
-    return { ...job, saved, stands: saved >= job.firm.loses * HELPS };
+    return { ...job, saved, read: job.scope === 'flow' || reads, stands: saved >= job.firm.loses * HELPS };
   });
   const support = supported({ jobs }).length * SUPPORT.fee;
   const hours = promised(state) + state.used;
@@ -393,7 +415,7 @@ export function visible(state: State) {
   const ways = waysAt(state.seed, state.month);
   const change = soon(state);
   return {
-    month: state.month, money: state.money, left: hoursLeft(state), used: state.used, promised: promised(state), news: state.news, books: state.books, pieces: state.pieces,
+    month: state.month, money: state.money, left: hoursLeft(state), own: Math.max(0, HOURS - promised(state) - state.used), used: state.used, promised: promised(state), news: state.news, books: state.books, pieces: state.pieces,
     offers: state.offers.map((firm) => only(firm, state.looked[firm.id] ?? [])),
     ways: Object.fromEntries(state.known.map((one) => [one, ways[one]])) as Partial<Record<Software, Way>>,
     soon: change && { software: change.software, from: ways[change.software], to: waysAt(state.seed, state.month + 1)[change.software] },
@@ -403,12 +425,15 @@ export function visible(state: State) {
 export type Seen = ReturnType<typeof visible>;
 
 /** What kept a system from bringing more, the dearest first: how much more the firm would have saved without it. */
-export function blameOf(job: Pick<Job, 'firm' | 'scope' | 'check' | 'saved'>): readonly { readonly fact: Fact; readonly money: number }[] {
+export type Blame = Fact | 'way';
+export function blameOf(job: Pick<Job, 'firm' | 'scope' | 'check' | 'saved' | 'read'>): readonly { readonly fact: Blame; readonly money: number }[] {
   const { firm, saved } = job;
   if (saved === null) return [];
   const easy: Facts = { waits: job.scope === 'flow', behind: false, odd: false, final: false, keeper: true };
-  const now = savesOf(firm, job, true);
-  return FACTS.map((fact) => { const facts = { ...firm.facts, [fact]: easy[fact] }; return { fact, money: Math.round(savesOf(firm, job, true, facts.keeper, facts) - now) }; })
+  const read = job.read !== false;
+  const now = savesOf(firm, job, read);
+  const way = { fact: 'way' as Blame, money: Math.round(savesOf(firm, job, true) - now) };
+  return [way, ...FACTS.map((fact): { fact: Blame; money: number } => { const facts = { ...firm.facts, [fact]: easy[fact] }; return { fact, money: Math.round(savesOf(firm, job, read, facts.keeper, facts) - now) }; })]
     .filter(({ money }) => money > firm.loses * 0.1).sort((a, b) => b.money - a.money);
 }
 /** How often the player was right, by how sure they said they were. */
@@ -416,8 +441,22 @@ export const guessesOf = ({ jobs }: Pick<State, 'jobs'>) => SURE.map((sure) => {
   const said = jobs.filter((job) => job.sure === sure && job.saved !== null);
   return { sure, said: said.length, right: said.filter(({ firm, saved }) => saved! >= firm.loses * HELPS).length };
 });
+export const knew = (job: Pick<Job, 'looked' | 'tried'>, fact: Blame) => (fact === 'way' ? job.tried : job.looked.includes(fact));
 /** In the systems that did not help: what decided it, and whether the player had looked. */
-export function missedOf({ jobs }: Pick<State, 'jobs'>): readonly { readonly fact: Fact; readonly times: number }[] {
+export function missedOf({ jobs }: Pick<State, 'jobs'>): readonly { readonly fact: Blame; readonly times: number }[] {
   const failed = jobs.filter(({ firm, saved }) => saved !== null && saved < firm.loses * HELPS);
-  return FACTS.map((fact) => ({ fact, times: failed.filter((job) => blameOf(job)[0]?.fact === fact && !job.looked.includes(fact)).length })).filter(({ times }) => times).sort((a, b) => b.times - a.times);
+  return ([...FACTS, 'way'] as const).map((fact) => ({ fact, times: failed.filter((job) => blameOf(job)[0]?.fact === fact && !knew(job, fact)).length })).filter(({ times }) => times).sort((a, b) => b.times - a.times);
+}
+/** Whether the piece reads the records right, for the new firm and for all who share it: now, and after the change. Null when nobody has tried. */
+export function trialOf(seen: Pick<Seen, 'offers' | 'ways' | 'pieces' | 'jobs'>, id: number, base: Base, piece: number) {
+  const mine = seen.pieces.find((one) => one.id === piece);
+  const firm = seen.offers.find((one) => one.id === id);
+  if (!mine || !firm) return [];
+  const way = seen.ways[firm.software] ?? null;
+  const after = way === null || base === 'as' || base === 'copy' ? mine.ways : base === 'change' ? [way] : [...mine.ways, way];
+  const others = seen.jobs.filter((job) => job.keep === 'support' && job.stands && job.piece === piece).map((job) => {
+    const theirs = seen.ways[job.firm.software]!;
+    return { firm: job.firm as SeenFirm, now: mine.ways.includes(theirs), after: base === 'change' && way === null ? null : after.includes(theirs) };
+  });
+  return [{ firm, now: way === null ? null : mine.ways.includes(way), after: way === null ? null : base !== 'as' || mine.ways.includes(way) }, ...others];
 }

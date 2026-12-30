@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { act, BASES, blameOf, FACTS, HELPS, KEEPS, LIVING, SCOPES, soon, SOFTWARE, start, visible, waysAt, type State } from './career';
+import { act, BASES, blameOf, FACTS, HELPS, hoursLeft, KEEPS, LIVING, refusalOf, savesOf, SCOPES, sharing, soon, SOFTWARE, start, upkeep, visible, waysAt, type State } from './career';
 import { best, live, month, type Habit } from './career-robots';
 
 const seeds = Array.from({ length: 12 }, (_, seed) => seed);
@@ -96,5 +96,30 @@ describe('the career', () => {
     expect(failed.length).toBeGreaterThan(20);
     const silent = failed.filter((job) => !blameOf(job).length);
     expect(silent.length / failed.length).toBeLessThan(0.05);
+  });
+});
+
+describe('what the career may not do', () => {
+  it('never promises more hours than a month has', () => {
+    for (const state of played) for (const firm of state.offers) for (const keep of KEEPS) {
+      const step = { do: 'take', firm: firm.id, offer: { scope: 'all', check: true, base: 'new', piece: null, keep }, sure: 50 } as const;
+      for (const used of [0, 90, 130]) { const busy = { ...state, used }; if (!refusalOf(busy, step)) expect(hoursLeft({ ...act(busy, step), money: busy.money })).toBeGreaterThanOrEqual(0); }
+    }
+  });
+  it('blames the records when the program read them wrong', () => {
+    const jobs = seeds.flatMap((seed) => live(seed, 18, { look: 'wise', bases: ['as'], deaf: true }).jobs).filter(({ read }) => read === false);
+    // A person who really reads every draft catches most of it, so there it may cost too little to be named.
+    const dear = jobs.filter((job) => savesOf(job.firm, job, true) - savesOf(job.firm, job, false) > job.firm.loses * 0.1);
+    expect(dear.length).toBeGreaterThan(5);
+    for (const job of dear) expect(blameOf(job).some(({ fact }) => fact === 'way')).toBe(true);
+    const firm = { ...played[0]!.offers[0]!, facts: { waits: false, behind: false, odd: false, final: true, keeper: true } };
+    expect(blameOf({ firm, scope: 'all', check: false, saved: -1, read: false })[0]!.fact).toBe('way');
+  });
+  it('makes a program that reads everything dearer every month, and lets go only of what nobody needs', () => {
+    const state = played.find((one) => one.pieces.some(({ id, ways }) => ways.length > 1 && sharing(one, id).length > 0))!;
+    const piece = state.pieces.find(({ id, ways }) => ways.length > 1 && sharing(state, id).length > 0)!;
+    const needed = new Set(sharing(state, piece.id).map(({ firm }) => waysAt(state.seed, state.month)[firm.software]));
+    expect(upkeep(piece.ways)).toBeGreaterThan(upkeep(piece.ways.slice(1)));
+    for (const way of piece.ways) expect(refusalOf(state, { do: 'drop', piece: piece.id, way })).toBe(needed.has(way) ? 'used' : null);
   });
 });
