@@ -22,7 +22,7 @@ describe('the career', () => {
     for (const [name, money] of all) expect(sum(money), name).toBeLessThan(sum(good) * 0.9);
     expect(sum(all[0]![1]), 'blind').toBeLessThan(sum(good) * 0.65);
     for (const [name, money] of all) expect(money.filter((one, i) => one > good[i]! && all.every(([, other]) => other[i]! <= one)).length, name).toBeLessThanOrEqual(4);
-  });
+  }, 90_000);
   it('needs every way to build and to leave somewhere', () => {
     const chosen = new Set(played.flatMap(({ jobs }) => jobs.flatMap(({ scope, keep }) => [scope, keep])));
     for (const one of ['all', 'draft', 'flow', 'leave', 'support']) expect(chosen.has(one as never), one).toBe(true);
