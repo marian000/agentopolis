@@ -153,6 +153,21 @@ export const career: Dictionary = {
   'The person who should read everything has no time, and approves all of it.': 'Omul care ar trebui să citească tot nu are timp și aprobă totul.',
   'Nobody there has time for the cases that the program leaves.': 'Nimeni de acolo nu are timp de cazurile pe care le lasă programul.',
 
+  // The town
+  'Your town': 'Orașul tău',
+  'The town in 3D. The arrow keys move it, plus and minus change how near it is.': 'Orașul în 3D. Tastele săgeți îl mișcă, plus și minus schimbă cât de aproape e.',
+  'Back to the town': 'Înapoi la oraș',
+  'New letter': 'Scrisoare nouă',
+  'Starts next month': 'Pornește luna viitoare',
+  'In use': 'Merge',
+  'Needs you': 'Are nevoie de tine',
+  'Show in the town': 'Arată în oraș',
+  'No program can break there.': 'Acolo nu are ce program să se strice.',
+  'Saved them {0} in the first month.': 'Le-a economisit {0} în prima lună.',
+  'Larger map': 'Hartă mare',
+  'Back to the page': 'Înapoi la pagină',
+  '{0} last month': '{0} luna trecută',
+
   // The systems
   'A notice': 'Un anunț',
   '{n0} writes: from next month our files change. {1}': '{n0} scrie: de luna viitoare, fișierele noastre se schimbă. {1}',

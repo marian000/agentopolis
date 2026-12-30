@@ -6,7 +6,8 @@ import { begin, choose, doStep, noDraft, useCareer } from '../../game/career';
 import { careerTerms, moneyText, refusalText } from '../../levels/career';
 import { EXTRA, HOURS, LIVING, needOf, visible, type Step } from '../../sim/career';
 import { MonthPage } from '../career/Month';
-import type { Desk, Page } from '../career/parts';
+import { Money, type Desk, type Page } from '../career/parts';
+import { TownMap } from '../career/TownMap';
 import { RecordPage } from '../career/Record';
 import { SystemsPage } from '../career/Systems';
 import '../northline/northline.css';
@@ -31,6 +32,8 @@ export default function CareerScreen() {
     if (!refusal && (step.do === 'next' || step.do === 'take')) window.scrollTo(0, 0);
     return !refusal;
   }
+  const books = seen.books;
+  const gain = books.length ? books.at(-1)!.money - (books.at(-2)?.money ?? 0) : undefined;
   const desk: Desk = { seen, draft, act, go, hours: (step) => needOf(state, step) };
   return (
     <div className="nl">
@@ -42,7 +45,7 @@ export default function CareerScreen() {
             {(Object.keys(pageNames) as Page[]).map((one) => <button key={one} type="button" aria-pressed={one === page} onClick={() => { if (one === 'month' && page === 'month') choose(noDraft); go(one); }}>{pageNames[one]}</button>)}
           </nav>
         )}
-        {begun && <p className="nl-left"><b>{moneyText(seen.money)}</b> <span>{seen.own} h left</span>{seen.left > seen.own && <> <span>and {seen.left - seen.own} h to buy</span></>}</p>}
+        {begun && <p className="nl-left ca-money"><b><Money amount={seen.money} /></b>{gain !== undefined && <span className={`ca-delta ${gain < 0 ? 'down' : ''}`}>{gain < 0 ? '−' : '+'}{moneyText(Math.abs(gain))} last month</span>} <span>{seen.own} h left</span>{seen.left > seen.own && <> <span>and {seen.left - seen.own} h to buy</span></>}</p>}
       </header>
       {begun && <div className="nl-time" aria-hidden="true"><i style={{ width: `${Math.min(100, (100 * (seen.used + seen.promised)) / HOURS)}%` }} /></div>}
       <div role="status" className="nl-says">{unsaved && <p className="nl-note">Your browser keeps nothing. This work is lost when you close the tab.</p>}{note && <p className="nl-note">{note}</p>}</div>
@@ -56,6 +59,7 @@ export default function CareerScreen() {
             </Panel>
           </div>
           <div className="nl-stack">
+            <TownMap desk={desk} onLetter={begin} />
             <Panel title="A month">
               <ul className="nl-week">
                 <li><b>{HOURS} h</b> <span>of work. You may buy {EXTRA} more once you have money</span></li>

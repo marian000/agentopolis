@@ -1,5 +1,7 @@
+import { useEffect, useRef, useState } from 'react';
 import type { Draft } from '../../game/career';
-import { nameOf, paperOf } from '../../levels/career';
+import { moneyText, nameOf, paperOf } from '../../levels/career';
+import { prefersReducedMotion } from '../browser';
 import type { Fact, Seen, SeenFirm, Step } from '../../sim/career';
 
 export type Page = 'month' | 'systems' | 'record';
@@ -13,6 +15,8 @@ export interface Desk {
   readonly go: (page: Page) => void;
 }
 export const Name = ({ firm }: { firm: Pick<SeenFirm, 'id' | 'kind' | 'face'> }) => <b lang="en">{nameOf(firm)}</b>;
+/** Nothing chosen yet, for a letter that has just been opened. */
+export const noOffer = { scope: null, check: false, piece: null, base: null, keep: null, sure: null } as const;
 export const monthName = (month: number) => `Month ${month + 1}`;
 
 const Clock = ({ day, clock }: { day: string; clock: string }) => <td><span>{day}</span> <span lang="en">{clock}</span></td>;
@@ -45,4 +49,27 @@ export function PaperView({ firm, fact }: { firm: SeenFirm; fact: Fact }) {
         </table>
       );
   }
+}
+
+/** Money that runs to its new amount in under half a second. */
+export function Money({ amount }: { amount: number }) {
+  const [shown, setShown] = useState(amount);
+  const from = useRef(amount);
+  useEffect(() => {
+    const start = from.current;
+    from.current = amount;
+    if (start === amount || prefersReducedMotion()) { setShown(amount); return; }
+    const began = performance.now();
+    let frame = 0;
+    const step = (now: number) => {
+      const part = Math.min(1, Math.max(0, now - began) / 450);
+      setShown(Math.round(start + (amount - start) * (1 - (1 - part) ** 3)));
+      if (part < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    // A tab in the background draws nothing, and the amount must be right there too.
+    const end = setTimeout(() => setShown(amount), 600);
+    return () => { cancelAnimationFrame(frame); clearTimeout(end); setShown(amount); };
+  }, [amount]);
+  return <>{moneyText(shown)}</>;
 }

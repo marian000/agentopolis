@@ -2,7 +2,8 @@ import { choose, offerOf, takeStep } from '../../game/career';
 import { askerOf, baseInfo, blameText, checkInfo, factNames, helperOf, hoursNote, keepInfo, moneyText, pieceName, priceText, scopeOf, scoreText, tradeOf, wayText } from '../../levels/career';
 import { BACK, blameOf, BUILD, EXTRA_COST, FACTS, FIRST, FLOW, GUARANTEE, HELPS, HOURS, KEEPS, knew, LIVING, LOOK, SCOPES, SCOPE_HOURS, sharing, SPARE, SURE, trialOf, type Seen, type SeenFirm, type SeenJob, type State } from '../../sim/career';
 import { Panel, Picks } from '../northline/parts';
-import { Name, PaperView, type Desk } from './parts';
+import { Name, noOffer, PaperView, type Desk } from './parts';
+import { TownMap } from './TownMap';
 
 /** What the last month brought, and why. */
 function News({ seen }: { seen: Seen }) {
@@ -98,6 +99,7 @@ function Firm({ desk, firm }: { desk: Desk; firm: SeenFirm }) {
   const looked = FACTS.filter((one) => firm.facts[one] !== undefined);
   return (
     <div className="nl-stack">
+      <button type="button" className="nl-button ca-back" onClick={() => choose({ ...noOffer, firm: null })}>Back to the town</button>
       <section className="nl-result" aria-label="The letter">
         <p><Name firm={firm} />. <span>{trade.is}.</span> {firm.sent && <span>A firm that you helped sent them.</span>}</p>
         <p className="ca-asks"><span lang="en">{askerOf(firm)}</span>: <span>{trade.asks}</span></p>
@@ -146,7 +148,7 @@ export function MonthPage({ desk }: { desk: Desk }) {
           <ul>
             {seen.offers.map((one) => (
               <li key={one.id}>
-                <button type="button" aria-pressed={one.id === draft.firm} onClick={() => choose({ firm: one.id, scope: null, check: false, piece: null, base: null, keep: null, sure: null })}>
+                <button type="button" aria-pressed={one.id === draft.firm} onClick={() => choose({ ...noOffer, firm: one.id })}>
                   <span><Name firm={one} /></span> <i>{moneyText(one.loses)}</i>
                   <small>{tradeOf(one).is}</small>
                 </button>
@@ -162,6 +164,7 @@ export function MonthPage({ desk }: { desk: Desk }) {
         </Panel>
       </div>
       <div className="nl-stack">
+        {!firm && <TownMap desk={desk} />}
         {!firm && <News seen={seen} />}
         {firm ? <Firm key={firm.id} desk={desk} firm={firm} /> : (
           <Panel title="Open a letter" big>

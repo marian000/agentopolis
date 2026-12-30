@@ -119,8 +119,8 @@ export class Daylight {
     this.#sun.castShadow = has;
   }
 
-  /** The light of an hour, where the camera looks. Returns how dark it is, from 0 to 1. */
-  shine(hour: number, time: number, look: CameraSpot): number {
+  /** The light of an hour, where the camera looks, with shadows up to `most` away. Returns how dark it is, from 0 to 1. */
+  shine(hour: number, time: number, look: CameraSpot, most = 130): number {
     const light = lightAt(hour);
     const { uTime, uNight, uHaze, uWater, uSun, uSunColor } = shared;
     uTime.value = time % 10000;
@@ -135,15 +135,15 @@ export class Daylight {
     this.#sky.groundColor.setRGB(...light.ground, SRGBColorSpace);
     this.#sky.intensity = light.skyPower;
     // The shadows cover what the camera sees. Their picture moves in whole dots, or the edges would crawl.
-    const reach = Math.max(26, Math.min(130, look.distance * 0.62));
+    const reach = Math.max(26, Math.min(most, look.distance * 0.62));
     const dot = (reach * 2) / this.#sun.shadow.mapSize.x;
     const snap = (value: number) => Math.round(value / (dot * 8)) * dot * 8;
     this.#sun.target.position.set(snap(look.x), 0, snap(look.z));
-    this.#sun.position.copy(uSun.value).multiplyScalar(120).add(this.#sun.target.position);
+    this.#sun.position.copy(uSun.value).multiplyScalar(Math.max(120, reach)).add(this.#sun.target.position);
     this.#sun.target.updateMatrixWorld();
     const { camera } = this.#sun.shadow;
     if (Math.abs(camera.right - reach) > 0.5) {
-      Object.assign(camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 10, far: 260 });
+      Object.assign(camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 10, far: Math.max(260, reach * 2.4) });
       camera.updateProjectionMatrix();
     }
     return light.night;
