@@ -1,7 +1,7 @@
 # F4, al doilea client: care document hotărăște aici?
 
 - **Data:** 30 decembrie 2026
-- **Stare:** plan. Nu există wireframe, reguli sau ecran. Construcția așteaptă ca autorul să joace Northline, construcția și pilotul: [întrebările](#12-ce-aștept-de-la-autor).
+- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-second-client.md). Nu există reguli sau ecran. Construcția așteaptă ca autorul să joace Northline, construcția și pilotul: [întrebările](#12-ce-aștept-de-la-autor).
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md), pasul F4. Vine după [pilot](fde-pilot.md) (`#/pilot`).
 - **Cine a contribuit:** două runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit codul, planurile, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners) (căutare, RAG, baze de date vectoriale), [studiul ZenML](https://www.zenml.io/llmops-database/forward-deployed-engineering-for-enterprise-llm-adoption.md) și [ghidul de pe DEV](https://dev.to/truongpx396/the-forward-deployed-engineer-playbook-23d9).
 
@@ -213,7 +213,7 @@ Dacă la 5 răspunsul e „să folosesc în altă parte ce am construit”, F4 m
 ## 13. Ordinea
 
 - [ ] **F4a. Notele autorului** după cele trei părți, și ce repar în ele.
-- [ ] **F4b. Wireframe jucabil, 12 minute,** în artefactul comun.
+- [ ] **F4b. Wireframe jucabil, 12 minute,** în artefactul comun. [Făcut](../design/wireframe-fde-second-client.md), autorul nu l-a jucat încă.
 - [ ] **F4c. Regulile și testele,** cu piesa moștenită și cele trei deschideri.
 - [ ] **F4d. Ecranul, salvarea, două limbi.**
 
