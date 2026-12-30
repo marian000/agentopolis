@@ -5,7 +5,7 @@
 - **Unde e:** [artefactul cu toate wireframe-urile](https://claude.ai/artifact/TBBCVD3iqCWgs9ESmsMLwD), pagina „The inherited system”. E privat.
 - **Planul:** [sistemul moștenit](../plan/fde-inherited-system.md), pasul F7b.
 
-Firma, oamenii și cifrele sunt inventate. Regulile de aici sunt ale wireframe-ului, nu ale jocului.
+Firma, oamenii și cifrele sunt inventate. Regulile de aici sunt ale wireframe-ului. Cele din joc s-au schimbat: [ce și de ce](../plan/fde-inherited-system.md#15-regulile-din-joc).
 
 ## Ce se joacă
 

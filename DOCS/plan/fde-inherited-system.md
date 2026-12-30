@@ -1,7 +1,7 @@
 # F7, sistemul moștenit: ce face, de fapt?
 
 - **Data:** 30 decembrie 2026
-- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-inherited-system.md). În joc nu e construit nimic. Un [calcul de probă](#9-ce-am-verificat) arată că ideea ține, după două reparații. Verificatorul și orele rămân slabe.
+- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-inherited-system.md). Regulile și testele sunt în joc, fără ecran: [cum au ieșit](#15-regulile-din-joc). Unde diferă de secțiunile 5–9, contează secțiunea 15.
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md), pasul F7. Era în lista „Mai târziu” și aștepta construcția (F2), care există acum.
 - **Cine a contribuit:** două runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit planurile, regulile din cod, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners), [OpenTTD](https://github.com/OpenTTD/OpenTTD) și [Unknown Horizons](https://github.com/unknown-horizons/unknown-horizons).
 
@@ -172,7 +172,7 @@ Un wireframe de 12 minute: un sistem, opt cereri, un cititor din afară, trei ho
 - [ ] **Autorul joacă** ce poate din Northline, Redwood și carieră. Poate schimba planul ăsta cu totul.
 - [x] **F7a. Calculul refăcut,** cu orele și cu verificatorul nou. Precauția câștiga, deci planul s-a schimbat: [cifrele](#9-ce-am-verificat).
 - [x] **F7b. Wireframe jucabil,** în artefactul comun. Verificatorul și împărțirea muncii s-au schimbat acolo: [ce și de ce](../design/wireframe-fde-inherited-system.md#ce-a-schimbat-codex).
-- [ ] **F7c. Regulile și testele.**
+- [x] **F7c. Regulile și testele:** `sim/summit.ts` și `sim/summit.test.ts`. [Cifrele](#15-regulile-din-joc).
 - [ ] **F7d. Ecranul, salvarea, două limbi.**
 
 **Ce trebuie să dovedească testele:** niciun obicei nu câștigă în mai mult de o treime din situații; cine nu caută cititori ajunge uneori la varianta cu cele mai bune cifre, dar care nu poate fi lansată; orice pagubă se putea vedea înainte; fiecare fel de a împărți munca e undeva cel mai bun sau e scos.
@@ -187,3 +187,40 @@ Un wireframe de 12 minute: un sistem, opt cereri, un cititor din afară, trei ho
 | Cel mult două variante | Două zile de lucru; o schimbare mică costă mai puțin decât una mare |
 | Câmpul pierdut costă bani | E o promisiune ruptă față de un om și se arată separat |
 | „Fiecare arhitectură câștigă undeva” | Greșit: cinci din șapte. A observat din cifrele mele |
+
+## 15. Regulile din joc
+
+`src/sim/summit.ts`, cu 27 de teste. Sunt 128 de sisteme și vin toate, câte unul, înainte să se repete vreunul. Primele trei predau lucruri diferite: Linda are nevoie de numărul de cont; nimeni nu are nevoie de nimic; partea scumpă își merită banii.
+
+**Ce am reparat față de wireframe:**
+
+| Ce era slab | Cum e acum |
+|---|---|
+| O vizită costa o oră din 16, aproape nimic | Costă 2 din 14 |
+| Vizita spunea ce câmp contează | Arată doar ce fac mâinile omului: folosește câmpul sau trece peste el |
+| Jurnalul arăta numai cititori adevărați | Arată și câmpuri pe care cineva le deschide din obișnuință, până la patru. Nu spune de ce |
+| Verificatorul cu dosar prindea tot | De la un singur agent primește doar paginile păstrate de el, deci greșesc la fel |
+| Luna de după era o proporție | Cereri noi, amestecate, din aceleași feluri ca cele 40. Greșelile, așteptarea și banii se numără pe ele |
+
+**Cât iei din câștigul posibil:**
+
+| Cum joci | Parte |
+|---|---:|
+| Citești jurnalul, mergi la oameni și știi ce ar face fiecare variantă. E o limită, nu un jucător | 97% |
+| La fel, dar știi numai ce ai construit și încerci pe rând | 89% |
+| Păstrezi tot ce scrie în jurnal, fără nicio vizită | 86% |
+| Începător care merge la oameni și trage concluzii simple, fără să compare prețuri | 81% |
+| Lași mereu partea scumpă | 74% |
+| Cea mai bună variantă fixă | 66% |
+| Nu întrebi pe nimeni cine citește | 47%, iar în 70 de sisteme din 128 oprești munca cuiva |
+
+100% înseamnă cea mai bună variantă pentru cine știe totul și face doar vizitele care contează. Toate cele șapte feluri de a împărți munca și toate cele trei verificări sunt undeva cele mai bune. Nicio variantă nu e cea mai bună în mai mult de 12 sisteme.
+
+**Codex a citit regulile** (doar critică, fără cod) și a găsit opt lucruri, toate reparate. Cele mai grave: ajungeai la pașii ficși cu 3 ore în loc de 6, dacă treceai întâi prin sortare; finalul nu spunea că ai văzut un câmp în jurnal și n-ai mers să întrebi; cifra de 97% era prezentată ca a unui jucător.
+
+**Ce rămâne slab:**
+
+- Cele 40 de cereri vechi seamănă perfect cu luna care vine. În realitate, nu. L-am lăsat așa ca lecția să rămână una singură: cine citește din afară.
+- Cine păstrează tot ce scrie în jurnal ia 86%, cu puțin sub cine încearcă pe rând. Vizita ajută, dar nu decide partida.
+- Cu 20% mai multe greșeli decât azi e limita pe care o acceptă Karen. E o alegere a jocului, nu un calcul statistic.
+- Calculul nu spune dacă e plăcut. Asta află doar autorul, jucând.
