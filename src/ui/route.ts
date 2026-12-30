@@ -32,6 +32,7 @@ export type Route =
   | '#/brightwater'
   | '#/redwood'
   | '#/summit'
+  | '#/keystone'
   | '#/career'
   | '#/trace'
   | '#/city'

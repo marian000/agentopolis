@@ -1,7 +1,7 @@
 # F8, pe cuvântul cui?
 
 - **Data:** 30 decembrie 2026
-- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-on-whose-word.md). [Regulile și testele](#15-regulile-din-joc) sunt scrise. Ecranul nu e început.
+- **Stare:** construit, se joacă la `#/keystone`. Are un [wireframe jucabil](../design/wireframe-fde-on-whose-word.md), [regulile](#15-regulile-din-joc) și [ecranul](#16-ecranul-din-joc). Autorul nu l-a jucat încă.
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md). Vine după [sistemul moștenit](fde-inherited-system.md).
 - **Cine a contribuit:** două runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit planurile, regulile din cod, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners), [OpenTTD](https://github.com/OpenTTD/OpenTTD) și [Unknown Horizons](https://github.com/unknown-horizons/unknown-horizons).
 
@@ -180,7 +180,7 @@ Un wireframe de 12 minute: o firmă, opt plăți, trei dovezi, două hotărâri 
 - [ ] **Autorul joacă** măcar construcția și Summit. Poate schimba planul ăsta cu totul.
 - [x] **F8a. Wireframe jucabil,** în artefactul comun. Ce a rămas slab e notat în [document](../design/wireframe-fde-on-whose-word.md).
 - [x] **F8b. Regulile și testele:** `sim/keystone.ts` și `sim/keystone.test.ts`. [Cifrele](#15-regulile-din-joc).
-- [ ] **F8c. Ecranul, salvarea, două limbi,** la `#/keystone`.
+- [x] **F8c. Ecranul, salvarea, două limbi,** la `#/keystone`. [Cum arată](#16-ecranul-din-joc).
 
 **Ce trebuie să dovedească testele:** două firme cu plăți care arată la fel cer hotărâri diferite; tot ce hotărăște se poate vedea înainte de lansare; o plată fără dovadă nu poate fi răscumpărată cu minute câștigate; aceeași cerere a agentului dă alt rezultat doar din cauza regulii; nicio ordine fixă de cercetat nu e cea mai bună peste tot; precauția rămâne sigură peste tot, dar nu e cea mai bună în mai mult de o treime din firme; fiecare fel de a lucra cu agentul e undeva cel mai bun; niciun text nu spune că o dovadă e nesigură înainte să i se deschidă istoricul.
 
@@ -251,3 +251,24 @@ Un om apasă în 362 de firme, serviciul plătește singur în 181, dosarul răm
 - Cine urmează o singură plată ia 84%, deși e oprit în 130 de firme.
 - Toate cifrele presupun un jucător care își amintește ce a citit. Măsoară regulile, nu jucătorul.
 - În prima firmă totul începe în email. Dacă jucătorul se oprește acolo, rămâne cu „nu crede nimic”. A doua firmă îl contrazice, deci ecranul trebuie să-l ducă la ea.
+
+## 16. Ecranul din joc
+
+Patru pagini: **O plată**, **Regulile tale**, **Oamenii**, **Recomandarea ta**.
+
+- **O plată.** Toate cele 40 de plăți stau într-o listă cu filtre. Vezi gratuit cererea agentului, ca bloc de cod, bifele verzi și ce a făcut Joyce luna trecută. „Urmărește-o până la început” costă 30 de minute: fiecare bifă duce la cine a scris primul, iar bifele cu același început se termină într-o singură casetă. Ecranul doar numără: „Trei verificări, un singur început.”
+- **Regulile tale.** Cine apasă „Plătește”, ce dovedește că marfa a venit și că un cont nou e al lor, și dacă diferențele mici trec. Cele 40 de pătrate arată ce așteaptă un om și ce pleacă altfel decât la Joyce. Dedesubt, aceeași cerere de două ori: azi și după regulile tale.
+- **Oamenii.** Ce a oprit Joyce, ce scanează depozitul (o oră) și ce întreabă Curtis.
+- **Finalul.** Trei rezultate care nu se adună: timpul oamenilor, facturile care așteaptă, plățile pe cuvântul furnizorului. Dacă nu semnează, Curtis deschide o plată și o urmărește până la început.
+
+Diferențe față de wireframe:
+
+- Coloana din stânga arată cum merge azi, nu „dacă serviciul ar crede tot”. Varianta veche ar fi spus gratuit de unde vine nota la livrarea cu bucăți lipsă.
+- Tabelul nu mai are un total. Orele, banii pierduți prin așteptare și întreținerea stau separat, iar prețul unei ore e scris dedesubt.
+- Curtis spune dinainte ce acceptă la un cont nou: vestea vine mereu de la furnizor, deci contează al cui număr s-a sunat.
+
+**Ce a prins Codex pe ecran** (doar critică), toate reparate: lecția de la final spunea că un cont nou poate începe la Keystone, deși vestea vine mereu prin email; întreținerea pe săptămână se vedea abia după construit; o propunere refuzată era descrisă ca pornită; două conturi diferite puteau arăta la fel; „nimeni nu are cum să știe” spunea prea mult, pentru că scanările există; cifrele vechi stăteau lângă reguli noi, neconstruite.
+
+Salvarea ține pașii și planșeta, sub cheia `agentopolis-keystone`. Ușa din oraș apare după Summit, iar finalul de la Summit trimite aici. Butonul principal de la final duce la altă firmă, pentru că a doua o contrazice pe prima.
+
+Jucat prin clicuri automate, de la început la sfârșit, la 1440, 1280, 768 și 375 px. Nu l-a jucat încă un om.

@@ -6,6 +6,7 @@ import { stateOf as stateOfConstruction, useConstruction } from '../../game/cons
 import { stateOf as stateOfPilot, usePilot } from '../../game/pilot';
 import { stateOf as stateOfBrightwater, useBrightwater } from '../../game/brightwater';
 import { stateOf as stateOfCareer, useCareer } from '../../game/career';
+import { stateOf as stateOfKeystone, useKeystone } from '../../game/keystone';
 import { stateOf as stateOfSummit, useSummit } from '../../game/summit';
 import { stateOf as stateOfRedwood, useRedwood } from '../../game/redwood';
 import { stateOf as stateOfNorthline, useNorthline } from '../../game/northline';
@@ -64,6 +65,7 @@ export function CityOverview() {
   const brightwater = stateOfBrightwater(useBrightwater());
   const redwood = stateOfRedwood(useRedwood());
   const summit = stateOfSummit(useSummit());
+  const keystone = stateOfKeystone(useKeystone());
   const career = stateOfCareer(useCareer());
   const done = road.filter((stop) => isDone(game, stop));
   const [district] = useState(cityHere);
@@ -151,6 +153,12 @@ export function CityOverview() {
           <a className="city-door" href="#/summit">
             <b>Summit Home Warranty</b> <strong>{northlineState[summit]}</strong>{' '}
             <span>For grown-ups: a system that works, and nobody who knows why. What may you take out?</span>
+          </a>
+        )}
+        {(keystone !== 'new' || summit === 'done') && (
+          <a className="city-door" href="#/keystone">
+            <b>Keystone Supply</b> <strong>{northlineState[keystone]}</strong>{' '}
+            <span>For grown-ups: an agent asks for payments, and every check is green. Who wrote it down first?</span>
           </a>
         )}
         {(career !== 'new' || redwood === 'done') && (

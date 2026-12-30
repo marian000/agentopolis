@@ -196,16 +196,14 @@ export interface Replay {
   readonly care: number;
   readonly lost: number;
 }
-const CARE = { folder: 0, list: 110, alone: 130 } as const;
 export function replay({ payments, situation }: Client, rule: Rule): Replay {
-  const { who, goods, account, small } = tidy(rule);
   const outcomes = payments.map((one) => run(one, rule));
   const week = situation.weekly / COUNT;
   const many = (test: (one: Outcome) => boolean) => outcomes.filter(test).length;
   const late = many((one) => one.late);
   return {
     outcomes, hours: (outcomes.reduce((sum, one) => sum + one.minutes, 0) * week) / 60, waits: many((one) => one.asks.length > 0), late, wrong: many((one) => !!one.wrong),
-    care: CARE[who] + (goods === 'scan' || goods === 'both' ? 90 : 0) + (account === 'contract' ? 80 : 0) + (small ? 30 : 0), lost: late * week * EARLY,
+    care: piecesOf(rule).reduce((sum, one) => sum + UPKEEP[one], 0), lost: late * week * EARLY,
   };
 }
 /** Dollars a week that a rule costs. Only for tests and balance: a player never sees one number. */
@@ -222,6 +220,8 @@ export const VISIT = 1;
 export const PIECES = ['list', 'alone', 'scan', 'slip', 'joyce', 'contract', 'small'] as const;
 export type Piece = (typeof PIECES)[number];
 export const PRICE: Readonly<Record<Piece, number>> = { list: 3, alone: 5, scan: 4, slip: 1, joyce: 1, contract: 3, small: 3 };
+/** Dollars a week to look after each piece. The player sees it before building, next to the hours. */
+export const UPKEEP: Readonly<Record<Piece, number>> = { list: 110, alone: 130, scan: 90, slip: 0, joyce: 0, contract: 80, small: 30 };
 export type Step =
   | { readonly do: 'open'; readonly id: number }
   | { readonly do: 'visit' }

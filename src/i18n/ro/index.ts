@@ -11,6 +11,7 @@ import { pilot } from './pilot';
 import { brightwater } from './brightwater';
 import { career } from './career';
 import { redwood } from './redwood';
+import { keystone } from './keystone';
 import { summit } from './summit';
 import { northline } from './northline';
 import { part } from './part';
@@ -57,6 +58,7 @@ const dictionary: Dictionary = {
   ...brightwater,
   ...redwood,
   ...summit,
+  ...keystone,
   ...career,
   ...phones,
   ...change,

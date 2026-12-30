@@ -1,7 +1,9 @@
 import { beforeAll, afterAll, describe, expect, it } from 'vitest';
 import { buildingInfo } from '../levels/buildings';
 import { contracts } from '../levels/contracts';
+import * as supply from '../levels/keystone';
 import * as warranty from '../levels/summit';
+import * as keystone from '../sim/keystone';
 import * as summit from '../sim/summit';
 import { moneyFor, type WeekPlan } from '../game/week';
 import { CONTRACTS } from '../levels/contracts/contract';
@@ -607,6 +609,47 @@ describe('texts put together by the code', () => {
     for (const all of [...Object.values(warranty.howInfo), ...Object.values(warranty.checkInfo), warranty.routeInfo]) add(`${all[1]} Already built.`, `${all[1]} 4 h`);
     expect(unknown(texts)).toEqual([]);
     expect([...texts].filter((text) => /undefined|NaN|\d\.\d{3}/.test(text))).toEqual([]);
+  });
+
+  it('knows every payment, rule and table at Keystone Supply', () => {
+    const texts = new Set<string>();
+    const add = (...some: readonly (string | null | undefined)[]) => some.forEach((text) => text && texts.add(text));
+    for (let run = 0; run < keystone.RUNS; run += 5) {
+      const client = keystone.clientOf(run);
+      const all = keystone.visible(client, { ...keystone.startWork, opened: client.payments.map(({ id }) => id), visited: true });
+      add(supply.doorText(all.door!));
+      for (const payment of all.payments) {
+        const followed = { ...payment, ...payment.origins! };
+        const chains = supply.chainsOf(run, followed);
+        add(...supply.flagsOf(payment), supply.lastMonth(run, payment), supply.beginningsText(chains), supply.supplierOf(run, payment.id).what);
+        for (const { steps, source } of chains) {
+          const { name, says, by } = supply.sourceOf(run, source, followed);
+          add(...steps.flat(), name, ...says, `Written by ${by}`);
+        }
+        if (payment.stopped) add(supply.stopNote(run, all.payments, payment.id));
+      }
+      for (const rule of keystone.everyRule.filter((_, i) => i % 5 === run % 5 || !i)) {
+        const work = keystone.apply(keystone.startWork, { do: 'build', rule });
+        const { payments } = keystone.visible(client, { ...work, rule });
+        for (const payment of payments) {
+          for (const { name, does, says } of supply.looksOf(run, payment, rule, payment.outcome.asks)) add(name, does, says);
+          add(supply.resultText(payment.outcome));
+        }
+        add(...supply.ruleText(rule));
+        const ended = { ...work, rule, guess: 70 } as const;
+        const end = keystone.endOf(client, ended)!;
+        expect(supply.lessonsOf(client, ended, end).length, `${run}`).toBeGreaterThan(0);
+        expect(!!supply.openedByCurtis(client, ended, end), `${run}`).toBe(!end.signed);
+        add(supply.headText(end), supply.marciaEnds(client, ended, end), supply.curtisEnds(end), supply.openedByCurtis(client, ended, end)?.text, ...supply.lessonsOf(client, ended, end));
+      }
+    }
+    for (const built of [[], ['scan'], ['slip'], keystone.PIECES] as const) for (const [info, ids] of [[supply.whoInfo, keystone.WHO], [supply.goodsInfo, keystone.GOODS], [supply.accountInfo, keystone.ACCOUNTS]] as const) {
+      for (const id of ids) add(`${(info as Record<string, readonly [string, string]>)[id]![1]} ${supply.pickPrice(built, id)}`);
+      add(`${supply.smallInfo[1]} ${supply.pickPrice(built, 'small')}`);
+    }
+    for (const one of ['over', 'done', 'unknown', 'time', 'guess'] as const) for (const doing of ['build', 'open'] as const) add(supply.refusalText(one, doing));
+    expect(unknown(texts)).toEqual([]);
+    expect([...texts].filter((text) => /undefined|NaN|\d\.\d/.test(text))).toEqual([]);
   });
 
   it('knows every paper, report and offer of the career', () => {
