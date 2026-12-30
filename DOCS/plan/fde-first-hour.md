@@ -1,7 +1,7 @@
 # F5, prima oră: unde se pierde de fapt timpul?
 
 - **Data:** 30 decembrie 2026
-- **Stare:** plan. Nimic nu e construit. Un [calcul de probă](#9-ce-am-verificat) arată că ideea ține, cu trei puncte slabe de reparat.
+- **Stare:** plan. Nimic nu e construit. Un [calcul de probă](#9-ce-am-verificat) refăcut după reparații, arată că ideea ține, și cu alte cifre. Ce nu poate arăta: dacă schița e plăcută de făcut.
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md), pasul F5. Vine după [Brightwater](fde-second-client.md) (`#/brightwater`).
 - **Cine a contribuit:** două runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit planurile, regulile din cod, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners) și [OpenTTD](https://github.com/OpenTTD/OpenTTD).
 
@@ -86,7 +86,14 @@ Trei cartonașe, unul sub altul, cu liste și căsuțe. Fără tras cu mouse-ul,
 | Confirmă mașina | Începe după: cererea sau oferta scrisă; ori nu e nevoie |
 | Trimite oferta | Așteaptă: oferta, confirmarea, sau amândouă |
 
-Exemplu: confirmarea începe odată cu cererea, sau abia după ce e scrisă oferta? În ambele cazuri, oferta de ieri pleacă la 14:43. Diferența se vede când la Greg e coadă și oferta e gata după ora la care confirmă Tanya: într-un caz mai aștepți o rundă, în celălalt nu. Afli întrebând-o pe Tanya când ajunge o cerere la ea.
+Exemplul cel mai bun a ieșit din calcul. Tanya confirmă la 11:30 și la 14:40. Două explicații se potrivesc **exact** cu aceeași săptămână:
+
+| De ce de două ori pe zi? | „Confirmă la fiecare oră” | „Citește direct tabela” |
+|---|---|---|
+| Atunci se face planul mașinilor | Nu schimbă nimic | Merge foarte bine |
+| Atunci apucă ea să răspundă, iar planul se schimbă tot timpul | Merge foarte bine | Tabela e în urmă, promiți greșit |
+
+Nicio oră din inbox nu le desparte. Le desparte o întrebare pusă Tanyei.
 
 Ora e în joc, nu pe ceas: 60 de minute de cheltuit pe oameni. Citești și gândești cât vrei.
 
@@ -104,15 +111,16 @@ Unele nu au AI. „Nimic” e un răspuns permis, cu dovezi.
 
 ## 7. Altfel la fiecare joc
 
-Cinci fapte, independente, fiecare da sau nu: 32 de situații.
+Șase fapte, independente, fiecare da sau nu: 64 de situații. Trei se văd gratis în inbox, trei se află doar de la oameni.
 
 | Faptul | Unde se vede |
 |---|---|
-| Cererile vin grămadă sau pe rând | Orele din inbox |
-| Multe cereri sunt ciudate | Ofertele terminate și corectate |
-| Aproape orice ofertă așteaptă producția | O demonstrație la Tanya, orele fișelor |
-| Tabela de mașini e în urmă | Tabela față de ce s-a tipărit |
-| Clienții pleacă din cauza timpului sau a promisiunilor greșite | Comenzile pierdute, clientul care a plecat |
+| Cererile vin grămadă sau pe rând | Inbox |
+| Multe cereri sunt ciudate | Inbox, ofertele terminate |
+| Aproape orice ofertă așteaptă producția | Inbox, orele din fișe |
+| Planul mașinilor se schimbă de două ori pe zi sau tot timpul | Tanya |
+| Clienții pleacă din cauza timpului sau a promisiunilor încălcate | Un client care a plecat |
+| Tipografia e plină sau mai are loc | Tanya, colegul care pregătește fișierele |
 
 Paula spune aceeași frază de fiecare dată.
 
@@ -126,42 +134,46 @@ Previziunea se adună cu cele de la ceilalți clienți, pentru „cât de bine t
 
 ## 9. Ce am verificat
 
-O simulare a unei săptămâni la tipografie: toate cele 32 de situații, 17 schimbări, câte 60 de săptămâni. Scorul e în dolari pe săptămână: comenzi câștigate, minus greșeli, timpul oamenilor și construcția. A fost o probă aruncată, nu regulile jocului.
+O simulare a unei săptămâni la tipografie: 64 de situații, 19 planuri (o schimbare, două sau niciuna), câte 200 de săptămâni. Scorul e în dolari pe săptămână: comenzi câștigate, minus greșeli, timpul oamenilor, munca lăsată baltă și construcția. E o probă aruncată, nu regulile jocului.
 
-| Cum hotărăști | Dolari pe săptămână |
+Firma câștigă 4.124 $ fără tine. Cine știe totul o duce la 5.032 $. Tabelul arată cât iei din diferență:
+
+| Cum hotărăști | Din câștigul posibil |
 |---|---:|
-| Știi totul | 5.331 |
-| Trei lucruri aflate, alese după ce ai văzut deja | 5.316 |
-| Două lucruri aflate | 5.305 |
-| Mereu același plan, cel mai bun dintre ele | 5.139 |
-| Nu schimbi nimic | 4.172 |
-| Faci mereu ce cere Paula | 3.992 |
+| Știi totul | 100% |
+| Citești inboxul și pui două întrebări, a doua după răspunsul primei | 98% |
+| Citești inboxul și pui o întrebare, aleasă după ce ai citit | 82% |
+| Citești inboxul și pui mereu aceeași întrebare, cea mai bună | 71% |
+| Citești doar inboxul | 37% |
+| Mereu același plan, cel mai bun dintre ele | 15% |
+| Faci mereu ce cere Paula | -10% |
+| Un coleg la vârf și confirmare la fiecare oră, planul prudent de data trecută | -28% |
 
-**Ce arată bine:**
+**Cele trei slăbiciuni din primul calcul:**
 
-- Opt planuri diferite sunt undeva cele mai bune. Cel mai des câștigător ia 8 situații din 32.
-- Ce cere Paula, singur, nu câștigă niciodată. Împreună cu altă schimbare câștigă în 5 situații.
-- Clipa din secțiunea 4 iese din calcul: când totul așteaptă producția, asistentul scade așteptarea doar de la 139 la 131 de minute, iar confirmarea la fiecare oră o scade la 46.
-- Citirea directă a tabelei poate fi cea mai bună sau poate pierde aproape 10.000 $ pe săptămână, după cât de în urmă e tabela.
-- Fiecare fapt schimbă planul cel mai bun în cel puțin 6 din 16 perechi.
+| Era | Ce am schimbat | Acum |
+|---|---|---|
+| Planul prudent lua 83% fără să afle nimic | Cine ajută lasă altă muncă, iar o tipografie plină nu poate tipări comenzi în plus fără ore suplimentare | Pierde: strică firma în 34 din 64 de situații |
+| Paula nu avea niciodată dreptate singură | Cererile standard chiar se scriu repede, cu verificare. Asistentul ia însă trei din zece cereri ciudate drept standard | Are dreptate singură în 2 situații și e la cel mult 50 $ de cel mai bun plan în 8. AI-ul e în planul cel mai bun în 21 din 64 |
+| Două lucruri aflate, oricare, ajungeau | Planul mașinilor, cu cele două explicații | O întrebare aleasă ia 82%, una mereu la fel 71% |
 
-**Ce e slab și trebuie rezolvat în reguli:**
+- **Cincisprezece planuri** sunt undeva cele mai bune. Niciunul nu câștigă în mai mult de 10 situații din 64.
+- **„Nu schimba nimic”** e cel mai bun în 10 situații, mereu când tipografia e plină și clienții pleacă din cauza promisiunilor. Acolo mai multe comenzi înseamnă mai multe întârzieri.
+- **Clipa din secțiunea 4 ține:** când totul așteaptă producția, asistentul scade așteptarea doar de la 131 la 119 minute. Confirmarea la fiecare oră o scade la 43, dacă planul se schimbă tot timpul, sau deloc, dacă nu.
 
-- **Planul prudent pierde prea puțin.** Se pot câștiga cel mult 1.159 $ peste „nu schimbi nimic”. „Un coleg la orele de vârf și confirmare la fiecare oră” ia 83% din ei fără să afli nimic.
-- **După două lucruri aflate știi aproape tot:** 98% din câștigul posibil. Restul cercetării nu mai contează. Trebuie comparat și cu orice pereche fixă de întrebări, ca să conteze *ce* întrebi.
-- **AI-ul câștigă rar și mereu cu ajutor.** Dacă rămâne așa, jucătorul învață „nu lua AI”, alt răspuns pe de rost.
-- Prima încercare dădea „nu schimba nimic” în 14 cazuri și aglomerările nu contau. Am schimbat o dată cifrele și am adăugat ajutorul la orele de vârf. Rezultatul depinde deci de cifre alese de mine.
-- Calculul nu are schița, nici munca pe care o lasă baltă cine ajută. Nu știm încă dacă desenatul procesului e plăcut sau e muncă de birou. Asta poate spune doar wireframe-ul.
+**Ține și cu alte cifre?** Am schimbat pe rând răbdarea clienților, prețul greșelilor, cât de des se încurcă asistentul, costul construcției și câte cereri vin: nouă variante, cu cereri pe rând și grămadă. Fiecare a avut câte 30 de săptămâni pe situație.
 
-### Cum le repar în reguli
+- Peste tot, o întrebare aleasă a luat 72–88%, iar două 96–99%.
+- Doar inboxul nu a trecut de 55%, iar cel mai bun plan fix de 45%.
+- Cel mai fragil e cât de des are Paula dreptate singură: între 0 și 4 situații din 32.
 
-| Slăbiciunea | Reparația, cu un motiv adevărat |
-|---|---|
-| Planul prudent | Ajutorul nu e gratis. Colegul lasă altă muncă: pregătește fișierele pentru tipar. Tanya se întrerupe de opt ori pe zi în loc de două, deci pierde vreo patru ore pe săptămână de programat mașini. Într-o săptămână liniștită nu se simte; când tipografia e plină, comenzile deja câștigate întârzie |
-| Paula nu are niciodată dreptate singură | Când 20 din 24 de cereri venite odată sunt standard și nu cer confirmare, Greg le scrie în 140 de minute, iar cu asistent și verificare ies în 25. Asta trebuie să ajungă singură undeva, fără să fie forțată |
-| Cercetarea se termină prea repede | Se numără fiecare pereche fixă de întrebări. Dacă una merge peste tot, faptele se schimbă |
+**Ce rămâne slab:**
 
-Din prima reparație iese și o lecție bună: **poți grăbi un birou și încetini firma.** Tipografia plină sau liberă ar fi al șaselea fapt, deci unul dintre cele cinci trebuie scos sau unit.
+- Paula are dreptate singură prea rar. În wireframe, a doua situație trebuie să fie una dintre acelea, altfel jucătorul învață „nu lua AI”.
+- Două întrebări bune ajung aproape de maxim. Ora trebuie să încapă cam atât, plus o greșeală, altfel nu mai e o alegere.
+- Greutatea venirii grămadă e mică: fără ea pierzi 2%. Rămâne fiindcă se vede gratis și îi dă dreptate Paulei.
+- Calculul presupune că jucătorul judecă perfect ce a aflat. Un începător va lua mai puțin; asta măsoară regulile, nu proba.
+- Nu știm dacă schița e plăcută sau e muncă de birou. Asta poate spune doar wireframe-ul.
 
 ## 10. Prin ce diferă de ce avem
 
@@ -188,7 +200,7 @@ Un wireframe de 10–12 minute: o situație, vreo opt cereri, schița, trei oame
 ## 12. Ordinea
 
 - [ ] **F5a. Autorul joacă Northline, construcția, pilotul și Brightwater,** iar eu repar ce nu merge. Poate schimba planul ăsta cu totul.
-- [ ] **F5b. Calculul refăcut,** cu [reparațiile din secțiunea 9](#cum-le-repar-în-reguli) și cu schițe care explică la fel trecutul.
+- [ ] **F5b. Calculul refăcut.** Făcut, se bifează de autor. Cele trei slăbiciuni sunt reparate: [cifrele](#9-ce-am-verificat).
 - [ ] **F5c. Wireframe jucabil,** în artefactul comun.
 - [ ] **F5d. Regulile și testele.**
 - [ ] **F5e. Ecranul, salvarea, două limbi.**
@@ -202,7 +214,7 @@ Un wireframe de 10–12 minute: o situație, vreo opt cereri, schița, trei oame
 | Clienți generați, altul la fiecare joc | O singură firmă, cu probleme cu adevărat diferite |
 | Construim acum | Planificăm acum. Întâi se joacă ce există |
 | Reluarea trecutului spune dacă schița e bună | Ar fi rezolvat schița singură. Mai multe explicații trebuie să se potrivească |
-| Planul prudent ia 96% din maxim | Măsura greșită. Firma câștigă și fără tine; din ce poți adăuga ia 83% |
+| Planul prudent ia 96% din maxim | Măsura greșită. Firma câștigă și fără tine; din ce puteai adăuga lua 83%. După reparație pierde |
 | Un proces desenat liber | Trei cartonașe cu liste |
 
 ## 14. Pe ce ne bazăm
