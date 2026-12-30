@@ -214,13 +214,13 @@ Două lucruri intră de acum, fiindcă mai târziu ar costa mult: previziunile s
 - [ ] **F4. Al doilea client**, care moștenește piesele, obligațiile și reputația de la primul. Are [planul lui](fde-second-client.md) și un [wireframe](../design/wireframe-fde-second-client.md) de jucat. E construit și se joacă la `#/brightwater`; autorul nu l-a jucat încă.
 - [ ] **F5. Prima oră:** un client necunoscut, fără Ruth, la care afli singur unde se pierde timpul. Are [planul ei](fde-first-hour.md) și un [wireframe](../design/wireframe-fde-first-hour.md). E construită și se joacă la `#/redwood`; autorul nu a jucat-o încă.
 - [ ] **F6. Cariera fără sfârșit.** Autorul a cerut-o înainte să le joace pe celelalte. Are [planul ei](fde-career.md), e construită, cu un oraș 3D, și se joacă la `#/career`; autorul nu a jucat-o încă.
+- [ ] **F7. Sistemul moștenit:** un client cu un sistem AI făcut de altcineva, care a plecat. Ce ai voie să scoți? Are doar [planul](fde-inherited-system.md).
 
 ### Mai târziu
 
 | Ideea | Ce exersezi | De ce nu acum |
 |---|---|---|
 | Același adevăr, trei oameni: directorul, inginerul, securitatea | Alegi ce spui fiecăruia fără să minți pe nimeni | Cere întâi o recomandare terminată |
-| Preiei sistemul făcut de altcineva | Citești ce există înainte să schimbi | Are nevoie de F2 |
 | Proba de interviu: 45 de minute, o problemă vagă, un client nevăzut | Descompui o problemă sub presiune | Are nevoie de mai mulți clienți |
 | Comparație cu modele adevărate, cu cheltuială limitată | Vezi zgomotul real | Cheia API cere un server, iar jocul nu are |
 

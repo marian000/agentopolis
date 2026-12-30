@@ -26,7 +26,7 @@ Trimise de autor pe 30 decembrie 2026. Sunt postări de pe rețele, nu documenta
 
 ## Ce ar merita adăugat
 
-1. **Unul sau mai mulți agenți?** Același job, făcut de un agent, de un agent cu un verificator sau de un agent care împarte munca. Câștigă fiecare undeva: împărțirea ajută când părțile sunt independente și strică atunci când un agent nu știe ce a hotărât celălalt. E golul cel mai clar și era deja lăsat pentru etapa 8.
+1. **Unul sau mai mulți agenți?** Același job, făcut de un agent, de un agent cu un verificator sau de un agent care împarte munca. Câștigă fiecare undeva: împărțirea ajută când părțile sunt independente și strică atunci când un agent nu știe ce a hotărât celălalt. E golul cel mai clar și era deja lăsat pentru etapa 8. *Intră în [planul F7](../plan/fde-inherited-system.md).*
 2. **Fișa postului.** Ce scrii la „nu face niciodată” și la „întreabă întâi”, apoi o săptămână în care se vede ce ai uitat.
 3. **Lista de lecții care crește.** Fiecare corectură devine regulă, până când două se contrazic.
 
