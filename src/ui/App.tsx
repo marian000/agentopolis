@@ -49,6 +49,7 @@ const NorthlineScreen = lazy(() => import('./screens/NorthlineScreen'));
 const ConstructionScreen = lazy(() => import('./screens/ConstructionScreen'));
 const PilotScreen = lazy(() => import('./screens/PilotScreen'));
 const BrightwaterScreen = lazy(() => import('./screens/BrightwaterScreen'));
+const RedwoodScreen = lazy(() => import('./screens/RedwoodScreen'));
 
 const titles: Readonly<Record<string, string>> = {
   '#/client': 'The client',
@@ -71,6 +72,7 @@ const titles: Readonly<Record<string, string>> = {
   '#/construction': 'Northline Freight: the construction',
   '#/pilot': 'Northline Freight: the pilot',
   '#/brightwater': 'Brightwater Residential',
+  '#/redwood': 'Redwood Print',
   '#/quarter': 'The city in 3D: a first look',
   '#/trace': 'Trace one request',
   '#/city': 'Your city',
@@ -159,6 +161,8 @@ export function App() {
         return <PilotScreen />;
       case '#/brightwater':
         return <BrightwaterScreen />;
+      case '#/redwood':
+        return <RedwoodScreen />;
       case '#/quarter':
         return <QuarterScreen />;
       case '#/codex':

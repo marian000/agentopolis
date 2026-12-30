@@ -5,6 +5,7 @@ import { isPassed, starsFor } from '../../game/progress';
 import { stateOf as stateOfConstruction, useConstruction } from '../../game/construction';
 import { stateOf as stateOfPilot, usePilot } from '../../game/pilot';
 import { stateOf as stateOfBrightwater, useBrightwater } from '../../game/brightwater';
+import { stateOf as stateOfRedwood, useRedwood } from '../../game/redwood';
 import { stateOf as stateOfNorthline, useNorthline } from '../../game/northline';
 import { canWait, doorOf, enter, isDone, nextStop, putOff } from '../../game/road';
 import { LEVELS, newGame, updateGame, useGame, type Progress } from '../../game/store';
@@ -59,6 +60,7 @@ export function CityOverview() {
   const construction = stateOfConstruction(useConstruction());
   const pilot = stateOfPilot(usePilot());
   const brightwater = stateOfBrightwater(useBrightwater());
+  const redwood = stateOfRedwood(useRedwood());
   const done = road.filter((stop) => isDone(game, stop));
   const [district] = useState(cityHere);
   const knowsWeeks = done.some(({ id }) => id === 'weeks');
@@ -133,6 +135,12 @@ export function CityOverview() {
           <a className="city-door" href="#/brightwater">
             <b>Brightwater Residential</b> <strong>{northlineState[brightwater]}</strong>{' '}
             <span>For grown-ups: a second client, and a folder of genuine papers. Which one decides?</span>
+          </a>
+        )}
+        {(redwood !== 'new' || brightwater === 'done') && (
+          <a className="city-door" href="#/redwood">
+            <b>Redwood Print</b> <strong>{northlineState[redwood]}</strong>{' '}
+            <span>For grown-ups: a director asks for an AI. You have one hour to find out where the time really goes.</span>
           </a>
         )}
       </div>

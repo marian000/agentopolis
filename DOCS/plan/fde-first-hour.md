@@ -1,7 +1,7 @@
 # F5, prima oră: unde se pierde de fapt timpul?
 
 - **Data:** 30 decembrie 2026
-- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-first-hour.md) pe care autorul nu l-a jucat. În joc sunt construite [regulile și testele](#15-ce-a-ieșit-din-reguli), fără ecran. Un [calcul de probă](#9-ce-am-verificat), refăcut după reparații, arată că ideea ține, și cu alte cifre. Ce nu poate arăta: dacă schița e plăcută de făcut.
+- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-first-hour.md) pe care autorul nu l-a jucat. În joc sunt construite [regulile și testele](#15-ce-a-ieșit-din-reguli) și [ecranul](#16-ecranul), la `#/redwood`; autorul nu l-a jucat. Un [calcul de probă](#9-ce-am-verificat), refăcut după reparații, arată că ideea ține, și cu alte cifre. Ce nu poate arăta: dacă schița e plăcută de făcut.
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md), pasul F5. Vine după [Brightwater](fde-second-client.md) (`#/brightwater`).
 - **Cine a contribuit:** două runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit planurile, regulile din cod, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners) și [OpenTTD](https://github.com/OpenTTD/OpenTTD).
 
@@ -202,8 +202,8 @@ Un wireframe de 10–12 minute: o situație, vreo opt cereri, schița, trei oame
 - [ ] **F5a. Autorul joacă Northline, construcția, pilotul și Brightwater,** iar eu repar ce nu merge. Poate schimba planul ăsta cu totul.
 - [ ] **F5b. Calculul refăcut.** Făcut, se bifează de autor. Cele trei slăbiciuni sunt reparate: [cifrele](#9-ce-am-verificat).
 - [ ] **F5c. Wireframe jucabil,** în artefactul comun. [Făcut](../design/wireframe-fde-first-hour.md), autorul nu l-a jucat încă.
-- [ ] **F5d. Regulile și testele.** [Făcute](#15-ce-a-ieșit-din-reguli), se bifează de autor după ce există ecranul.
-- [ ] **F5e. Ecranul, salvarea, două limbi.**
+- [ ] **F5d. Regulile și testele.** [Făcute](#15-ce-a-ieșit-din-reguli), se bifează după ce autorul joacă.
+- [ ] **F5e. Ecranul, salvarea, două limbi.** [Făcute](#16-ecranul), se bifează după ce autorul joacă.
 
 **Nu intră:** firme generate, bani și echipă, cronometru adevărat, notă de interviu, desen liber cu mouse-ul (legăturile trebuie să meargă și din tastatură).
 
@@ -224,7 +224,7 @@ Un wireframe de 10–12 minute: o situație, vreo opt cereri, schița, trei oame
 
 ## 15. Ce a ieșit din reguli
 
-Cifrele sunt inventate pentru joc. Regulile sunt în `src/sim/redwood.ts`, probele în `src/sim/redwood.test.ts`. Ecranul nu există încă.
+Cifrele sunt inventate pentru joc. Regulile sunt în `src/sim/redwood.ts`, probele în `src/sim/redwood.test.ts`. Ecranul e descris în [secțiunea 16](#16-ecranul).
 
 ### Cum se joacă
 
@@ -267,3 +267,35 @@ Cifrele sunt inventate pentru joc. Regulile sunt în `src/sim/redwood.ts`, probe
 - Jucătorul nou, cu reguli simple, câștigă puțin mai mult decât cel care citește doar hârtiile și știe totul pe de rost.
 - Desenul lasă asistentul să recunoască orice cerere ciudată, și după ce Greg ți-a arătat că nu poate.
 - Aproape orice plan ales din obișnuință pierde bani în medie. E realist, dar poate descuraja.
+
+## 16. Ecranul
+
+Se joacă la `#/redwood`. Ușa apare pe ecranul orașului după ce termini Brightwater, iar finalul Brightwater are o legătură spre el. Nu duci nimic cu tine de la clienții dinainte și nu ai pe cine întreba: Ruth nu apare aici.
+
+| Pagina | Ce faci |
+|---|---|
+| Ieri | Vezi opt cereri pe o linie de timp, le deschizi, citești e-mailul și orele notate |
+| Schița | Completezi trei cartonașe, reiei ziua de ieri, încerci cel mult două schimbări |
+| Oamenii | Pui întrebări cât țin cele 60 de minute |
+| Propunerea ta | Alegi schimbarea, arăți o cerere, spui la ce te aștepți și ce nu ai verificat |
+
+La final vezi o săptămână obișnuită înainte și după, schița ta lângă tipografia adevărată, ce nu arătau hârtiile și de ce schimbarea a adus atât.
+
+Aceiași opt clienți scriu în fiecare tipografie, dar oricare poate avea o cerere obișnuită sau una ciudată, deci numele nu spune nimic. Ce vrea clientul se vede abia după ce deschizi cererea.
+
+**Fișierele:** textele în `src/levels/redwood.ts`, salvarea în `src/game/redwood.ts`, desenul în `src/ui/redwood/`, româna în `src/i18n/ro/redwood.ts`.
+
+### Ce s-a reparat pe parcurs
+
+- Cele opt cereri veneau aproape toate de dimineață și puteau păcăli. Acum sunt alese din toată ziua.
+- După Codex: presupunerea despre planul mașinilor spune acum exact pe ce se sprijină schimbarea aleasă. Înainte, finalul putea confirma o explicație greșită.
+- După Codex: vina pentru prețurile greșite cade pe asistent doar dacă, fără el, ar fi fost mai puține. Înainte putea lua vina tabelei.
+- După Codex: ecranul spune din timp că prețul construcției se împarte pe șase luni, altfel nu aveai cum să ghicești câștigul.
+- După Codex: Paula nu mai spune că se muncește mai mult când de fapt doar se câștigă mai puțin.
+- Dacă browserul nu poate salva, ecranul o spune. Celelalte ecrane încă nu o fac.
+
+### Ce rămâne slab
+
+- O cerere care pleacă la ora din schiță dovedește puțin. Textul spune acum doar atât, dar regula acceptă și o schiță greșită.
+- A fost verificat în browser la 1280×720, 768 și 375 px, nu pe un telefon adevărat.
+- Nu se știe încă dacă schița e plăcută de făcut. Asta arată doar jocul.

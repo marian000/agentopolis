@@ -30,6 +30,7 @@ export type Route =
   | '#/construction'
   | '#/pilot'
   | '#/brightwater'
+  | '#/redwood'
   | '#/trace'
   | '#/city'
   | '#/codex';

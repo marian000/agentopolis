@@ -195,4 +195,18 @@ export const same: readonly string[] = [
   'Omar Diaz',
   'Joan',
   'Karen',
+
+  // Redwood Print
+  'Redwood Print',
+  'Mill Street Dental',
+  'Larkin & Sons',
+  'Riverside Theater',
+  'Pine Ridge School',
+  'Oakfield Realty',
+  'June Abbott',
+  'Hale Plumbing',
+  'Paula',
+  'Greg',
+  'Tanya',
+  'Victor',
 ];

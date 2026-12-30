@@ -119,14 +119,16 @@ function nextRound(rounds: readonly number[], from: number): number {
 /* The shop as it is */
 
 const PAY = 0.45;
-const ORDER = 110;
+/** What the shop keeps of an order, in dollars. */
+export const ORDER = 110;
 const LATE = 1.5;
-const ROOM = 40;
+/** Orders a week that a full shop can print without overtime. */
+export const ROOM = 40;
 const OVERTIME = 70;
 /** What it takes to build, in hours of work, and what it costs in dollars to keep each week. */
-const BUILD: Readonly<Record<Idea, number>> = { assistant: 90, hourly: 10, board: 60, open: 15, sort: 20, help: 8 };
-const KEEP: Readonly<Partial<Record<Idea, number>>> = { assistant: 60, board: 60 };
-const WAGE = 60;
+export const BUILD: Readonly<Record<Idea, number>> = { assistant: 90, hourly: 10, board: 60, open: 15, sort: 20, help: 8 };
+export const KEEP: Readonly<Partial<Record<Idea, number>>> = { assistant: 60, board: 60 };
+export const WAGE = 60;
 /** A build is paid back over half a year. */
 const WEEKS = 26;
 /** Six more rounds a day for Tanya, eight minutes each. */
@@ -248,12 +250,14 @@ function draw(situation: Situation, random: () => number): Yesterday | null {
   const asked = many((one) => !one.shelf);
   if (situation.odd ? unusual < 10 || unusual > 14 : unusual < 2 || unusual > 3) return null;
   if (situation.waits ? asked < 27 || asked > 29 : asked < 3 || asked > 5) return null;
+  // From anywhere in the day, so that the eight do not all come from the morning.
+  const pick = (test: (one: Request) => boolean) => { const all = requests.filter(test); return all[Math.floor(random() * all.length)]; };
   // A round passed between the request and the quote: only this shows that the quote comes first.
-  const between = requests.find((one) => !one.shelf && nextRound(ROUNDS, one.at) !== one.confirmed);
+  const between = pick((one) => !one.shelf && nextRound(ROUNDS, one.at) !== one.confirmed);
   // The lost customer would have ordered after ten minutes, else the call would teach nothing.
-  const lost = requests.find((one) => !one.ordered && jobs[one.id]!.wish < chance(10) && !one.unusual && one.sent < DAY && one.sent - one.at > 40 && (situation.waits ? !one.shelf : one.shelf));
-  const shelf = requests.find((one) => one.shelf && !one.unusual && one !== lost);
-  const waiting = requests.find((one) => !one.shelf && one !== between && one !== lost);
+  const lost = pick((one) => !one.ordered && jobs[one.id]!.wish < chance(10) && !one.unusual && one.sent < DAY && one.sent - one.at > 40 && (situation.waits ? !one.shelf : one.shelf));
+  const shelf = pick((one) => one.shelf && !one.unusual && one !== lost);
+  const waiting = pick((one) => !one.shelf && one !== between && one !== lost);
   const strange = requests.filter((one) => one.unusual && one !== between && one !== waiting).slice(0, situation.odd ? 3 : 1);
   if (!between || !lost || !shelf || !waiting || !strange.length || between === lost) return null;
   const chosen = new Set([lost, between, shelf, waiting, ...strange].map(({ id }) => id));
@@ -438,7 +442,7 @@ export function visible(client: Client, work: Work, parts: Parts = []) {
       /** Only somebody who opens it reads what they wanted and whether the paper was there. */
       return { ...one, open: opened.includes(id) ? { unusual, shelf } : null };
     }),
-    lost: day.lost,
+    lost: day.lost, won: day.requests.filter(({ ordered }) => ordered).length,
     sketch, fits: plain && fitOf(day, plain), plain,
     /** Opened requests that the drawing explains, and that can stand behind a proposal. */
     proofs: opened.filter((id) => holdsFor(day, sketch, id)),

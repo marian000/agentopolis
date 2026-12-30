@@ -55,6 +55,8 @@ import * as handover from '../levels/pilot';
 import * as pilots from '../sim/pilot';
 import * as folder from '../levels/brightwater';
 import * as homes from '../sim/brightwater';
+import * as print from '../levels/redwood';
+import * as shop from '../sim/redwood';
 import * as rollout from '../levels/rollout';
 import { afterSigning, everyEarly, everyLate, forecast as rolloutForecast, KINDS as SHOP_KINDS, NOTHING_LATER, play as playRollout, quarterOf, resultOf as resultOfRollout, sizesOf, type Step as RolloutStep } from '../sim/rollout';
 import { allTexts } from './extract';
@@ -536,6 +538,31 @@ describe('texts put together by the code', () => {
     // A note and its hours, as the buttons show them.
     for (const { any, use, joan } of [{ ...folder.ruleInfo.home, ...folder.ruleInfo.empty }]) for (const [, note] of [any, use, joan]) add(`${note} 2 h`, `${note} 4 h back`);
     for (const [, note] of [...Object.values(folder.visitInfo), ...Object.values(folder.supportInfo)]) add(`${note} 3 h`, `${note} 3 h back`);
+    expect(unknown(texts)).toEqual([]);
+    expect([...texts].filter((text) => /undefined|NaN|\d\.\d{2}/.test(text))).toEqual([]);
+  });
+
+  it('knows every hour, trial and ending at Redwood Print', () => {
+    const texts = new Set<string>();
+    const add = (...some: readonly (string | null)[]) => some.forEach((text) => text && texts.add(text));
+    for (let run = 0; run < shop.everySituation.length; run++) {
+      const client = shop.clientOf(run);
+      const day = shop.yesterdayOf(client);
+      for (const asked of [['plan', 'lost', 'habit'], ['floor', 'greg', 'paula']] as const) {
+        let work = shop.play(client, [...day.open.map((id) => ({ do: 'open', id }) as const), { do: 'draw', sketch: shop.truthOf(client) }]);
+        for (const who of asked) work = shop.apply(client, work, { do: 'ask', who });
+        for (const parts of shop.everyPlan) {
+          const seen = shop.visible(client, work, parts);
+          add(...seen.asked.filter(({ done }) => done).map(({ who, shows }) => print.answerText(who, shows, seen.left)), print.minutesText(seen.wait), print.planText(parts), ...seen.assumed.map((one) => print.assumedText(one, parts)));
+          for (const one of seen.requests) add(...print.eventsOf(one).flat());
+          if (seen.trial) add(print.paulaTries(seen.plain!, seen.trial, parts), print.behindText(seen.trial.behind), ...seen.trial.sent.map(print.clockText));
+          const end = shop.endOf(client, shop.apply(client, work, { do: 'propose', parts, guess: { value: 500, sure: 70 }, open: seen.assumed[0]!, proof: day.open[0]! }))!;
+          expect(print.lessonsOf(end, parts).length, `${run} ${parts}`).toBeGreaterThan(0);
+          add(print.moneyText(end.gain), print.paulaEnds(end, parts), ...print.weekRows(end).flat(), ...print.factsOf(end).map(([, text]) => text), ...print.lessonsOf(end, parts), print.heldText(end.held === true));
+        }
+      }
+    }
+    for (const idea of shop.IDEAS) add(print.priceText(idea));
     expect(unknown(texts)).toEqual([]);
     expect([...texts].filter((text) => /undefined|NaN|\d\.\d{2}/.test(text))).toEqual([]);
   });

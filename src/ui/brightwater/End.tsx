@@ -59,6 +59,10 @@ export function EndPage({ desk }: { desk: Desk }) {
           <p className="nl-quote">“Show me an answer that your system refused to give, and tell me why that is good.”</p>
           <p className="nl-soft">Say it aloud, with one message from these four weeks.</p>
         </Panel>
+        <Panel title="The next client">
+          <p>Paula runs a print shop and wants an AI that writes quotes. Nobody there can say how a quote gets made, and you have one hour.</p>
+          <a className="nl-go" href="#/redwood">Go to Redwood Print</a>
+        </Panel>
         <section className="nl-panel" aria-label="What next">
           <div className="nl-row">
             <button type="button" className="nl-go" onClick={() => another(false)}>Another Brightwater</button>
