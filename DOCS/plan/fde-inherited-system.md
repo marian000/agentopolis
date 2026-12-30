@@ -1,7 +1,7 @@
 # F7, sistemul moștenit: ce face, de fapt?
 
 - **Data:** 30 decembrie 2026
-- **Stare:** plan. Nimic construit. Un [calcul de probă](#9-ce-am-verificat) arată că ideea ține, după două reparații. Verificatorul și orele rămân slabe.
+- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-inherited-system.md). În joc nu e construit nimic. Un [calcul de probă](#9-ce-am-verificat) arată că ideea ține, după două reparații. Verificatorul și orele rămân slabe.
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md), pasul F7. Era în lista „Mai târziu” și aștepta construcția (F2), care există acum.
 - **Cine a contribuit:** două runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit planurile, regulile din cod, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners), [OpenTTD](https://github.com/OpenTTD/OpenTTD) și [Unknown Horizons](https://github.com/unknown-horizons/unknown-horizons).
 
@@ -171,7 +171,7 @@ Un wireframe de 12 minute: un sistem, opt cereri, un cititor din afară, trei ho
 
 - [ ] **Autorul joacă** ce poate din Northline, Redwood și carieră. Poate schimba planul ăsta cu totul.
 - [x] **F7a. Calculul refăcut,** cu orele și cu verificatorul nou. Precauția câștiga, deci planul s-a schimbat: [cifrele](#9-ce-am-verificat).
-- [ ] **F7b. Wireframe jucabil,** în artefactul comun.
+- [x] **F7b. Wireframe jucabil,** în artefactul comun. Verificatorul și împărțirea muncii s-au schimbat acolo: [ce și de ce](../design/wireframe-fde-inherited-system.md#ce-a-schimbat-codex).
 - [ ] **F7c. Regulile și testele.**
 - [ ] **F7d. Ecranul, salvarea, două limbi.**
 

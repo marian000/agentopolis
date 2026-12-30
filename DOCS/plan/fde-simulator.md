@@ -214,7 +214,7 @@ Două lucruri intră de acum, fiindcă mai târziu ar costa mult: previziunile s
 - [ ] **F4. Al doilea client**, care moștenește piesele, obligațiile și reputația de la primul. Are [planul lui](fde-second-client.md) și un [wireframe](../design/wireframe-fde-second-client.md) de jucat. E construit și se joacă la `#/brightwater`; autorul nu l-a jucat încă.
 - [ ] **F5. Prima oră:** un client necunoscut, fără Ruth, la care afli singur unde se pierde timpul. Are [planul ei](fde-first-hour.md) și un [wireframe](../design/wireframe-fde-first-hour.md). E construită și se joacă la `#/redwood`; autorul nu a jucat-o încă.
 - [ ] **F6. Cariera fără sfârșit.** Autorul a cerut-o înainte să le joace pe celelalte. Are [planul ei](fde-career.md), e construită, cu un oraș 3D, și se joacă la `#/career`; autorul nu a jucat-o încă.
-- [ ] **F7. Sistemul moștenit:** un client cu un sistem AI făcut de altcineva, care a plecat. Ce ai voie să scoți? Are doar [planul](fde-inherited-system.md).
+- [ ] **F7. Sistemul moștenit:** un client cu un sistem AI făcut de altcineva, care a plecat. Ce ai voie să scoți? Are [planul](fde-inherited-system.md) și un [wireframe jucabil](../design/wireframe-fde-inherited-system.md).
 
 ### Mai târziu
 
