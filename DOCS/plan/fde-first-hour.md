@@ -1,7 +1,7 @@
 # F5, prima oră: unde se pierde de fapt timpul?
 
 - **Data:** 30 decembrie 2026
-- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-first-hour.md) pe care autorul nu l-a jucat. În joc nu e construit nimic. Un [calcul de probă](#9-ce-am-verificat), refăcut după reparații, arată că ideea ține, și cu alte cifre. Ce nu poate arăta: dacă schița e plăcută de făcut.
+- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-first-hour.md) pe care autorul nu l-a jucat. În joc sunt construite [regulile și testele](#15-ce-a-ieșit-din-reguli), fără ecran. Un [calcul de probă](#9-ce-am-verificat), refăcut după reparații, arată că ideea ține, și cu alte cifre. Ce nu poate arăta: dacă schița e plăcută de făcut.
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md), pasul F5. Vine după [Brightwater](fde-second-client.md) (`#/brightwater`).
 - **Cine a contribuit:** două runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit planurile, regulile din cod, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners) și [OpenTTD](https://github.com/OpenTTD/OpenTTD).
 
@@ -202,7 +202,7 @@ Un wireframe de 10–12 minute: o situație, vreo opt cereri, schița, trei oame
 - [ ] **F5a. Autorul joacă Northline, construcția, pilotul și Brightwater,** iar eu repar ce nu merge. Poate schimba planul ăsta cu totul.
 - [ ] **F5b. Calculul refăcut.** Făcut, se bifează de autor. Cele trei slăbiciuni sunt reparate: [cifrele](#9-ce-am-verificat).
 - [ ] **F5c. Wireframe jucabil,** în artefactul comun. [Făcut](../design/wireframe-fde-first-hour.md), autorul nu l-a jucat încă.
-- [ ] **F5d. Regulile și testele.**
+- [ ] **F5d. Regulile și testele.** [Făcute](#15-ce-a-ieșit-din-reguli), se bifează de autor după ce există ecranul.
 - [ ] **F5e. Ecranul, salvarea, două limbi.**
 
 **Nu intră:** firme generate, bani și echipă, cronometru adevărat, notă de interviu, desen liber cu mouse-ul (legăturile trebuie să meargă și din tastatură).
@@ -221,3 +221,49 @@ Un wireframe de 10–12 minute: o situație, vreo opt cereri, schița, trei oame
 
 - [Ghidul despre proba de descompunere](https://www.aced.io/blog/decomposition-interview) (fost Exponent): 45–60 de minute, o problemă vagă, contează cum o împarți, ce presupui cu voce tare și ce poate merge prost. E făcut de o firmă care vinde cursuri și nu spune de unde știe.
 - Alte ghiduri spun la fel, dar mai toate sunt tot materiale de pregătire. Nu avem o sursă oficială despre punctaj, deci jocul nu promite că te pregătește pentru interviul unei firme anume.
+
+## 15. Ce a ieșit din reguli
+
+Cifrele sunt inventate pentru joc. Regulile sunt în `src/sim/redwood.ts`, probele în `src/sim/redwood.test.ts`. Ecranul nu există încă.
+
+### Cum se joacă
+
+1. **Citești.** Ziua de ieri are 30 de cereri, din care poți deschide opt. Din ele se vede dacă cererile vin grămadă, dacă multe sunt ciudate și dacă aproape toate așteaptă producția.
+2. **Desenezi** cine are nevoie de confirmare, după ce începe producția, când răspunde și ce așteaptă oferta ca să plece. Încerci schimbări, iar ziua de ieri se reia după desenul tău.
+3. **Întrebi**, 60 de minute. Trei întrebări descoperă câte ceva și costă împreună 65, deci una rămâne mereu nepusă.
+4. **Propui** cel mult două schimbări, cât aduc, cât ești de sigur și ce n-ai verificat. Arăți o cerere deschisă pe care desenul tău o explică.
+
+Șase lucruri, fiecare da sau nu, dau 64 de tipografii. Trei se citesc din hârtii, trei se află doar de la oameni.
+
+### Ce dovedesc testele
+
+| Cum joci | Din câștigul posibil |
+|---|---:|
+| Cel mai bun plan fix (cererile simple întâi) | 15% |
+| Mereu asistentul | -3% |
+| Doar hârtiile | 39% |
+| Hârtiile și o întrebare bună | 61–72% |
+| Hârtiile și două întrebări bune | 81–90% |
+| Ești nou: hârtiile, două întrebări, reguli simple | 46% |
+
+- Primele rânduri cu întrebări sunt o limită: jucătorul de probă știe pe de rost cât aduce fiecare plan. Un om nu știe.
+- Ziua de ieri nu spune nimic despre cele trei lucruri ascunse, nici prin reluare.
+- Exact două desene explică toate cele 30 de oferte, în fiecare tipografie. Se deosebesc numai când ceri confirmare la fiecare oră.
+- Cincisprezece planuri diferite sunt undeva cele mai bune. În opt tipografii, cel mai bine e să nu schimbi nimic; în 18, cel mai bun plan aduce sub 100 de dolari pe săptămână.
+- Prima tipografie e mereu cea din wireframe: asistentul singur aduce 298 din 2.379 de dolari. În a doua, Paula are aproape dreptate: 724 din 751.
+
+### Ce s-a reparat după Codex
+
+- O ofertă terminată a doua zi putea pleca înainte să fie scrisă, iar munca rămasă seara dispărea.
+- Colegul lua cereri și când Greg era liber.
+- Unul dintre lucrurile ascunse alterna la fiecare partidă, deci se putea ghici. Acum ordinea e amestecată.
+- Clientul care a plecat putea fi unul care n-ar fi comandat oricum.
+- Puteai propune fără să citești și fără un desen care să explice ceva.
+- Jucătorii de probă primeau direct ce scrie în hârtii. Acum citesc cele opt cereri.
+
+### Ce rămâne slab
+
+- Desenul e obligatoriu, dar nu trebuie să fie bun: ajunge o singură cerere explicată. Testele nu dovedesc că desenul te ajută să câștigi, doar că separă două explicații.
+- Jucătorul nou, cu reguli simple, câștigă puțin mai mult decât cel care citește doar hârtiile și știe totul pe de rost.
+- Desenul lasă asistentul să recunoască orice cerere ciudată, și după ce Greg ți-a arătat că nu poate.
+- Aproape orice plan ales din obișnuință pierde bani în medie. E realist, dar poate descuraja.
