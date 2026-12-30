@@ -1,9 +1,9 @@
 # F4, al doilea client: care document hotărăște aici?
 
 - **Data:** 30 decembrie 2026
-- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-second-client.md). Nu există reguli sau ecran. Construcția așteaptă ca autorul să joace Northline, construcția și pilotul: [întrebările](#12-ce-aștept-de-la-autor).
+- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-second-client.md). [Regulile și testele](#14-ce-a-ieșit-din-reguli) sunt scrise, ecranul nu. Autorul a cerut regulile înainte să joace Northline, construcția și pilotul; [întrebările](#12-ce-aștept-de-la-autor) rămân deschise.
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md), pasul F4. Vine după [pilot](fde-pilot.md) (`#/pilot`).
-- **Cine a contribuit:** două runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit codul, planurile, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners) (căutare, RAG, baze de date vectoriale), [studiul ZenML](https://www.zenml.io/llmops-database/forward-deployed-engineering-for-enterprise-llm-adoption.md) și [ghidul de pe DEV](https://dev.to/truongpx396/the-forward-deployed-engineer-playbook-23d9).
+- **Cine a contribuit:** trei runde cu Codex (`gpt-6.3-astra`), doar pe idei: două pe plan, una pe reguli. A primit codul, planurile, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners) (căutare, RAG, baze de date vectoriale), [studiul ZenML](https://www.zenml.io/llmops-database/forward-deployed-engineering-for-enterprise-llm-adoption.md) și [ghidul de pe DEV](https://dev.to/truongpx396/the-forward-deployed-engineer-playbook-23d9).
 
 Firmele, documentele, clauzele și cifrele sunt inventate pentru joc. Jocul nu învață pe nimeni dreptul locuințelor, iar ecranul spune asta.
 
@@ -200,7 +200,7 @@ Clientul întreg, dacă merge mai departe: 25–30 de minute, dintr-o bucată, n
 
 ## 12. Ce aștept de la autor
 
-Nu construiesc F4 înainte să fie jucate Northline, construcția și pilotul. Răspunsurile la întrebările astea pot schimba planul:
+Planul era să nu construiesc F4 înainte să fie jucate Northline, construcția și pilotul. Autorul a hotărât să începem cu regulile. Răspunsurile la întrebările astea pot schimba planul:
 
 1. Când te-ai simțit cel mai mult inginer?
 2. Ce hotărâre ți s-a părut artificială?
@@ -214,7 +214,71 @@ Dacă la 5 răspunsul e „să folosesc în altă parte ce am construit”, F4 m
 
 - [ ] **F4a. Notele autorului** după cele trei părți, și ce repar în ele.
 - [ ] **F4b. Wireframe jucabil, 12 minute,** în artefactul comun. [Făcut](../design/wireframe-fde-second-client.md), autorul nu l-a jucat încă.
-- [ ] **F4c. Regulile și testele,** cu piesa moștenită și cele trei deschideri.
+- [ ] **F4c. Regulile și testele,** cu piesa moștenită și cele trei deschideri. Scrise: [ce a ieșit](#14-ce-a-ieșit-din-reguli).
 - [ ] **F4d. Ecranul, salvarea, două limbi.**
 
 **Nu intră:** firma de salarizare, angajări, drept real, comparații între produse de baze de date vectoriale, un al treilea client.
+
+## 14. Ce a ieșit din reguli
+
+Cifrele sunt inventate pentru joc. Regulile sunt în `src/sim/brightwater.ts`, probele în `src/sim/brightwater.test.ts`.
+
+### Cum se joacă
+
+1. **Citești.** Sunt 14 documente, gratuite. Unul, acordul dintre case, spune dacă cele două clădiri se administrează ca una singură.
+2. **Întrebi și numeri** (o oră fiecare). Joan îți spune ce nu e în regulă cu un document, niciodată care hotărăște. Poți număra patru feluri de mesaje: înțelegeri făcute de mână, pagube vechi, hârtii nesemnate, mesaje vagi. Peter compară registrul cu dosarul (una până la trei ore). Luis te lasă să asculți la telefon.
+3. **Compui regula:** casa, ziua pagubei, semnătura, înlocuirea, înțelegerile de mână. Hotărăști ce se întâmplă când un câmp e gol, cum se caută și cine răspunde, programul sau Joan.
+4. **Hotărăști deplasările:** piesa de la Northline așa cum e, reparată în două feluri, sau totul la Luis.
+5. **Îi răspunzi lui Mark** despre sprijin: refuzi, restrângi (3 ore) sau iei (6 ore). Orele câștigate acolo se arată separat.
+6. **Recomanzi** și îi arăți lui Karen un răspuns pe care programul a refuzat să-l dea.
+
+Ai 22 de ore după o discuție, 24 după o analiză plătită și 18 după un refuz. Opt lucruri ascunse, fiecare da sau nu, dau 256 de situații.
+
+| Deschiderea | Ce e altfel în reguli |
+|---|---|
+| Discuție | Ai ascultat deja cu Luis; Peter are nevoie de încă o oră, fiindcă accesul la dosar nu e lămurit |
+| Analiză plătită | Mai multe ore, dar trebuie să predai două numărători |
+| Refuz | Căutarea după sens există deja și nu se poate scoate; ai numărătoarea mesajelor vagi |
+
+### Ce dovedesc testele
+
+Șase perechi de piesă și deschidere, fiecare cu toate cele 256 de situații. Orele sunt economisite pe săptămână, fără sprijin.
+
+| Cum joci | Media | Cel mai bun |
+|---|---:|---:|
+| Cercetezi tot, apoi alegi perfect | 32,1 | mereu |
+| Ești nou: citești și o întrebi pe Joan de câmpurile goale (140 de partide) | 27,7 | în 26% din cazuri |
+| Cercetezi tot, dar nu deschizi niciun document | 22,6 | 15% |
+| Știi jocul pe de rost, dar nu te uiți la nimic | 16,8 | 6% |
+| Lași totul la Joan și Luis | 0,5 | niciodată |
+| Arunci orice document cu alt nume, verifici restul | -35,4 | 0,1% |
+| Iei documentul cel mai nou care e valabil | -43,7 | niciodată |
+| Nu schimbi nimic | -50,9 | niciodată |
+| Dai din butoane până promite estimarea mai mult | -94,3 | niciodată |
+
+- Sunt 121 de planuri diferite care pot fi cele mai bune. Un plan fix câștigă în cel mult 13% din cazuri.
+- Fiecare idee e undeva cea mai bună. Căutarea după sens intră în 11% din planuri acolo unde o poți alege, dosarul pentru Joan în 24%.
+- **Piesa de la Northline schimbă planul, nu doar orele:** cu altă piesă, felul de a trimite oameni e altul în 26–30% din situații. Între „fără aprobare” și „aprobare la adresă” aproape că nu e diferență, și asta e lecția: aici nu se schimbă nicio adresă.
+- Același răspuns, luat dintr-un document greșit, e noroc: nu economisește nimic, iar Joan îl verifică de la capăt.
+- Pentru un mesaj, mai multe documente găsite strică răspunsul, iar citirea clauzei îl repară.
+
+### Ce s-a reparat după Codex
+
+- Regula cu registrul arăta gratis dacă registrul e în urmă. Acum proba îl ia drept bun până îl compară Peter, iar ecranul trebuie să spună asta.
+- O numărătoare spunea ceva și despre celelalte. Am găsit asta la primele teste.
+- Estimarea unui dosar conta pe documente pe care Joan le respinsese deja.
+- Mark te lăuda și dacă ziua fără tine mergea prost. Acum trebuie ca oamenii să rezolve totul singuri.
+- Piesa moștenită schimba planul în doar 10% din situații. O deplasare degeaba costă acum 14 minute, nu 20, iar diferența a crescut la 26–30%.
+- Jucătorul de probă cunoștea toate situațiile. Am adăugat unul nou, care știe doar ce citește și ce întreabă.
+
+### Ce s-a schimbat față de plan
+
+- Pentru un câmp gol sunt trei alegeri, nu patru: îl iei drept bun, întrebi registrul sau dai cazul lui Joan. „Ceri datele lipsă” și „cauți documentele legate” nu au intrat.
+- Urgența se judecă mereu separat de cine plătește. Nu e o alegere.
+
+### Ce rămâne slab
+
+- Cine știe jocul pe de rost află tot din șase cercetări și calculează perfect. Un om nu face asta, deci 32,1 e o limită, nu o țintă.
+- După ce ai construit la Northline doar răspunsuri, cel mai bun plan ajunge uneori la numai 1,8 ore pe săptămână.
+- Documentele și mesajele sunt aceleași în fiecare partidă. Se schimbă doar ce e adevărat despre ele și cât de des vin.
+- Dacă pare inginerie sau citit de contracte poate spune doar cine joacă.
