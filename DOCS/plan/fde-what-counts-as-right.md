@@ -1,7 +1,7 @@
 # F9, ce înseamnă „corect”?
 
 - **Data:** 31 decembrie 2026
-- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-what-counts-as-right.md). Regulile și ecranul nu sunt începute.
+- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-what-counts-as-right.md). Regulile și testele sunt scrise ([secțiunea 15](#15-regulile-din-joc)); ecranul nu e început.
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md). Vine după [Pe cuvântul cui?](fde-on-whose-word.md).
 - **Cine a contribuit:** două runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit planurile, regulile din cod, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners), [OpenTTD](https://github.com/OpenTTD/OpenTTD) și [Unknown Horizons](https://github.com/unknown-horizons/unknown-horizons).
 
@@ -165,7 +165,7 @@ Fără semnături de strâns, fără pagină de lansare, fără tabel de bani.
 
 - [ ] **Autorul joacă** măcar două din părțile de până acum. Poate schimba planul ăsta cu totul.
 - [x] **F9a. Wireframe jucabil,** în artefactul comun. Ce a rămas slab e notat în [document](../design/wireframe-fde-what-counts-as-right.md).
-- [ ] **F9b. Regulile și testele.**
+- [x] **F9b. Regulile și testele.** Vezi [secțiunea 15](#15-regulile-din-joc).
 - [ ] **F9c. Ecranul, salvarea, două limbi.**
 
 **Ce trebuie să dovedească testele:** același dezacord cere hotărâri diferite în firme diferite; tot ce hotărăște se poate vedea înainte; o regulă îndoită nu câștigă niciodată; notele vechi sunt uneori bune; niciun obicei și nicio ordine fixă de cercetat nu e cea mai bună în mai mult de o treime din firme; întrebările puse degeaba costă; alegerea altor cuvinte renotează alte cazuri; niciun text nu spune cine are dreptate înainte să se deschidă dovada.
@@ -182,3 +182,64 @@ Fără semnături de strâns, fără pagină de lansare, fără tabel de bani.
 | Definiția alegea și versiunea, și ce rămâne la oameni | Două hotărâri separate |
 | Loretta semnează doar cu un nume sub fiecare regulă | Scos: altă listă de bifat. Un om poate spune ce s-a întâmplat, nu și ce are voie firma |
 | Media pe toate firmele | Și cele mai grele 10% |
+
+## 15. Regulile din joc
+
+`sim/westbridge.ts`, scrise pe 31 decembrie 2026. Unde diferă de secțiunile de mai sus, asta e varianta bună.
+
+**480 de firme**, fiecare cu 40 de cazuri vechi, 40 noi și o săptămână de 400 de cereri. Ai 3 ore și jumătate.
+
+| Ce se schimbă | Se vede |
+|---|---|
+| Când e bun un răspuns, la fiecare din cele patru subiecte: mereu, doar cu poză sau din stoc, doar sub 500 $, niciodată, amândouă bune | doar din cazurile vechi pe care le deschizi |
+| Ce nu a hotărât nimeni (cel mult un subiect) | deschizi un caz: „nu a spus nimeni nimic”. Apoi întrebi pe Owen |
+| Cât de des vine fiecare fel de cerere și cât costă o promisiune greșită | gratuit |
+| Ce obiceiuri au versiunile B și C | gratuit, din răspunsurile lor |
+
+Subiectele: piesă nouă sau întâi o poză; livrarea dată înapoi sau nu; retur după 30 de zile; o zi promisă sau nu.
+
+**Ce s-a schimbat după wireframe:**
+
+- **Alegi ce caz vechi deschizi,** la jumătate de oră bucata. Înainte, un tabel de opt rânduri dădea cauza. Un scaun ieftin fără poză și o canapea scumpă cu poză spun mult împreună; două cazuri la fel nu spun aproape nimic.
+- **Al patrulea subiect,** returul după 30 de zile.
+- **„Nu a hotărât nimeni” există.** Owen hotărăște doar ce e nehotărât. La restul spune că e hotărât deja, iar ora s-a dus.
+- **Oamenii nu sunt un adăpost.** Harriet și Vince răspund mai departe ca înainte până scrii regula.
+- **Versiunile diferă de la o firmă la alta.** Un subiect la care toate fac la fel nu te ajută să alegi versiunea.
+- A are 37 din 40, ca în plan, nu 38.
+- La final spui câte răspunsuri din 100 vor fi bune. Se compară cu ce a fost.
+
+0% înseamnă să rămână totul ca azi, 100% cea mai bună variantă pentru cine știe tot:
+
+| Cum joci | În medie | În cele mai grele 10% |
+|---|---:|---:|
+| Alegi ce e des și scump, și cazuri care spun ceva | 92% | 67% |
+| Alegi doar ce e des, cu aceleași cazuri | 88% | 48% |
+| Alegi ce e des și scump, dar deschizi primele cazuri din listă | 85% | 45% |
+| Mereu aceeași ordine de subiecte | 83% | 30% |
+| Aceeași ordine și primele cazuri | 76% | 15% |
+| Cel mai bun plan fix, cu tot cu reguli scrise (30.000 încercate) | 48% | — |
+| Crezi notele vechi | 24% | 12% |
+
+A rămâne prima după regula adevărată în 147 din 480 de firme. Fiecare versiune e cea mai bună în cam o treime.
+
+**Primele trei firme sunt alese:** în prima, A cade de la 37 la 18; în a doua, A merită; în a treia, subiectul care contează nu l-a hotărât nimeni.
+
+**Ce a prins Codex în reguli:**
+
+| Ce a spus | Ce am făcut |
+|---|---|
+| Roboții din teste vedeau săptămâna care vine, cu tot cu greșelile ei | Hotărăsc pe altă săptămână, de probă. Au pierdut un punct |
+| Puteai ghici ce va hotărî Owen și ieșea bine | Ce promiți fără hotărârea lui se socotește greșit, chiar dacă ar fi spus da |
+| Aceeași bifă însemna „are poză” și „e pe stoc” | Două fapte separate |
+| „Amândouă bune” peste tot face toate notele verzi | Rămâne posibil, dar nu schimbă nimic în săptămână, iar finalul arată regulile contrazise de un caz deschis. Are test |
+| Cazurile noi fără regulă primeau note inventate | Rămân nenotate și se numără separat |
+| „Planul fix” era încercat doar fără reguli | Toate cele 625 de seturi de reguli, cu toate cele 48 de planuri |
+
+**Ce rămâne slab:**
+
+- Jucătorul de 92% socotește perfect. Măsoară regulile, nu un om.
+- Un caz „din noroc” spune singur că a fost noroc.
+- Un subiect se lămurește cu trei cazuri bine alese. În realitate, trei cazuri nu ajung.
+- Mișcarea cu alesul cuvintelor nu e măsurată nici acum. Testele arată doar că fiecare alegere renotează alte răspunsuri.
+
+**Pentru ecran:** trebuie spus gratuit cât costă fiecare promisiune greșită; un răspuns nou fără regulă nu e nici verde, nici roșu.
