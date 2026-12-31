@@ -217,7 +217,7 @@ Două lucruri intră de acum, fiindcă mai târziu ar costa mult: previziunile s
 - [x] **F7. Sistemul moștenit:** un client cu un sistem AI făcut de altcineva, care a plecat. Ce ai voie să scoți? Are [planul](fde-inherited-system.md) și un [wireframe jucabil](../design/wireframe-fde-inherited-system.md). E construit, la `#/summit`; autorul nu l-a jucat încă.
 - [ ] **F8. Pe cuvântul cui?** Un agent care cere plăți: ce poate deduce din ce citește și cine i-a dat voie să acționeze. Are [planul](fde-on-whose-word.md) și un [wireframe jucabil](../design/wireframe-fde-on-whose-word.md). E construită și se joacă la `#/keystone`; autorul nu a jucat-o încă.
 - [x] **F9. Ce înseamnă „corect”?** Doi oameni care știu meseria notează diferit același răspuns, iar clientul cere 95%. Are [planul](fde-what-counts-as-right.md) și un [wireframe jucabil](../design/wireframe-fde-what-counts-as-right.md). Este în joc (`#/westbridge`) și așteaptă să fie jucat.
-- [ ] **F10. La jumătatea drumului.** Un agent face mai mulți pași în programe diferite și se poate opri oriunde. Ce trebuie să rămână adevărat în fiecare clipă? Are [planul](fde-halfway.md).
+- [ ] **F10. La jumătatea drumului.** Un agent face mai mulți pași în programe diferite și se poate opri oriunde. Ce trebuie să rămână adevărat în fiecare clipă? Are [planul](fde-halfway.md) și un [wireframe jucabil](../design/wireframe-fde-halfway.md).
 
 ### Mai târziu
 
