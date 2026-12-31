@@ -38,9 +38,9 @@ Fiecare ecran pornește dintr-un moment al partidei și se joacă mai departe.
 
 | # | Una nouă, imediat | Livrarea înapoi | „Vineri” | Cea mai bună versiune |
 |---|---|---|---|---|
-| 1 | doar cu poză | da | nu e adevărat | C |
+| 1 | doar cu poză | da | nu e adevărat | C, iar mobila stricată la oameni |
 | 2 | amândouă bune | da | adevărat | A |
-| 3 | doar sub 500 $ | nu | doar la lucruri mici | niciuna nu e bună: C, iar retururile la oameni |
+| 3 | doar sub 500 $ | nu | doar la lucruri mici | niciuna nu e bună: B, doar pentru retururi |
 | 4 | doar cu poză | doar sub 500 $ | adevărat | B |
 
 Am încercat toate variantele în 81 de firme. 100% e cea mai bună; sub zero înseamnă mai rău decât fără asistent.
