@@ -1,7 +1,7 @@
 # F11, noi am făcut asta?
 
 - **Data:** 31 decembrie 2026
-- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-was-it-us.md). Regulile și testele sunt scrise; ecranul nu e început.
+- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-was-it-us.md). Construit și jucabil la `#/harbor`; autorul nu l-a jucat încă.
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md). Vine după [La jumătatea drumului](fde-halfway.md).
 - **Cine a contribuit:** două runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit planurile, regulile din cod, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners), [OpenTTD](https://github.com/OpenTTD/OpenTTD) și [Unknown Horizons](https://github.com/unknown-horizons/unknown-horizons).
 
@@ -164,7 +164,7 @@ Un wireframe de zece minute: patru echipe, două săptămâni, două feluri de c
 - [ ] **Autorul joacă** măcar două din cele zece părți. Poate schimba planul ăsta cu totul.
 - [x] **F11a. Wireframe jucabil,** în artefactul comun: [ce conține](../design/wireframe-fde-was-it-us.md).
 - [x] **F11b. Regulile și testele,** în `src/sim/harbor.ts`. Vezi [ce a ieșit](#15-regulile-ce-a-ieșit).
-- [ ] **F11c. Ecranul, salvarea, două limbi.**
+- [x] **F11c. Ecranul, salvarea, două limbi,** la `#/harbor`. Vezi [ce s-a schimbat](#16-ecranul-ce-s-a-schimbat).
 
 **Ce trebuie să dovedească testele:**
 
@@ -238,3 +238,17 @@ Greșeala în sens opus, coada care ia timp de la vecin, a venit din calcule: f�
 - Numărătoarea ciornelor e rareori cea mai bună folosire a orei de după.
 - „Nu se poate spune” iese la aproape jumătate din propoziții. E cinstit, dar poate obosi. Ecranul trebuie să arate din ce e făcută nesiguranța.
 - Jucătorii din teste sunt programe. Nu arată dacă un om înțelege.
+
+## 16. Ecranul: ce s-a schimbat
+
+31 decembrie 2026. Ecranul urmează wireframe-ul, cu aceste diferențe:
+
+- **Orarul** are butoane pentru toate echipele deodată: toți, nimeni, trage la sorți, cealaltă jumătate. Fiecare echipă poate fi scoasă din comparație pe săptămâni.
+- **Ce compari** e un tabel cu cele două părți, numărate. Nu spune dacă e bine sau rău.
+- **Intervalul se desface în cinci pași:** ce ai văzut, ce poate face întâmplarea, ce poate veni din altă parte, ce rămâne ascuns, ce iese. Așa se vede de ce „nu se poate spune”.
+- **La final,** fiecare propoziție stă lângă intervalul pe care se sprijină.
+- Ce ai răspuns la „ce spune asta?” se șterge când afli ceva nou, fiindcă era despre alte dovezi.
+
+Codex a citit ecranul și a găsit șase probleme, toate reparate. Cea mai importantă: finalul spunea că orice punct departe de adevăr e vina planului, deși întâmplarea împrăștie și ea punctele.
+
+**Verificat:** două partide întregi pe fiecare dintre patru mărimi (1440, 1280, 768 și 375), cu reîncărcare la final, în cele două limbi. **Neverificat:** un om, un telefon adevărat.

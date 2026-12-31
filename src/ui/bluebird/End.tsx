@@ -54,6 +54,7 @@ export function EndPage({ desk: { firm, work, seen: { end } } }: { desk: Desk })
             <button type="button" className="nl-button" onClick={() => another(true)}>Do this one again</button>
           </div>
           <p className="nl-soft">In another one the airline, the hotel and the contract are different, and so is what is worth asking for. All firms, people and numbers are invented. This agent knows every step and every price. A real one can miss a way, or choose another one tomorrow.</p>
+          <p>The next client does not know whether its assistant helps: <a className="nl-button" href="#/harbor">Go to Harbor Appliances</a></p>
           <p>After this come many firms, and all of them stay with you: <a className="nl-button" href="#/career">On your own</a></p>
         </section>
       </div>

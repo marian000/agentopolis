@@ -4,10 +4,12 @@ import { contracts } from '../levels/contracts';
 import * as supply from '../levels/keystone';
 import * as warranty from '../levels/summit';
 import * as travel from '../levels/bluebird';
+import * as repairs from '../levels/harbor';
 import * as furniture from '../levels/westbridge';
 import * as keystone from '../sim/keystone';
 import * as summit from '../sim/summit';
 import * as bluebird from '../sim/bluebird';
+import * as harbor from '../sim/harbor';
 import * as westbridge from '../sim/westbridge';
 import { moneyFor, type WeekPlan } from '../game/week';
 import { CONTRACTS } from '../levels/contracts/contract';
@@ -691,6 +693,32 @@ describe('texts put together by the code', () => {
     expect(travel.travelerNames).toHaveLength(COUNT);
     expect(unknown(texts)).toEqual([]);
     expect([...texts].filter((text) => /undefined|NaN|\d\.\d|-\d/.test(text))).toEqual([]);
+  });
+
+  it('knows every question, gap and ending at Harbor Appliances', () => {
+    const texts = new Set<string>();
+    const add = (...some: readonly string[]) => some.forEach((text) => texts.add(text));
+    const { DRAWS, FACTS, KINDS } = harbor;
+    for (let run = 0; run < harbor.RUNS; run++) {
+      const firm = harbor.firmOf(run), seen = harbor.seenOf(firm, FACTS), half = harbor.EVERYBODY.has.map((_, team) => { const keeps = harbor.lots(firm, team); return run % 2 ? [keeps, keeps] : [keeps.map(() => true), keeps.map(() => false)]; }), rota = { ...harbor.EVERYBODY, has: half };
+      add(...FACTS.map((fact) => repairs.foundText(fact, seen)), repairs.lettersText(firm.letters));
+      const result = harbor.fortnight(firm, rota);
+      add(repairs.lostText(result.lost), repairs.copiedText(result.claims.copied));
+      for (const asked of [[], FACTS]) for (const kind of KINDS) {
+        const limits = harbor.limitsOf(harbor.seenOf(firm, asked), rota, kind);
+        add(repairs.gapText(result[kind].gap), repairs.chanceText(limits), repairs.addedText(limits), repairs.missingText(limits), repairs.rangeText(harbor.reading(limits, result[kind].gap)));
+      }
+      if (run % 10) continue;
+      for (const say of harbor.VERDICTS) {
+        const work = harbor.play(firm, [{ kind: 'run', rota, tilt: 'none' }, { kind: 'send', say: { parts: say, claims: 'open' }, choice: { keep: { parts: run % 20 === 0, claims: false }, clean: false } }]), end = harbor.endOf(firm, work)!;
+        add(repairs.headText(end), repairs.danaEnds(end, work), ...repairs.lessonsOf(end), ...KINDS.map((kind) => repairs.tellsText(end.tells[kind])), ...repairs.sentenceNames[repairs.worstSentence(end)]);
+      }
+    }
+    add(repairs.gapText(0), repairs.lostText(0), repairs.lostText(-12), ...FACTS.flatMap((fact) => [repairs.factInfo[fact].who, repairs.factInfo[fact].asks, repairs.elsewhereText(fact)]));
+    for (const refusal of ['over', 'again', 'time', 'side', 'first', 'nothing'] as const) add(repairs.refusalText(refusal));
+    expect(DRAWS, 'the texts say 40').toBe(40);
+    expect(unknown(texts)).toEqual([]);
+    expect([...texts].filter((text) => /undefined|NaN|Infinity|--|\d\.\d\d/.test(text))).toEqual([]);
   });
 
   it('knows every answer, rule and ending at Westbridge Furniture', () => {

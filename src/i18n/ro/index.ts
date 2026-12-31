@@ -13,6 +13,7 @@ import { career } from './career';
 import { redwood } from './redwood';
 import { keystone } from './keystone';
 import { bluebird } from './bluebird';
+import { harbor } from './harbor';
 import { westbridge } from './westbridge';
 import { summit } from './summit';
 import { northline } from './northline';
@@ -63,6 +64,7 @@ const dictionary: Dictionary = {
   ...keystone,
   ...westbridge,
   ...bluebird,
+  ...harbor,
   ...career,
   ...phones,
   ...change,
