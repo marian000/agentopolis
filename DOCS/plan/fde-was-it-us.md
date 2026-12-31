@@ -1,7 +1,7 @@
 # F11, noi am făcut asta?
 
 - **Data:** 31 decembrie 2026
-- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-was-it-us.md). Fără reguli.
+- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-was-it-us.md). Regulile și testele sunt scrise; ecranul nu e început.
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md). Vine după [La jumătatea drumului](fde-halfway.md).
 - **Cine a contribuit:** două runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit planurile, regulile din cod, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners), [OpenTTD](https://github.com/OpenTTD/OpenTTD) și [Unknown Horizons](https://github.com/unknown-horizons/unknown-horizons).
 
@@ -163,7 +163,7 @@ Un wireframe de zece minute: patru echipe, două săptămâni, două feluri de c
 
 - [ ] **Autorul joacă** măcar două din cele zece părți. Poate schimba planul ăsta cu totul.
 - [x] **F11a. Wireframe jucabil,** în artefactul comun: [ce conține](../design/wireframe-fde-was-it-us.md).
-- [ ] **F11b. Regulile și testele.**
+- [x] **F11b. Regulile și testele,** în `src/sim/harbor.ts`. Vezi [ce a ieșit](#15-regulile-ce-a-ieșit).
 - [ ] **F11c. Ecranul, salvarea, două limbi.**
 
 **Ce trebuie să dovedească testele:**
@@ -192,3 +192,49 @@ Un wireframe de zece minute: patru echipe, două săptămâni, două feluri de c
 | La final, dreptate după adevăr | Comparația, fraza și hotărârea se judecă separat |
 
 Greșeala în sens opus, coada care ia timp de la vecin, a venit din calcule: fără ea, un singur fel de a împărți ajungea la 94%.
+
+## 15. Regulile: ce a ieșit
+
+31 decembrie 2026. Sunt 100 de firme. Ce scutește asistentul și ce strică comparația se trag la sorți separat, deci unul nu îl trădează pe celălalt.
+
+**Cum merge:**
+
+- Ai **două întrebări înainte** de cele două săptămâni și **una după**. După poți și număra ciornele copiate.
+- În fiecare firmă se întâmplă între unu și trei din cele cinci lucruri din [secțiunea 6](#6-ce-poate-strica-o-comparație).
+- Obișnuința ține o săptămână. De aceea poți lăsa pe cineva două săptămâni fără asistent și compara doar a doua.
+- Poți scoate din comparație o echipă sau o săptămână a ei. Munca se face oricum, iar costul se numără.
+- „Trage la sorți” dă mereu aceeași împărțire, ca să nu tragi până îți place.
+- Ce poate spune proba se socotește din orar, din diferență și din ce ai aflat. Pentru ce nu ai întrebat se ia tot ce s-a văzut la alte firme.
+
+**Ce au arătat măsurătorile.** 0% înseamnă că hotărăști fără probă, 100% că hotărăști mereu bine, oricare ar fi adevărul.
+
+| Cum joci | În medie | În cea mai grea firmă |
+|---|---:|---:|
+| Mereu trageri la sorți în echipă | 46% | −13% |
+| Mereu o săptămână cu, una fără | 46% | −13% |
+| Mereu două echipe cu, două fără (cea mai bună pereche) | 74% | 6% |
+| Mereu echipe pe rând (cea mai bună pereche) | 73% | 7% |
+| Întrebi de ciorne și obișnuință, apoi alegi orarul | 90% | 72% |
+| Întrebi de obișnuință și coadă, apoi alegi orarul | 90% | 62% |
+
+- Niciun orar fix nu e cel mai bun în mai mult de 19% din firme.
+- Aceleași două întrebări duc la patru feluri de orar, după răspuns.
+- În partide întregi, cine joacă atent pierde 21 de ore pe an față de cel mai bun. Cine semnează pentru tot pierde 354, cine oprește tot, 359.
+- În acele partide, 102 din 200 de propoziții spun ceva adevărat, 98 spun „nu se poate spune” și niciuna nu greșește.
+
+**Ce a schimbat Codex după ce a citit codul:**
+
+| Ce a spus | Ce am făcut |
+|---|---|
+| Munca din săptămânile necomparate dispărea din cost | Se numără toată |
+| Cele 40 de alte săptămâni foloseau numărătoarea din prima | Fiecare are numărătoarea ei |
+| Nesiguranța nu ținea cont de copiat și de coadă, care sunt și ele noroc | Ține cont |
+| Testele măsurau o aproximare, nu jocul | Sunt și partide întregi, de la prima întrebare la hotărâre |
+
+**Ce rămâne slab:**
+
+- **Un orar fix e aproape de cel mai bun în exact 50% din firme,** adică la limita pusă în secțiunea 13. Loc de reglat nu mai e mult.
+- Obișnuința e în amândouă perechile de întrebări care ies cel mai bine.
+- Numărătoarea ciornelor e rareori cea mai bună folosire a orei de după.
+- „Nu se poate spune” iese la aproape jumătate din propoziții. E cinstit, dar poate obosi. Ecranul trebuie să arate din ce e făcută nesiguranța.
+- Jucătorii din teste sunt programe. Nu arată dacă un om înțelege.
