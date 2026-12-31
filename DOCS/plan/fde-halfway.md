@@ -1,7 +1,7 @@
 # F10, la jumătatea drumului
 
 - **Data:** 31 decembrie 2026
-- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-halfway.md). Regulile și ecranul nu sunt începute.
+- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-halfway.md). Regulile și testele sunt scrise (`sim/bluebird.ts`, secțiunea 15). Ecranul nu e început.
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md). Vine după [Ce înseamnă „corect”?](fde-what-counts-as-right.md).
 - **Cine a contribuit:** două runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit planurile, regulile din cod, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners), [OpenTTD](https://github.com/OpenTTD/OpenTTD) și [Unknown Horizons](https://github.com/unknown-horizons/unknown-horizons).
 
@@ -156,7 +156,7 @@ Un wireframe de zece minute: un călător, două zboruri, două hoteluri, trei p
 
 - [ ] **Autorul joacă** măcar construcția și Keystone. Poate schimba planul ăsta cu totul.
 - [x] **F10a. Wireframe jucabil,** în artefactul comun. Are patru călători, nu doi. Ce a rămas slab e notat în [document](../design/wireframe-fde-halfway.md).
-- [ ] **F10b. Regulile și testele.**
+- [x] **F10b. Regulile și testele.** Secțiunea 15 spune ce s-a schimbat și ce a ieșit mai slab decât cere lista de mai jos.
 - [ ] **F10c. Ecranul, salvarea, două limbi.**
 
 **Ce trebuie să dovedească testele:** agentul găsește singur drumul și respectă promisiunile în fiecare minut; „nu pot” apare doar când chiar nu există drum; niciun set fix nu e cel mai bun în mai mult de o treime din firme; toate promisiunile deodată nu câștigă; o promisiune schimbă valoarea alteia; un singur lucru aflat nu dă de gol tot setul; obligația din contract, încălcată, nu câștigă niciodată; tot ce hotărăște se poate afla înainte; un text nu numește promisiunea care lipsește.
@@ -173,3 +173,50 @@ Un wireframe de zece minute: un călător, două zboruri, două hoteluri, trei p
 | Orice protecție se poate vinde pentru bani | O obligație pe firmă nu se negociază |
 
 Promisiunile în locul pașilor sunt ideea mea, după obiecția lui că jocul ar fi același fără agent.
+
+## 15. Regulile din joc
+
+`sim/bluebird.ts`, scrise pe 31 decembrie 2026. Unde diferă de secțiunile de mai sus, asta e varianta bună.
+
+**480 de firme.** În fiecare sunt șase călători și un singur set de promisiuni pentru toți. Ai trei ore, iar un lucru aflat costă o oră. Ray poate lua de mână cel mult doi călători. La final vezi o lună de 120 de drumuri, socotită ca medie, nu trasă la sorți.
+
+| Ce poți afla | Pe hârtie | De fapt |
+|---|---|---|
+| Cât așteaptă agentul răspunsul Martei | 10 minute | 10, 40 sau 75 |
+| Cât de des spune ea „nu” | 2 din 100 | 2 sau 25 din 100 |
+| Când se dă ultima cameră | nu se termină | după 30 sau 60 de minute, sau deloc |
+| Când se dă ultimul loc în avion | nu se termină | după 40 de minute, sau deloc |
+| Cât durează al doilea loc, cât timp îl ai pe primul | 10 minute | 10, 25 sau 50 |
+| Cât de des cade programul | 2 din 100 de ore | 2, 15 sau 40 |
+
+Gratuit se văd: obligația din contract, zborurile anulate, când pleacă fiecare spre aeroport, până când camera veche se anulează fără bani, dacă locul se poate ține sau schimba dintr-o mișcare și dacă hotelul cere întâi biletul nou. În plus, 5 camere și 4 bilete din 100 sunt refuzate fără motiv. Asta nu se poate afla dinainte, așa că ecranul trebuie să o spună.
+
+**Ce s-a schimbat după wireframe:**
+
+- **Șase călători, un set de promisiuni.** Ce îl apără pe unul îl lasă pe altul în urmă.
+- **Întâi ghicești, apoi tragi de fir.** Alegi minutul și spui ce se întâmplă cu omul. Luna pornește doar după o oprire făcută cu promisiunile de acum, după cel puțin un pas. Dacă agentul nu poate muta pe nimeni, pornește și fără.
+- **Ray are aceleași limite:** ultima cameră, ultimul loc, răspunsul Martei, prețul anulării târzii. Are un singur avantaj: sună călătorii, deci nimeni nu pleacă de acasă între timp.
+- **Dacă dai întâi locul vechi, economisești 50 $, nu 90 $.** Cu 90 $, promisiunea despre loc nu ajuta în nicio firmă în care era la alegere.
+- **Camera din contract** înseamnă una la care omul poate ajunge.
+
+0% înseamnă doar obligația din contract, fără nimic aflat. 100% e cea mai bună alegere pentru cine știe tot. Pe 72 de firme:
+
+| Cum joci | În medie | În cele mai grele 10% |
+|---|---:|---:|
+| Afli camerele, al doilea loc și cât așteaptă Marta, apoi alegi | 92% | 61% |
+| Afli cât spune Marta „nu” și al doilea loc | 90% | 45% |
+| Nu afli nimic, dar alegi după ce se vede gratuit | 73% | -15% |
+| Mereu cameră la care ajungi, mesaj la urmă și acordul Martei | 58% | -69% |
+| Mereu toate promisiunile | 54% | -71% |
+
+Minus înseamnă mai rău decât dacă nu făceai nimic în plus. Jucătorul din primele rânduri socotește fără greșeală, deci un om va ieși mai jos.
+
+**Ce a ieșit mai slab decât voiam:**
+
+- **Un set fix e la fel de bun ca cel mai bun în jumătate din firme** (237 din 480): cameră la care ajungi și mesaj la urmă. Planul cerea cel mult o treime. Asta e însă pentru cineva care știe tot și îi alege lui Ray oamenii perfect. Același set ca obicei, cu nimic aflat și fără Ray, e aproape de cel mai bun în 125 din 480, adică 26%. Alte valori pentru firme nu au schimbat cifra. Greul stă deci mult în Ray și în ce afli, nu doar în promisiuni.
+- **Promisiunea despre loc contează rar.** Ajută în 29 din 358 de firme în care e la alegere și strică în 155.
+- Toate promisiunile deodată nu sunt niciodată singura alegere bună, dar egalează în o treime din firme.
+
+**Primele două firme sunt alese:** în prima merită să fii prudent, iar în a doua aceeași prudență costă cu cel puțin 30% mai mult.
+
+**Ce a găsit Codex** citind regulile: o firmă din care nu mai puteai porni luna, o oprire de probă care nu dovedea nimic, un Ray fără limite și o obligație din contract care se putea slăbi. Toate sunt reparate. Că un text nu numește promisiunea care lipsește se verifică abia la ecran, când există texte.
