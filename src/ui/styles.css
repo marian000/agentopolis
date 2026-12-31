@@ -47,6 +47,7 @@ main:focus {
   gap: 6px;
 }
 .top-strip nav > a,
+.top-strip .strip-button,
 .help > button {
   min-height: 36px;
   padding: 0 12px;
@@ -67,6 +68,25 @@ main:focus {
 .top-strip nav > :focus-visible,
 .help > :focus-visible {
   outline-color: #fff;
+}
+.restart {
+  width: min(480px, calc(100vw - 32px));
+  margin: auto;
+  padding: 24px;
+  border: 0;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 17px;
+}
+.restart::backdrop {
+  background: rgb(16 20 48 / 60%);
+}
+.restart > * + * {
+  margin-top: 12px;
+}
+.restart .row {
+  margin-top: 20px;
 }
 .top-strip .language {
   padding: 2px;
@@ -4055,6 +4075,21 @@ details[open] > summary {
   }
 }
 
+/* Five buttons with words need a wide screen. */
+@media (max-width: 1000px) {
+  .strip-button::before {
+    content: '↺';
+    font-size: 17px;
+  }
+  .strip-button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
 /* The strip on a phone: where you are on one line, the buttons on the next. On its side the map needs every pixel. */
 @media (max-width: 700px) {
   :root {
@@ -4073,11 +4108,12 @@ details[open] > summary {
   }
   .top-strip nav,
   .help {
-    gap: 5px;
+    gap: 4px;
   }
   .top-strip nav > a,
+  .top-strip .strip-button,
   .help > button {
-    padding: 0 8px;
+    padding: 0 7px;
     font-size: 13px;
   }
   .help {

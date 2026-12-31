@@ -292,6 +292,8 @@ export interface Progress {
   readonly rollout: RolloutWork;
   /** Stops on the road that the player has put off. They come back at the end. */
   readonly later: readonly StopId[];
+  /** Finished before, and thrown away since to play it again: the morning at Frank's, and addresses of the clients with a save of their own. */
+  readonly replayed: readonly string[];
   /** Tours that the player has finished or closed. They do not start by themselves again. */
   readonly toured: readonly TourId[];
   readonly hints: Readonly<Partial<Record<HintId, HintWork>>>;
@@ -344,6 +346,7 @@ export const newGame: Progress = {
   doors: { run: 0, steps: [], plan: OPEN_DOORS, finished: 0, best: null },
   rollout: { run: 0, steps: [], draft: NOTHING_LATER, finished: 0, best: null },
   later: [],
+  replayed: [],
   toured: [],
   hints: {},
   passed: [],
@@ -657,6 +660,7 @@ export const tryAgain = (promise: boolean) =>
 export const anotherMorning = (same: boolean) => {
   const end = finished(useGame.getState().morning);
   if (!same || end?.proof.kept) forgetHints('morning');
+  useGame.setState(({ morning: { live, bad }, replayed }) => ((live || bad > 0) && !replayed.includes('morning') ? { replayed: [...replayed, 'morning'] } : {}));
   updateMorning(({ run, solved, best }) => ({ ...newGame.morning, run: run + (same ? 0 : 1), solved, best }));
 };
 

@@ -127,3 +127,12 @@ Versiunea 6 din [capitolul 2](chapter-2.md) așteaptă până după pasul A.
 - Eu am propus ca lecțiile să fie pași obligatorii. Codex a cerut să se poată sări, ca povestea să nu devină școală. **Rămâne varianta lui.**
 - Codex ar lăsa lecțiile deoparte în prima versiune. **Rămân pe drum din pasul A:** fără ele, drumul are cinci opriri și lecțiile se pierd din nou jos pe pagină.
 - Codex a găsit cel mai rău caz: finalul bun de la dimineață te trimite să o joci din nou.
+
+## 10. De la capăt, oriunde
+
+31 decembrie 2026, la cererea autorului. Fiecare lecție, episod, client și mod are în banda de sus butonul „De la capăt” (sub 1000 px lățime, doar semnul ↺). Întreabă întâi și spune ce se șterge.
+
+- **Același început:** aceeași firmă, aceeași întâmplare. Pentru alta rămân butoanele de la final.
+- **Rămân:** ce ai terminat, recordurile, stelele, indiciile cerute. Un client terminat și reluat apare în oraș tot „Gata”, iar ușa următorului rămâne deschisă.
+- **Excepții:** la Frank se reia toată săptămâna, fiindcă cele trei zile au un singur plan. La programele stricate se reia doar programul deschis. În cartier se reia doar orașul deschis. Cariera fără sfârșit începe cu alte firme.
+- „Ia jocul de la capăt”, jos în oraș, șterge ca înainte toată povestea.

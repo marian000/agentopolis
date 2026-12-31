@@ -8,6 +8,7 @@ import { stateOf as stateOfBrightwater, useBrightwater } from '../../game/bright
 import { stateOf as stateOfCareer, useCareer } from '../../game/career';
 import { stateOf as stateOfKeystone, useKeystone } from '../../game/keystone';
 import { stateOf as stateOfBluebird, useBluebird } from '../../game/bluebird';
+import type { State } from '../../game/reset';
 import { stateOf as stateOfHarbor, useHarbor } from '../../game/harbor';
 import { stateOf as stateOfCedar, useCedar } from '../../game/cedar';
 import { stateOf as stateOfWestbridge, useWestbridge } from '../../game/westbridge';
@@ -75,6 +76,9 @@ export function CityOverview() {
   const harbor = stateOfHarbor(useHarbor());
   const cedar = stateOfCedar(useCedar());
   const career = stateOfCareer(useCareer());
+  /** Finished now, or before the player started it over. */
+  const isOver = (id: string, state: State) => state === 'done' || game.replayed.includes(`#/${id}`);
+  const shown = (id: string, state: State): State => (state === 'new' && isOver(id, state) ? 'done' : state);
   const done = road.filter((stop) => isDone(game, stop));
   const [district] = useState(cityHere);
   const knowsWeeks = done.some(({ id }) => id === 'weeks');
@@ -130,70 +134,70 @@ export function CityOverview() {
           {district.what === 'city' ? <CityLine city={district.city} /> : <span>A firm without an end, on one street. {knowsWeeks ? 'It has its own save, and your story is not touched.' : 'It is easier after “Your first four weeks” in your story.'}</span>}
         </a>
         <a className="city-door" href="#/northline">
-          <b>Northline Freight</b> <strong>{northlineState[stateOfNorthline(northline)]}</strong>{' '}
+          <b>Northline Freight</b> <strong>{northlineState[shown('northline', stateOfNorthline(northline))]}</strong>{' '}
           <span>For grown-ups: ten working days as a forward deployed engineer at one client.</span>
         </a>
-        {(construction !== 'new' || stateOfNorthline(northline) === 'done') && (
+        {(construction !== 'new' || isOver('northline', stateOfNorthline(northline))) && (
           <a className="city-door" href="#/construction">
-            <b>Northline Freight: the construction</b> <strong>{northlineState[construction]}</strong>{' '}
+            <b>Northline Freight: the construction</b> <strong>{northlineState[shown('construction', construction)]}</strong>{' '}
             <span>For grown-ups: agents build what you recommended, and you decide what it may do.</span>
           </a>
         )}
-        {(pilot !== 'new' || construction === 'done') && (
+        {(pilot !== 'new' || isOver('construction', construction)) && (
           <a className="city-door" href="#/pilot">
-            <b>Northline Freight: the pilot</b> <strong>{northlineState[pilot]}</strong>{' '}
+            <b>Northline Freight: the pilot</b> <strong>{northlineState[shown('pilot', pilot)]}</strong>{' '}
             <span>For grown-ups: the report is green. Find out who does the work that it does not count.</span>
           </a>
         )}
-        {(brightwater !== 'new' || pilot === 'done') && (
+        {(brightwater !== 'new' || isOver('pilot', pilot)) && (
           <a className="city-door" href="#/brightwater">
-            <b>Brightwater Residential</b> <strong>{northlineState[brightwater]}</strong>{' '}
+            <b>Brightwater Residential</b> <strong>{northlineState[shown('brightwater', brightwater)]}</strong>{' '}
             <span>For grown-ups: a second client, and a folder of genuine papers. Which one decides?</span>
           </a>
         )}
-        {(redwood !== 'new' || brightwater === 'done') && (
+        {(redwood !== 'new' || isOver('brightwater', brightwater)) && (
           <a className="city-door" href="#/redwood">
-            <b>Redwood Print</b> <strong>{northlineState[redwood]}</strong>{' '}
+            <b>Redwood Print</b> <strong>{northlineState[shown('redwood', redwood)]}</strong>{' '}
             <span>For grown-ups: a director asks for an AI. You have one hour to find out where the time really goes.</span>
           </a>
         )}
-        {(summit !== 'new' || redwood === 'done') && (
+        {(summit !== 'new' || isOver('redwood', redwood)) && (
           <a className="city-door" href="#/summit">
-            <b>Summit Home Warranty</b> <strong>{northlineState[summit]}</strong>{' '}
+            <b>Summit Home Warranty</b> <strong>{northlineState[shown('summit', summit)]}</strong>{' '}
             <span>For grown-ups: a system that works, and nobody who knows why. What may you take out?</span>
           </a>
         )}
-        {(keystone !== 'new' || summit === 'done') && (
+        {(keystone !== 'new' || isOver('summit', summit)) && (
           <a className="city-door" href="#/keystone">
-            <b>Keystone Supply</b> <strong>{northlineState[keystone]}</strong>{' '}
+            <b>Keystone Supply</b> <strong>{northlineState[shown('keystone', keystone)]}</strong>{' '}
             <span>For grown-ups: an agent asks for payments, and every check is green. Who wrote it down first?</span>
           </a>
         )}
-        {(westbridge !== 'new' || keystone === 'done') && (
+        {(westbridge !== 'new' || isOver('keystone', keystone)) && (
           <a className="city-door" href="#/westbridge">
-            <b>Westbridge Furniture</b> <strong>{northlineState[westbridge]}</strong>{' '}
+            <b>Westbridge Furniture</b> <strong>{northlineState[shown('westbridge', westbridge)]}</strong>{' '}
             <span>For grown-ups: 37 of 40 answers are right, and nobody ever wrote down what right means.</span>
           </a>
         )}
-        {(bluebird !== 'new' || westbridge === 'done') && (
+        {(bluebird !== 'new' || isOver('westbridge', westbridge)) && (
           <a className="city-door" href="#/bluebird">
-            <b>Bluebird Travel</b> <strong>{northlineState[bluebird]}</strong>{' '}
+            <b>Bluebird Travel</b> <strong>{northlineState[shown('bluebird', bluebird)]}</strong>{' '}
             <span>For grown-ups: every step of an agent succeeds, it stops halfway, and somebody has no bed.</span>
           </a>
         )}
-        {(harbor !== 'new' || bluebird === 'done') && (
+        {(harbor !== 'new' || isOver('bluebird', bluebird)) && (
           <a className="city-door" href="#/harbor">
-            <b>Harbor Appliances</b> <strong>{northlineState[harbor]}</strong>{' '}
+            <b>Harbor Appliances</b> <strong>{northlineState[shown('harbor', harbor)]}</strong>{' '}
             <span>For grown-ups: a reply takes two minutes less, and nobody knows whether that was the assistant.</span>
           </a>
         )}
-        {(cedar !== 'new' || harbor === 'done') && (
+        {(cedar !== 'new' || isOver('harbor', harbor)) && (
           <a className="city-door" href="#/cedar">
-            <b>Cedar Basin Electric</b> <strong>{northlineState[cedar]}</strong>{' '}
+            <b>Cedar Basin Electric</b> <strong>{northlineState[shown('cedar', cedar)]}</strong>{' '}
             <span>For grown-ups: a person approves every action of an agent, and cannot see which one is wrong.</span>
           </a>
         )}
-        {(career !== 'new' || redwood === 'done') && (
+        {(career !== 'new' || isOver('redwood', redwood)) && (
           <a className="city-door" href="#/career">
             <b>On your own</b> <strong>{northlineState[career]}</strong>{' '}
             <span>For grown-ups: new clients every month, without an end. What you leave behind comes back to you.</span>
@@ -232,7 +236,8 @@ export function CityOverview() {
                 type="button"
                 className="button yellow"
                 onClick={() => {
-                  updateGame(newGame);
+                  // The clients with a save of their own are not deleted here, so what was finished there stays.
+                  updateGame({ ...newGame, replayed: game.replayed.filter((one) => one.startsWith('#')) });
                   setConfirming(false);
                 }}
               >

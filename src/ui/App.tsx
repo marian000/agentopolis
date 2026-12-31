@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, type ComponentType } from 'react';
+import { Fragment, lazy, Suspense, useEffect, useRef, type ComponentType } from 'react';
 import { isDayOpen, isPassed, isWeekOver } from '../game/progress';
 import { useGame, type PlayableLevel } from '../game/store';
 import { contracts } from '../levels/contracts';
@@ -6,6 +6,7 @@ import { CONTRACTS, type ContractId } from '../levels/contracts/contract';
 import { dayInfo, DAYS, type Day } from '../levels/frank-week';
 import { levelInfo } from '../levels/level-info';
 import { tr } from '../i18n/translate';
+import { useFreshStart } from './Restart';
 import { Strip } from './Strip';
 import { useHash, type Route } from './route';
 import { AgentLevel } from './screens/AgentLevel';
@@ -121,13 +122,16 @@ export function App() {
 
   const main = useRef<HTMLElement>(null);
   const previous = useRef(route);
+  const { count } = useFreshStart();
+  const started = useRef(count);
   useEffect(() => {
     document.title = `${tr(titles[route]!)} | Agentopolis`;
-    if (previous.current === route) return;
+    if (previous.current === route && started.current === count) return;
     previous.current = route;
+    started.current = count;
     window.scrollTo(0, 0);
     main.current?.focus();
-  }, [route]);
+  }, [route, count]);
 
   function screen() {
     switch (route) {
@@ -217,9 +221,9 @@ export function App() {
 
   return (
     <>
-      <Strip route={route} />
+      <Strip route={route} name={titles[route]!} />
       <main ref={main} tabIndex={-1}>
-        <Suspense fallback={<div className="screen on-blue">Loading the city…</div>}>{screen()}</Suspense>
+        <Suspense fallback={<div className="screen on-blue">Loading the city…</div>}><Fragment key={count}>{screen()}</Fragment></Suspense>
       </main>
     </>
   );

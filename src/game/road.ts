@@ -10,7 +10,7 @@ import { callOf } from './yesterday';
 export function isDone(game: Progress, stop: Stop): boolean {
   switch (stop.id) {
     case 'morning':
-      return game.morning.solved.length > 0 || game.morning.live || game.morning.bad > 0;
+      return game.morning.solved.length > 0 || game.morning.live || game.morning.bad > 0 || game.replayed.includes('morning');
     case 'weeks':
       return game.weeks.finished > 0;
     case 'yesterday':
