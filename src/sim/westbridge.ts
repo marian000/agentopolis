@@ -345,7 +345,7 @@ export function visible(client: Client, work: Work) {
     cases: old.map(({ luck: _, ...one }) => ({ ...one, reply: oldReply(old[one.id]!), answers: byKey(VERSIONS, (version) => answerOf(client, version, 'old', one.id)), outcome: work.opened.includes(one.id) ? outcomeOf(client, old[one.id]!) : null })),
     owen: Object.fromEntries(work.asked.map((topic) => [topic, owenOn(client, topic)])) as Partial<Record<Topic, When | 'decided'>>,
     before: graded('old', {}), now: graded('old', work.standard),
-    fresh: work.fresh ? graded('fresh', work.standard) : null,
+    fresh: work.fresh ? { grades: graded('fresh', work.standard), kinds: client.fresh.map(({ kind }) => kind) } : null,
     end: endOf(client, work),
   };
 }

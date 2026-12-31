@@ -166,7 +166,7 @@ Fără semnături de strâns, fără pagină de lansare, fără tabel de bani.
 - [ ] **Autorul joacă** măcar două din părțile de până acum. Poate schimba planul ăsta cu totul.
 - [x] **F9a. Wireframe jucabil,** în artefactul comun. Ce a rămas slab e notat în [document](../design/wireframe-fde-what-counts-as-right.md).
 - [x] **F9b. Regulile și testele.** Vezi [secțiunea 15](#15-regulile-din-joc).
-- [ ] **F9c. Ecranul, salvarea, două limbi.**
+- [x] **F9c. Ecranul, salvarea, două limbi.**
 
 **Ce trebuie să dovedească testele:** același dezacord cere hotărâri diferite în firme diferite; tot ce hotărăște se poate vedea înainte; o regulă îndoită nu câștigă niciodată; notele vechi sunt uneori bune; niciun obicei și nicio ordine fixă de cercetat nu e cea mai bună în mai mult de o treime din firme; întrebările puse degeaba costă; alegerea altor cuvinte renotează alte cazuri; niciun text nu spune cine are dreptate înainte să se deschidă dovada.
 
@@ -243,3 +243,23 @@ A rămâne prima după regula adevărată în 147 din 480 de firme. Fiecare vers
 - Mișcarea cu alesul cuvintelor nu e măsurată nici acum. Testele arată doar că fiecare alegere renotează alte răspunsuri.
 
 **Pentru ecran:** trebuie spus gratuit cât costă fiecare promisiune greșită; un răspuns nou fără regulă nu e nici verde, nici roșu.
+
+## 16. Ecranul din joc
+
+Două pagini, **Răspunsurile** și **Patruzeci de cazuri noi**, apoi finalul.
+
+- **Răspunsurile.** Sus stau scorurile celor trei versiuni. Rămân la vedere și pe telefon, ca să vezi pe loc ce face o regulă cu ele. Ordinea lor nu sare, doar prima e marcată. Dedesubt sunt cele 40 de pătrate, cererea, răspunsul împărțit în vorbe care se apasă și ce ar trimite Harriet și Vince. Vorbele apăsate deschid regulile, cazurile vechi (30 de minute fiecare) și drumul la Owen (o oră).
+- **Patruzeci de cazuri noi.** O singură notare, apoi versiunea, ce rămâne la oameni și procentul pe care i-l spui Lorettei. Un răspuns fără regulă nu are notă: tabelul scrie „7 din 27”, nu „7 din 40”.
+- **Finalul.** Răspunsurile corecte, promisiunile greșite și cererile rămase la oameni nu se adună. Aceeași versiune apare cu patru scoruri, unul sub altul.
+
+Diferențe față de wireframe:
+
+- Cazurile vechi se deschid unul câte unul, la alegere, cu poza, stocul și prețul la vedere.
+- Prețul unei promisiuni greșite se vede gratuit la fiecare fel de cerere.
+- Obiceiurile versiunilor diferă între firme, deci descrierea lor spune doar de unde au învățat.
+
+**Ce a prins Codex pe ecran** (doar critică), toate reparate: nu puteai prezice sub 40%, deși se poate ajunge la 0%; finalul lăuda regulile pentru oameni și când nu le urmase nimeni; un fel de cerere notat pe jumătate apărea ca nenotat; „un caz deschis te contrazice” apărea și când te contrazicea doar Owen; Harriet și Vince nu acceptă orice răspuns cu o zi, doar nu obiectează la zi; 94,75% se rotunjea la 95%. Procentele de la final se rotunjesc acum în jos.
+
+Salvarea ține pașii și alegerile începute, sub cheia `agentopolis-westbridge`. Ușa din oraș apare după Keystone, iar finalul de la Keystone trimite aici.
+
+Jucat prin clicuri automate, de la început la sfârșit, la 1440, 1280, 768 și 375 px. Nu l-a jucat încă un om.

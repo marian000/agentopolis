@@ -57,6 +57,7 @@ export function EndPage({ desk: { client, work, seen: { end } } }: { desk: Desk 
             <button type="button" className="nl-button" onClick={() => another(true)}>Do this one again</button>
           </div>
           <p className="nl-soft">In another one the same checks are green, and they begin somewhere else. What was right here can be wrong there. All firms, people and numbers are invented, and how often something happens is much simpler than in a real firm.</p>
+          <p>The next client was promised 95% correct answers: <a className="nl-button" href="#/westbridge">Go to Westbridge Furniture</a></p>
           <p>After this come many firms, and all of them stay with you: <a className="nl-button" href="#/career">On your own</a></p>
         </section>
       </div>

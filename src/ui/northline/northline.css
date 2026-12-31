@@ -1686,3 +1686,288 @@ button.ca-tag:hover {
     min-height: 44px;
   }
 }
+
+/* Westbridge Furniture */
+.wb-desk {
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+}
+.wb-side {
+  align-content: start;
+}
+/* The three scores stay on top, so a rule further down can be seen to change them. */
+.nl .wb-rank {
+  position: sticky;
+  top: calc(var(--strip) + 70px);
+  z-index: 2;
+  grid-column: 1 / -1;
+  padding: 10px 12px;
+  gap: 8px;
+  box-shadow: 0 4px 12px rgb(20 22 27 / 0.12);
+}
+.nl .wb-rank h2 {
+  font-size: 15px;
+}
+.wb-rank > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.wb-rank button {
+  min-height: 60px;
+  padding: 8px 12px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: start;
+  align-items: baseline;
+  gap: 2px 10px;
+  border: 1px solid var(--rim);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--night);
+  font-size: 15px;
+  text-align: left;
+}
+.wb-rank button[aria-pressed='true'] {
+  border-color: var(--cobalt);
+  box-shadow: inset 0 0 0 1px var(--cobalt);
+}
+.wb-rank strong {
+  font: 600 24px/1 var(--head);
+  font-variant-numeric: tabular-nums;
+}
+.wb-rank small,
+.wb-rank span,
+.wb-rank em {
+  color: var(--soft);
+  font: 400 14px/1.35 'Inter Variable', sans-serif;
+}
+.wb-rank em {
+  text-align: right;
+}
+.wb-rank em b {
+  color: var(--night);
+}
+.wb-rank i,
+.wb-scores i {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #e3e3de;
+}
+.wb-rank i {
+  grid-column: 1 / 3;
+  order: 1;
+}
+.wb-rank u,
+.wb-scores u {
+  display: block;
+  height: 100%;
+  background: #9a9ca4;
+  transition: width 0.4s ease-out;
+}
+.wb-rank .wb-top,
+.wb-scores u {
+  background: var(--night);
+}
+.wb-squares button {
+  position: relative;
+}
+.wb-squares .wb-lit::after,
+.wb-squares .wb-other::after {
+  position: absolute;
+  right: 8px;
+  bottom: 5px;
+  left: 8px;
+  border-bottom: 4px solid currentcolor;
+  content: '';
+}
+.wb-squares .wb-other::after {
+  border-bottom-style: dotted;
+}
+.wb-kinds {
+  display: grid;
+}
+.wb-kinds button {
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 6px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 10px;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--night);
+  font-size: 15px;
+  text-align: left;
+}
+.wb-kinds button:hover,
+.wb-kinds button[aria-pressed='true'] {
+  background: var(--zone);
+}
+.wb-kinds small {
+  flex-basis: 100%;
+  color: var(--soft);
+  font-size: 14px;
+}
+.wb-case {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 20px;
+}
+.wb-case > div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.wb-phrases {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.wb-phrases button {
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--rim);
+  border-radius: 8px;
+  background: var(--zone);
+  color: var(--night);
+  font-size: 16px;
+  line-height: 1.35;
+  text-align: left;
+}
+.wb-phrases button:hover {
+  border-color: var(--cobalt);
+}
+.wb-phrases button[aria-pressed='true'] {
+  border-color: var(--cobalt);
+  background: var(--cobalt);
+  color: #fff;
+}
+.wb-graders {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.wb-graders p,
+.wb-old .wb-well,
+.wb-old .wb-badly,
+.wb-old .wb-luck,
+.wb-old .wb-nobody {
+  padding: 8px 12px;
+  border-left: 4px solid #1f7a4d;
+  background: #edf6f0;
+}
+.wb-graders .wb-no,
+.wb-old .wb-badly {
+  border-color: #b42318;
+  background: #fdf1ef;
+}
+.wb-old .wb-luck,
+.wb-old .wb-nobody {
+  border-color: var(--rim);
+  background: var(--zone);
+}
+.wb-old li {
+  padding: 10px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.4fr);
+  align-items: center;
+  gap: 6px 16px;
+  border-top: 1px solid var(--line);
+}
+.wb-old li p {
+  font-size: 15px;
+  line-height: 1.4;
+}
+.wb-old p > * {
+  display: block;
+}
+.wb-old b::first-letter {
+  text-transform: uppercase;
+}
+.wb-old small {
+  color: var(--soft);
+  font-size: 14px;
+}
+.wb-old .nl-button {
+  justify-self: start;
+}
+.wb-scores {
+  display: grid;
+  gap: 10px;
+}
+.wb-scores p {
+  display: grid;
+  grid-template-columns: 240px 1fr 52px;
+  align-items: center;
+  gap: 12px;
+}
+.wb-scores i {
+  height: 14px;
+}
+.wb-scores b {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+@media (max-width: 1000px) {
+  .wb-desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Here the header scrolls away. */
+@media (max-width: 800px) {
+  .nl .wb-rank {
+    top: 6px;
+  }
+}
+@media (max-width: 640px) {
+  .nl .wb-rank {
+    padding: 8px;
+    gap: 6px;
+  }
+  .wb-rank button {
+    padding: 6px 8px;
+    gap: 3px 4px;
+  }
+  .wb-rank button > b {
+    grid-column: 1 / 3;
+    font-size: 14px;
+  }
+  .wb-rank em:has(span) b {
+    display: none;
+  }
+  .wb-rank strong {
+    font-size: 20px;
+  }
+  .wb-rank em {
+    align-self: center;
+  }
+  .nl .wb-fit .rw-table table {
+    min-width: 0;
+  }
+  .wb-rank strong small,
+  .wb-rank button > span {
+    display: none;
+  }
+  .wb-case,
+  .wb-old li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wb-graders {
+    gap: 8px;
+  }
+  .wb-scores p {
+    grid-template-columns: 1fr 52px;
+  }
+  .wb-scores span {
+    grid-column: 1 / 3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wb-rank u,
+  .wb-scores u {
+    transition: none;
+  }
+}

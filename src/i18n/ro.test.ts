@@ -3,8 +3,10 @@ import { buildingInfo } from '../levels/buildings';
 import { contracts } from '../levels/contracts';
 import * as supply from '../levels/keystone';
 import * as warranty from '../levels/summit';
+import * as furniture from '../levels/westbridge';
 import * as keystone from '../sim/keystone';
 import * as summit from '../sim/summit';
+import * as westbridge from '../sim/westbridge';
 import { moneyFor, type WeekPlan } from '../game/week';
 import { CONTRACTS } from '../levels/contracts/contract';
 import { clientSays, seasonStory } from '../levels/contracts/story';
@@ -648,6 +650,45 @@ describe('texts put together by the code', () => {
       add(`${supply.smallInfo[1]} ${supply.pickPrice(built, 'small')}`);
     }
     for (const one of ['over', 'done', 'unknown', 'time', 'guess'] as const) for (const doing of ['build', 'open'] as const) add(supply.refusalText(one, doing));
+    expect(unknown(texts)).toEqual([]);
+    expect([...texts].filter((text) => /undefined|NaN|\d\.\d/.test(text))).toEqual([]);
+  });
+
+  it('knows every answer, rule and ending at Westbridge Furniture', () => {
+    const texts = new Set<string>();
+    const add = (...some: readonly (string | null | undefined)[]) => some.forEach((text) => text && texts.add(text));
+    const { TOPICS, RULES_FOR, KINDS, VERSIONS } = westbridge;
+    for (const topic of TOPICS) {
+      const { name, asks, costs } = furniture.topicInfo[topic];
+      add(name, asks, costs, `Promised wrongly: ${name}`);
+      for (const when of RULES_FOR) add(furniture.ruleName(topic, when), furniture.owenText(topic, when));
+      for (const outcome of ['well', 'badly', 'luck', 'nobody'] as const) for (const sent of ['yes', 'no'] as const) for (const id of [0, 1, 5]) add(furniture.endedText(topic, { id, sent }, outcome), furniture.wordsText(topic, sent, id));
+    }
+    for (let run = 0; run < westbridge.RUNS; run += 7) {
+      const client = westbridge.clientOf(run);
+      const standards: readonly westbridge.Standard[] = [{}, client.situation.truth, { new: 'either', money: 'either', late: 'either', day: 'either' }, { new: 'always', day: 'always' }, { money: 'cheap', late: 'mark', day: 'never' }];
+      for (const one of client.old) {
+        add(furniture.kindNames[one.kind], furniture.messageText(one), ...furniture.factsOf(one), furniture.itemNames[one.item]);
+        for (const topic of TOPICS) add(`${furniture.dollars(one.price)}, ${furniture.markName(topic, one)}`);
+        for (const version of VERSIONS) add(...furniture.phrasesOf(one, westbridge.answerOf(client, version, 'old', one.id)).map(({ text }) => text));
+      }
+      for (const [i, standard] of standards.entries()) {
+        const version = VERSIONS[(run + i) % 3]!;
+        for (const people of [[], [KINDS[(run + i) % 4]!], KINDS]) {
+          const steps: westbridge.Step[] = [...[0, 3, 9].map((id) => ({ do: 'open', id }) as const), ...TOPICS.filter((topic) => standard[topic]).map((topic) => ({ do: 'rule', topic, when: standard[topic]! }) as const), { do: 'fresh' }, { do: 'start', plan: { version, people }, expect: 80 }];
+          const work = westbridge.play(steps);
+          const end = westbridge.endOf(client, work)!;
+          const lessons = furniture.lessonsOf(client, work, end);
+          expect(lessons.length, `${run}`).toBeGreaterThan(0);
+          const seen = westbridge.visible(client, work);
+          add(furniture.headText(end), furniture.lorettaEnds(end), ...lessons, ...KINDS.map((kind) => `Version ${version}: ${furniture.kindScore(seen, version, kind)}`));
+        }
+      }
+    }
+    for (const version of VERSIONS) add(furniture.versionInfo[version], `Version ${version}`, `What version ${version} answered`);
+    for (const state of ['right', 'wrong']) for (const says of ['', ', says the same', ', says the opposite']) add(`Case 7, ${state}${says}`);
+    add(...Object.values(furniture.plainText), ...Object.values(furniture.outcomeNames));
+    for (const one of ['over', 'done', 'unknown', 'time', 'locked', 'first'] as const) for (const doing of ['open', 'owen'] as const) add(furniture.refusalText(one, doing));
     expect(unknown(texts)).toEqual([]);
     expect([...texts].filter((text) => /undefined|NaN|\d\.\d/.test(text))).toEqual([]);
   });

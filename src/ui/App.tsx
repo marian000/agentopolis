@@ -51,6 +51,7 @@ const PilotScreen = lazy(() => import('./screens/PilotScreen'));
 const BrightwaterScreen = lazy(() => import('./screens/BrightwaterScreen'));
 const SummitScreen = lazy(() => import('./screens/SummitScreen'));
 const KeystoneScreen = lazy(() => import('./screens/KeystoneScreen'));
+const WestbridgeScreen = lazy(() => import('./screens/WestbridgeScreen'));
 const RedwoodScreen = lazy(() => import('./screens/RedwoodScreen'));
 const CareerScreen = lazy(() => import('./screens/CareerScreen'));
 
@@ -78,6 +79,7 @@ const titles: Readonly<Record<string, string>> = {
   '#/redwood': 'Redwood Print',
   '#/summit': 'Summit Home Warranty',
   '#/keystone': 'Keystone Supply',
+  '#/westbridge': 'Westbridge Furniture',
   '#/career': 'On your own',
   '#/quarter': 'The city in 3D: a first look',
   '#/trace': 'Trace one request',
@@ -173,6 +175,8 @@ export function App() {
         return <SummitScreen />;
       case '#/keystone':
         return <KeystoneScreen />;
+      case '#/westbridge':
+        return <WestbridgeScreen />;
       case '#/career':
         return <CareerScreen />;
       case '#/quarter':
