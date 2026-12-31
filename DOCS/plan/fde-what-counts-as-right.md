@@ -1,7 +1,7 @@
 # F9, ce înseamnă „corect”?
 
 - **Data:** 31 decembrie 2026
-- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-what-counts-as-right.md). Regulile și testele sunt scrise ([secțiunea 15](#15-regulile-din-joc)); ecranul nu e început.
+- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-what-counts-as-right.md). [Regulile](#15-regulile-din-joc) și [ecranul](#16-ecranul-din-joc) sunt construite, la `#/westbridge`.
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md). Vine după [Pe cuvântul cui?](fde-on-whose-word.md).
 - **Cine a contribuit:** două runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit planurile, regulile din cod, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners), [OpenTTD](https://github.com/OpenTTD/OpenTTD) și [Unknown Horizons](https://github.com/unknown-horizons/unknown-horizons).
 
