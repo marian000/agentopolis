@@ -400,4 +400,9 @@ export const same: readonly string[] = [
   'Pinecrest',
   'Orbit',
   'Lumen',
+  // Cedar Basin: people and streets
+  'Miguel', 'Glen', 'Oscar', 'Ruby', 'Neil', 'Clara', 'Wanda', 'Faye',
+  'Edith', 'Ortiz', 'Lund', 'Pratt', 'Gomez', 'Shaw', 'Decker', 'Voss',
+  'Hale', 'Kemp', 'Rowe', 'Tran', 'Burke', 'Nolan', 'Frost', 'Ames',
+  'Alder St', 'Quarry Rd', 'Mill Ln', 'Third Ave', 'Depot St', 'Orchard Rd', 'Lake Dr', 'Hill St',
 ];

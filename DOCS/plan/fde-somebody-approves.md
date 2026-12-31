@@ -1,7 +1,7 @@
 # F12, cineva aprobă
 
 - **Data:** 31 decembrie 2026
-- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-somebody-approves.md). Nimic în joc.
+- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-somebody-approves.md). Regulile și testele sunt scrise (`src/sim/cedar.ts`). Ecranul nu.
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md). Vine după [Noi am făcut asta?](fde-was-it-us.md).
 - **Cine a contribuit:** două runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit planurile, codul, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook) și [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners).
 
@@ -166,7 +166,7 @@ Un wireframe de zece minute: zece propuneri, trei greșeli posibile, un ecran cu
 
 - [ ] **Autorul joacă** măcar două din cele unsprezece părți. Poate schimba planul ăsta cu totul.
 - [x] **F12a. [Wireframe jucabil](../design/wireframe-fde-somebody-approves.md),** în artefactul comun. Așteaptă să fie jucat.
-- [ ] **F12b. Regulile și testele.**
+- [x] **F12b. Regulile și testele.** `src/sim/cedar.ts`, 120 de firme. Vezi secțiunea 15.
 - [ ] **F12c. Ecranul, salvarea, două limbi.**
 
 **Ce trebuie să dovedească testele:**
@@ -193,3 +193,35 @@ Un wireframe de zece minute: zece propuneri, trei greșeli posibile, un ecran cu
 | Patru feluri de acțiuni, cinci feluri de pază | Un singur ecran, pe care îl construiești și îl folosești |
 | Un singur rând de zece propuneri, ca surpriză | Două rânduri, cu ecranul tău la al doilea |
 | Aprob sau opresc | Și „nu pot spune din ce văd” |
+
+## 15. Ce au ieșit regulile
+
+120 de firme, cinci greșeli posibile, opt câmpuri, două sau trei locuri libere, între 60 și 200 de minute pe săptămână. În fiecare firmă apar două sau trei greșeli.
+
+| Ce am măsurat | Rezultat |
+|---|---:|
+| Cea mai bună rețetă fixă, în medie | 53% |
+| În câte firme e o rețetă fixă aproape de cel mai bun ecran | cel mult 20% |
+| „Programul compară tot”, cu cele mai bune două câmpuri lângă | 53%, aproape de cel mai bun în 20% |
+| Fără nicio căutare, dar cu ce arată cele zece propuneri | 62% |
+| Cea mai bună căutare singură (greșeli știute într-o copie) | 79% |
+| 120 de aprobări vechi și greșeli știute într-o copie, adică toate cele trei ore | 94% |
+
+100% e cel mai bun ecran din firma aceea, 0% ecranul de azi. Pentru calcul, o casă tăiată cântărește cât 20 de oameni care așteaptă. Jocul arată cele trei rezultate separat și nu folosește ponderea asta.
+
+**Hotărâri luate la construit:**
+
+- **O greșeală se află din două fapte.** Plata întreagă de azi poate fi pentru alt contract, alt nume la contor poate fi soția. Cu amândouă în față, Eric are nevoie de jumătate de minut. Cu unul singur, de 6. Nota și scrisoarea spun totul singure.
+- **Cele zece propuneri arată un singur fel de greșeală,** cel mai des. Restul trebuie căutat.
+- **Șaizeci de aprobări vechi pot rata o greșeală rară.** Încă șaizeci costă încă o oră.
+- **Nimic aflat nu vine din săptămâna care se numără.**
+- **Primul ecran al tău e gratis, al doilea costă o oră.** Altfel, al doilea rând de propuneri ar fi o cercetare gratuită.
+- **Unele firme nu au niciun ecran care oprește tot.** Finalul spune care e minimul, socotit doar pe ecranele pe care Eric le poate termina.
+
+**Ce a găsit Codex în reguli** (doar pe idei, toate reparate): promisiunea către Janet nu număra minutele unei greșeli în plus; programul semnala o plată fără să spună suma; suma singură dădea de gol greșeala; al doilea rând era cercetare gratis; o coadă necitită părea că apără; numărătoarea rândului al doilea sărea înapoi la primul.
+
+**Ce rămâne slab:**
+
+- Ce doar pare greșit contează puțin la alegerea ecranului: cu tot restul știut, aduce de la 97% la 100%. Contează mai mult ca să știi dacă Eric apucă.
+- „Ce greșeli apar” cântărește în continuare cel mai mult.
+- Jucătorul din teste socotește perfect ce a aflat. Un om nu.
