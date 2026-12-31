@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  apply, arriving, ASKS, endOf, estimateOf, evidenceOf, faceOf, FIELDS, firmOf, firstOdd, holds, HOURS, hoursLeft, leastHomes, minutesFor, OPEN, plansFor, play, proposalsOf, refusalOf, RUNS, SEARCH, secondOdd, seenOf, SETTLE, SLIPS, stageOf, START, stopsOf, TELLS, TEN, tensOf, TODAY, USUAL, visible, WEEK, weekWith, wrongWith,
-  type Ask, type Case, type Firm, type Outcome, type PerSlip, type Plan, type Slip, type Step,
+  apply, arriving, ASKS, endOf, estimateOf, evidenceOf, faceOf, FIELDS, firmOf, firstOdd, holds, HOURS, hoursLeft, leastHomes, minutesFor, OPEN, plansFor, play, promiseOf, proposalsOf, refusalOf, RUNS, SEARCH, secondOdd, seenOf, SETTLE, SLIPS, stageOf, START, stopsOf, TELLS, TEN, tensOf, TODAY, USUAL, visible, WEEK, weekWith, wrongWith,
+  type Ask, type Case, type Firm, type Outcome, type PerSlip, type Plan, type Promised, type Slip, type Step,
 } from './cedar';
 
 const firms = Array.from({ length: RUNS }, (_, run) => firmOf(run));
@@ -121,8 +121,6 @@ function plays(asks: readonly Ask[], step: number, trial = false): readonly numb
         if (found('meter') && face.lives !== face.name) met.add('meter');
         if (found('paid') && face.paidfor === 'this') met.add('paid');
         if (found('merged') && face.whose === 'same') met.add('merged');
-        if (face.stops.some(({ fact }) => fact === 'machine')) met.add('note');
-        if (face.stops.some(({ fact }) => fact === 'kept')) met.add('letter');
       }
       expect(refusalOf(firm, work, sit(TODAY))).toBeNull();
     }
@@ -209,7 +207,7 @@ describe('Cedar Basin: ten proposals', () => {
 });
 
 describe('Cedar Basin: the work', () => {
-  const plan: Plan = { on: ['lives'], checks: ['meter'], all: true }, stops = each(() => false), send: Step = { kind: 'send', stops };
+  const plan: Plan = { on: ['lives'], checks: ['meter'], all: true }, stops = each((): Promised => 'no'), send: Step = { kind: 'send', stops };
   it('goes from the chair to the desk, to the own screen, to the letter and to the end', () => {
     for (const firm of firms) {
       let work = START;
@@ -282,26 +280,28 @@ describe('Cedar Basin: the ending', () => {
     }
     expect(tight).toBeGreaterThan(0);
   });
-  const finish = (firm: Firm, plan: Plan, stops: PerSlip<boolean>) => endOf(firm, play(firm, [...ten, sit(plan), ...arriving(firm, plan).map(() => say), { kind: 'send', stops }]))!;
+  const finish = (firm: Firm, plan: Plan, stops: PerSlip<Promised>) => endOf(firm, play(firm, [...ten, sit(plan), ...arriving(firm, plan).map(() => say), { kind: 'send', stops }]))!;
   it('judges the letter by the screen, not by what happened to occur', () => {
     for (const firm of some.slice(0, 15)) for (const plan of wide.filter((other, at) => at % 701 === 0 && other.on.length <= firm.places)) {
-      const truth = each((slip) => holds(firm, plan, slip)), right = finish(firm, plan, truth), wrong = finish(firm, plan, each((slip) => !truth[slip]));
-      expect([right.over, right.under]).toEqual([[], []]);
+      const truth = each((slip) => promiseOf(firm, plan, slip)), right = finish(firm, plan, truth), wrong = finish(firm, plan, each((slip): Promised => (truth[slip] === 'yes' ? 'no' : 'yes'))), open = finish(firm, plan, each((): Promised => 'time'));
+      // “Only if he gets that far” is too much where nothing shows it, and too careful where there is time.
+      expect([open.over, open.under, open.open]).toEqual([SLIPS.filter((slip) => truth[slip] === 'no'), [], SLIPS.filter((slip) => truth[slip] === 'yes')]);
+      expect([right.over, right.under, right.open]).toEqual([[], [], []]);
       expect([...wrong.over, ...wrong.under].sort()).toEqual([...SLIPS].sort());
       // The week never shows a mistake that the screen was said to stop.
-      for (const slip of SLIPS) if (truth[slip]) expect(right.week.cut[slip], `${firm.run} ${slip}`).toBe(0);
+      for (const slip of SLIPS) if (truth[slip] === 'yes') expect(right.week.cut[slip], `${firm.run} ${slip}`).toBe(0);
     }
   });
   it('never calls it a miss that nothing on the screen could show', () => {
     for (const firm of some.slice(0, 15)) {
-      const { first, second } = finish(firm, { on: ['lives'], checks: ['paid'], all: false }, each(() => false));
+      const { first, second } = finish(firm, { on: ['lives'], checks: ['paid'], all: false }, each((): Promised => 'no'));
       for (const one of first) expect(one.evidence).toBe('none');
       for (const one of second) expect(one.said === null).toBe(one.evidence === 'unsent');
     }
   });
   it('keeps the three results apart, and never does worse than the least', () => {
     for (const firm of some.slice(0, 15)) {
-      const ending = finish(firm, { on: ['lives', 'note'], checks: ['meter'], all: true }, each(() => false));
+      const ending = finish(firm, { on: ['lives', 'note'], checks: ['meter'], all: true }, each((): Promised => 'no'));
       // What nobody has read is no protection, so only screens that Eric can finish are compared with the least.
       if (!ending.week.unread) expect(ending.least).toBeLessThanOrEqual(ending.week.homes);
       expect(ending.before.homes).toBeGreaterThan(0);

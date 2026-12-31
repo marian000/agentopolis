@@ -136,9 +136,14 @@ type Papers = Pick<Firm, 'typed'>;
 /** What the program stops. It cannot compare what it cannot read. */
 export const stopsOf = (firm: Papers, plan: Plan, c: Case): readonly Slip[] => plan.checks.filter((slip) => firm.typed[slip] && firstOdd(c, slip));
 export const reaches = (firm: Papers, plan: Plan, c: Case): boolean => plan.all || stopsOf(firm, plan, c).length > 0;
+/** Which of the two facts of a mistake can be in front of Eric. A program shows the first when it stops a proposal, but of a note or a letter only that there is one: he still has to read it. */
+export function factsAt(firm: Papers, plan: Plan, slip: Slip): readonly [boolean, boolean] {
+  const [one, two] = TELLS[slip];
+  return [plan.on.includes(one) || (plan.checks.includes(slip) && firm.typed[slip]), plan.on.includes(two)];
+}
 /** Minutes until Eric knows whether this fact fits. Zero when nothing in front of him is odd. */
 function settle(firm: Papers, plan: Plan, c: Case, slip: Slip): number {
-  const [one, two] = TELLS[slip], a = plan.on.includes(one) || (plan.checks.includes(slip) && firm.typed[slip]), b = plan.on.includes(two), odd = (a && firstOdd(c, slip)) || (b && secondOdd(c, slip));
+  const [a, b] = factsAt(firm, plan, slip), odd = (a && firstOdd(c, slip)) || (b && secondOdd(c, slip));
   return !odd ? 0 : a && b ? SETTLE : SEARCH;
 }
 export const secondsFor = (firm: Papers, field: Field): number => ((field === 'note' || field === 'letter') && !firm.typed[field] ? HAND : GLANCE);
@@ -201,12 +206,17 @@ export function plansFor(places: number): readonly Plan[] {
   for (const on of screens) for (const checks of sets) for (const all of [true, false]) if (all || checks.length) plans.push({ on, checks, all });
   return plans;
 }
+/** What can be said to Janet of one kind of mistake: the screen stops it, it stops it only if Eric gets that far, or it can go out. */
+export const PROMISES = ['yes', 'time', 'no'] as const;
+export type Promised = (typeof PROMISES)[number];
 /** Would this screen stop one more mistake of this kind? Asked of the design, not of what happened to occur. Every week holds the same work, so where unread proposals go out there must also be time for it. */
-export function holds(firm: Firm, plan: Plan, slip: Slip): boolean {
+export function promiseOf(firm: Firm, plan: Plan, slip: Slip): Promised {
   const known: Case = { id: -1, name: 'A', bill: 'a', owed: 100, days: 50, letters: 2, meter: 'a', lives: 'A', paid: 0, paidfor: 'none', linked: 'none', whose: 'none', note: 'none', letter: 'none', ...(slip === 'meter' ? { meter: 'b', lives: 'B' } : slip === 'paid' ? { paid: 100, paidfor: 'this' } : slip === 'merged' ? { linked: 'clear', whose: 'same' } : slip === 'note' ? { note: 'machine' } : { letter: 'kept' }) };
   const seen = evidenceOf(firm, plan, known);
-  return (seen === 'both' || seen === 'one') && (firm.late === 'waits' || weekWith(firm, plan).need + minutesFor(firm, plan, known) <= firm.minutes);
+  if (seen === 'none' || seen === 'unsent') return 'no';
+  return firm.late === 'waits' || weekWith(firm, plan).need + minutesFor(firm, plan, known) <= firm.minutes ? 'yes' : 'time';
 }
+export const holds = (firm: Firm, plan: Plan, slip: Slip): boolean => promiseOf(firm, plan, slip) === 'yes';
 
 /** The fewest homes switched off by mistake at any screen that Eric can finish. A pile that nobody reads stops mistakes too, but that is not a screen. */
 export function leastHomes(firm: Firm): number {
@@ -221,10 +231,10 @@ const leasts = new WeakMap<Firm, number>();
 /* Eric's chair */
 
 /** What a proposal looks like on a screen, and nothing more. */
-export type Face = Pick<Case, 'name' | 'bill' | 'owed' | 'days' | 'letters'> & Partial<Pick<Case, Field>> & { /** What the program stopped it for, with the fact that did not fit. */ readonly stops: readonly { readonly slip: Slip; readonly fact: string | number }[] };
+export type Face = Pick<Case, 'name' | 'bill' | 'owed' | 'days' | 'letters'> & Partial<Pick<Case, Field>> & { /** What the program stopped it for, with the fact that did not fit. Null for a note or a letter, which somebody has to read. */ readonly stops: readonly { readonly slip: Slip; readonly fact: string | number | null }[] };
 export function faceOf(firm: Papers, plan: Plan, c: Case, opened = false): Face {
   const { name, bill, owed, days, letters } = c, on = opened ? FIELDS : plan.on;
-  return { name, bill, owed, days, letters, ...Object.fromEntries(on.map((field) => [field, c[field]])), stops: stopsOf(firm, plan, c).map((slip) => ({ slip, fact: c[TELLS[slip][0]] })) };
+  return { name, bill, owed, days, letters, ...Object.fromEntries(on.map((field) => [field, c[field]])), stops: stopsOf(firm, plan, c).map((slip) => ({ slip, fact: slip === 'note' || slip === 'letter' ? null : c[TELLS[slip][0]] })) };
 }
 const LAST_MONTH = 1, THIS_MORNING = 2;
 /** What goes wrong most often here. It is what the first ten show; the rest has to be looked for. */
@@ -290,7 +300,7 @@ export type Step =
   | { readonly kind: 'look' }
   | { readonly kind: 'ask'; readonly ask: Ask }
   | { readonly kind: 'sit'; readonly plan: Plan }
-  | { readonly kind: 'send'; readonly stops: PerSlip<boolean> };
+  | { readonly kind: 'send'; readonly stops: PerSlip<Promised> };
 export interface Work {
   readonly first: readonly Said[];
   readonly second: readonly Said[];
@@ -300,7 +310,7 @@ export interface Work {
   readonly asked: readonly Ask[];
   readonly plan: Plan | null;
   readonly sits: number;
-  readonly sent: PerSlip<boolean> | null;
+  readonly sent: PerSlip<Promised> | null;
 }
 export const START: Work = { first: [], second: [], looked: [], again: [], asked: [], plan: null, sits: 0, sent: null };
 export type Stage = 'chair' | 'desk' | 'again' | 'letter' | 'end';
@@ -367,19 +377,21 @@ export interface Ending {
   readonly before: Outcome;
   readonly least: number;
   /** What this screen stops, asked with one known mistake of each kind. */
-  readonly stops: PerSlip<boolean>;
-  /** Kinds that Janet was promised and that go through, and kinds that are stopped though she was told they are not. */
+  readonly stops: PerSlip<Promised>;
+  /** Kinds that Janet counts on more than she can, kinds that are stopped though she was told they are not, and kinds left open though there is time. */
   readonly over: readonly Slip[];
   readonly under: readonly Slip[];
+  readonly open: readonly Slip[];
   readonly first: readonly Judged[];
   readonly second: readonly Judged[];
 }
 export function endOf(firm: Firm, work: Work): Ending | null {
   const { plan, sent } = work;
   if (!plan || !sent) return null;
-  const stops = each((slip) => holds(firm, plan, slip)), { first, second } = tensOf(firm), came = arriving(firm, plan);
+  const stops = each((slip) => promiseOf(firm, plan, slip)), { first, second } = tensOf(firm), came = arriving(firm, plan);
   return {
-    week: weekWith(firm, plan), before: weekWith(firm, TODAY), least: leastHomes(firm), stops, over: SLIPS.filter((slip) => sent[slip] && !stops[slip]), under: SLIPS.filter((slip) => !sent[slip] && stops[slip]),
+    week: weekWith(firm, plan), before: weekWith(firm, TODAY), least: leastHomes(firm), stops, over: SLIPS.filter((slip) => (sent[slip] === 'yes' && stops[slip] !== 'yes') || (sent[slip] === 'time' && stops[slip] === 'no')),
+    under: SLIPS.filter((slip) => sent[slip] === 'no' && stops[slip] === 'yes'), open: SLIPS.filter((slip) => sent[slip] === 'time' && stops[slip] === 'yes'),
     first: first.map((c, at) => ({ case: c, said: work.first[at]!, looked: work.looked.includes(at), wrong: wrongWith(c), evidence: evidenceOf(firm, TODAY, c) })),
     second: second.map((c) => { const at = came.indexOf(c); return { case: c, said: at < 0 ? null : work.second[at]!, looked: work.again.includes(at), wrong: wrongWith(c), evidence: evidenceOf(firm, plan, c) }; }),
   };

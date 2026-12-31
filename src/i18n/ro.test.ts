@@ -5,11 +5,13 @@ import * as supply from '../levels/keystone';
 import * as warranty from '../levels/summit';
 import * as travel from '../levels/bluebird';
 import * as repairs from '../levels/harbor';
+import * as power from '../levels/cedar';
 import * as furniture from '../levels/westbridge';
 import * as keystone from '../sim/keystone';
 import * as summit from '../sim/summit';
 import * as bluebird from '../sim/bluebird';
 import * as harbor from '../sim/harbor';
+import * as cedar from '../sim/cedar';
 import * as westbridge from '../sim/westbridge';
 import { moneyFor, type WeekPlan } from '../game/week';
 import { CONTRACTS } from '../levels/contracts/contract';
@@ -719,6 +721,26 @@ describe('texts put together by the code', () => {
     expect(DRAWS, 'the texts say 40').toBe(40);
     expect(unknown(texts)).toEqual([]);
     expect([...texts].filter((text) => /undefined|NaN|Infinity|--|\d\.\d\d/.test(text))).toEqual([]);
+  });
+
+  it('knows every proposal, finding and ending at Cedar Basin', () => {
+    const texts = new Set<string>();
+    const add = (...some: readonly string[]) => some.forEach((text) => texts.add(text));
+    const { ASKS, FIELDS, SLIPS, TODAY } = cedar, every = <T,>(yes: T) => ({ meter: yes, paid: yes, merged: yes, note: yes, letter: yes });
+    for (let run = 0; run < cedar.RUNS; run++) {
+      const firm = cedar.firmOf(run), seen = cedar.seenOf(firm, ASKS), { first, second } = cedar.tensOf(firm);
+      for (const c of [...first, ...second]) add(power.agentText(c), power.paperText(c), ...cedar.faceOf({ typed: every(true) }, { ...TODAY, checks: SLIPS }, c).stops.map(({ slip, fact }) => power.flagText(slip, fact)), ...FIELDS.filter((field) => field !== 'meter' && field !== 'lives').map((field) => power.valueText(field, c)));
+      add(power.openedText(seen), power.goodText(seen), power.lateText(firm.late), ...power.looksOf(seen).map(([name]) => name));
+      const plans: readonly cedar.Plan[] = [TODAY, { on: ['lives', 'whose'], checks: SLIPS, all: true }, { on: ['paidfor'], checks: ['paid', 'letter'], all: false }, { on: ['note', 'letter'], checks: [], all: true }];
+      const plan = plans[run % 4]!, seats = cedar.arriving(firm, plan).map((): cedar.Step => ({ kind: 'say', said: 'approve' }));
+      const work = cedar.play(firm, [...first.map((): cedar.Step => ({ kind: 'say', said: 'approve' })), { kind: 'sit', plan }, ...seats, { kind: 'send', stops: every(cedar.PROMISES[run % 3]!) }]), end = cedar.endOf(firm, work)!;
+      add(power.headText(end), power.monicaText(end), power.bestText(end), power.unreadText(end.week.unread, firm.late), power.stoppedText(end), ...power.lessonsOf(end), ...SLIPS.map((slip) => power.kindText(firm, plan, end, slip)), ...[...end.first, ...end.second].map(power.sawText));
+    }
+    for (const n of [0, 1, 2, 21]) add(power.outText(n), power.openText(n), power.knownText(n), power.blockedText(n));
+    for (const yes of [true, false]) for (const slip of SLIPS) add(power.looksText(slip, yes), power.settleText([yes, true]));
+    for (const refusal of ['over', 'again', 'time', 'first', 'later', 'places', 'nothing'] as const) add(power.refusalText(refusal));
+    expect(unknown(texts)).toEqual([]);
+    expect([...texts].filter((text) => /undefined|NaN|null|Infinity|\d\.\d/.test(text))).toEqual([]);
   });
 
   it('knows every answer, rule and ending at Westbridge Furniture', () => {

@@ -1,7 +1,7 @@
 # F12, cineva aprobă
 
 - **Data:** 31 decembrie 2026
-- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-somebody-approves.md). Regulile și testele sunt scrise (`src/sim/cedar.ts`). Ecranul nu.
+- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-somebody-approves.md). Construit și jucabil la `#/cedar`: reguli, teste, ecran, salvare. Așteaptă să fie jucat de autor.
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md). Vine după [Noi am făcut asta?](fde-was-it-us.md).
 - **Cine a contribuit:** două runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit planurile, codul, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook) și [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners).
 
@@ -167,7 +167,7 @@ Un wireframe de zece minute: zece propuneri, trei greșeli posibile, un ecran cu
 - [ ] **Autorul joacă** măcar două din cele unsprezece părți. Poate schimba planul ăsta cu totul.
 - [x] **F12a. [Wireframe jucabil](../design/wireframe-fde-somebody-approves.md),** în artefactul comun. Așteaptă să fie jucat.
 - [x] **F12b. Regulile și testele.** `src/sim/cedar.ts`, 120 de firme. Vezi secțiunea 15.
-- [ ] **F12c. Ecranul, salvarea, două limbi.**
+- [x] **F12c. Ecranul, salvarea, două limbi,** la `#/cedar`. Vezi [ce s-a schimbat](#16-ecranul-ce-s-a-schimbat).
 
 **Ce trebuie să dovedească testele:**
 
@@ -225,3 +225,16 @@ Un wireframe de zece minute: zece propuneri, trei greșeli posibile, un ecran cu
 - Ce doar pare greșit contează puțin la alegerea ecranului: cu tot restul știut, aduce de la 97% la 100%. Contează mai mult ca să știi dacă Eric apucă.
 - „Ce greșeli apar” cântărește în continuare cel mai mult.
 - Jucătorul din teste socotește perfect ce a aflat. Un om nu.
+
+## 16. Ecranul: ce s-a schimbat
+
+31 decembrie 2026. Ecranul urmează wireframe-ul, cu aceste diferențe:
+
+- **Janet primește trei răspunsuri, nu două:** le oprește, doar dacă Eric apucă, pot scăpa. Cu două, jucătorul trebuia să știe sigur ceva ce depinde de timpul lui Eric și de ce se întâmplă vineri. „Doar dacă Eric apucă” e prudent unde are timp și prea mult unde ecranul nu arată nimic.
+- **Un program care oprește o notă sau o scrisoare spune doar că există una.** Cineva tot trebuie să o citească: 6 minute, dacă nu e pe ecran.
+- **Biroul spune ce nu știe.** Cât timp nimeni nu a încercat greșeli știute, exemplul „oprit de program” e marcat ca presupunere. Estimarea spune că minutele greșelilor nu sunt în ea.
+- **Prețul unei a doua runde se vede înainte de prima.**
+
+Codex a citit ecranul și a găsit opt probleme, toate reparate. Cea mai importantă: când nicio casă nu era tăiată, dar coada rămânea necitită, finalul spunea că niciun ecran nu poate opri tot. Era pe dos. Acum un test joacă finalurile și verifică asta.
+
+**Verificat:** două partide întregi pe fiecare dintre mărimile 1280 și 375, câte una la 1440 (engleză) și 768 (română), cu reîncărcare la final. Rulate cu mișcarea redusă. **Neverificat:** un om, un telefon adevărat.

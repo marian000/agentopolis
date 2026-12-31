@@ -2703,3 +2703,205 @@ button.ca-tag:hover {
     transition: none;
   }
 }
+
+/* Cedar Basin Electric: one proposal on the screen of the person who approves */
+.cb-paper {
+  border: 1px solid var(--rim);
+  border-radius: 8px;
+  background: #fff;
+  padding: 14px 16px;
+}
+.nl .cb-paper > p {
+  margin: 0 0 10px;
+}
+.cb-paper dl {
+  margin: 0;
+}
+.cb-paper dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 170px) minmax(0, 1fr);
+  gap: 12px;
+  padding: 7px 8px;
+  border-top: 1px solid #e4e5e1;
+}
+.cb-paper dt {
+  color: var(--soft);
+  font-size: 15px;
+}
+.cb-paper dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.cb-paper .cb-mine {
+  box-shadow: inset 3px 0 var(--cobalt);
+}
+.cb-paper .cb-looked {
+  background: #f3f3ef;
+}
+.nl .cb-paper > .cb-flag {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-left: 3px solid #b86e00;
+  background: #faf4e8;
+  font-size: 15px;
+}
+.cb-chair .cb-paper {
+  max-width: 680px;
+  min-height: 190px;
+}
+.cb-next {
+  animation: cb-next 180ms ease-out;
+}
+@keyframes cb-next {
+  from {
+    transform: translateX(14px);
+  }
+}
+.cb-say {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+}
+.cb-twins {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.cb-twins .cb-paper dl > div,
+.cb-build .cb-paper dl > div {
+  grid-template-columns: minmax(0, 130px) minmax(0, 1fr);
+}
+.nl .cb-bad > p {
+  color: #8f1d16;
+}
+.nl li.cb-warn {
+  border-left-color: #b3261e;
+}
+.cb-twins h3,
+.cb-build h3 {
+  margin: 0 0 8px;
+}
+.nl .cb-twins section > .cb-paper + p {
+  margin-top: 10px;
+}
+.cb-twins ul {
+  margin-bottom: 10px;
+}
+.cb-promises h3 {
+  margin: 14px 0 6px;
+}
+.bb-facts .cb-told b {
+  display: inline;
+}
+.cb-told ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.cb-told li {
+  padding: 2px 0;
+}
+.cb-build {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 20px;
+}
+.cb-fields {
+  display: grid;
+  gap: 6px;
+}
+.cb-fields button {
+  min-height: 46px;
+  padding: 7px 12px;
+  text-align: left;
+  border: 1px solid var(--rim);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--night);
+  font: inherit;
+  cursor: pointer;
+}
+.cb-fields b {
+  display: block;
+  font-weight: 500;
+}
+.cb-fields small {
+  color: var(--soft);
+  font-size: 14px;
+}
+.cb-fields button[aria-pressed='true'] {
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+  color: #fff;
+}
+.cb-fields button[aria-pressed='true'] small {
+  color: #e3e9ff;
+}
+.cb-fields button:disabled {
+  background: #f3f3ef;
+  cursor: default;
+}
+.nl .cb-free {
+  margin: 6px 0 0;
+  padding: 9px 12px;
+  border: 1px dashed #a9abb1;
+  border-radius: 6px;
+  color: var(--soft);
+  font-size: 14px;
+}
+.cb-load {
+  position: relative;
+  display: flex;
+  height: 26px;
+  margin-bottom: 14px;
+  border-radius: 4px;
+  background: #efefea;
+  overflow: hidden;
+}
+.cb-load i {
+  height: 100%;
+  background: #4a4d57;
+  transition: width 200ms;
+}
+.cb-load .cb-more {
+  background: #b86e00;
+}
+.cb-load u {
+  position: absolute;
+  inset: 0 auto;
+  width: 3px;
+  background: var(--cobalt);
+}
+.cb-tag {
+  display: inline-block;
+  margin: 2px 4px 2px 0;
+  padding: 1px 8px;
+  border: 1px solid var(--rim);
+  border-radius: 6px;
+  background: #fff;
+}
+.cb-promises {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 18px;
+}
+@media (max-width: 700px) {
+  .cb-twins,
+  .cb-build {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cb-paper dl > div {
+    grid-template-columns: minmax(0, 120px) minmax(0, 1fr);
+  }
+  .cb-say button {
+    flex: 1 1 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cb-next {
+    animation: none;
+  }
+  .cb-load i {
+    transition: none;
+  }
+}

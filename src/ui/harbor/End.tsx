@@ -68,6 +68,7 @@ export function EndPage({ desk: { firm, work, shown } }: { desk: Desk }) {
             <button type="button" className="nl-button" onClick={() => another(true)}>Do this one again</button>
           </div>
           <p className="nl-soft">In another one something else is going on, and it is worth asking somebody else. All firms, people and numbers are invented. A real comparison often runs longer than two weeks, also counts how good the replies are, and asks the people first.</p>
+          <p>The next client has a person who approves everything: <a className="nl-button" href="#/cedar">Go to Cedar Basin</a></p>
           <p>After this come many firms, and all of them stay with you: <a className="nl-button" href="#/career">On your own</a></p>
         </section>
       </div>
