@@ -1,7 +1,7 @@
 # F11, noi am făcut asta?
 
 - **Data:** 31 decembrie 2026
-- **Stare:** plan. Fără wireframe, fără reguli.
+- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-was-it-us.md). Fără reguli.
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md). Vine după [La jumătatea drumului](fde-halfway.md).
 - **Cine a contribuit:** două runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit planurile, regulile din cod, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners), [OpenTTD](https://github.com/OpenTTD/OpenTTD) și [Unknown Horizons](https://github.com/unknown-horizons/unknown-horizons).
 
@@ -162,7 +162,7 @@ Un wireframe de zece minute: patru echipe, două săptămâni, două feluri de c
 ## 13. Ordinea
 
 - [ ] **Autorul joacă** măcar două din cele zece părți. Poate schimba planul ăsta cu totul.
-- [ ] **F11a. Wireframe jucabil,** în artefactul comun.
+- [x] **F11a. Wireframe jucabil,** în artefactul comun: [ce conține](../design/wireframe-fde-was-it-us.md).
 - [ ] **F11b. Regulile și testele.**
 - [ ] **F11c. Ecranul, salvarea, două limbi.**
 

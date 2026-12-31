@@ -218,7 +218,7 @@ Două lucruri intră de acum, fiindcă mai târziu ar costa mult: previziunile s
 - [ ] **F8. Pe cuvântul cui?** Un agent care cere plăți: ce poate deduce din ce citește și cine i-a dat voie să acționeze. Are [planul](fde-on-whose-word.md) și un [wireframe jucabil](../design/wireframe-fde-on-whose-word.md). E construită și se joacă la `#/keystone`; autorul nu a jucat-o încă.
 - [x] **F9. Ce înseamnă „corect”?** Doi oameni care știu meseria notează diferit același răspuns, iar clientul cere 95%. Are [planul](fde-what-counts-as-right.md) și un [wireframe jucabil](../design/wireframe-fde-what-counts-as-right.md). Este în joc (`#/westbridge`) și așteaptă să fie jucat.
 - [x] **F10. La jumătatea drumului.** Un agent face mai mulți pași în programe diferite și se poate opri oriunde. Ce trebuie să rămână adevărat în fiecare clipă? Are [planul](fde-halfway.md) și un [wireframe jucabil](../design/wireframe-fde-halfway.md). Este în joc (`#/bluebird`) și așteaptă să fie jucat.
-- [ ] **F11. Noi am făcut asta?** Timpul a scăzut de când merge asistentul. De la el e? Are [planul](fde-was-it-us.md).
+- [ ] **F11. Noi am făcut asta?** Timpul a scăzut de când merge asistentul. De la el e? Are [planul](fde-was-it-us.md) și un [wireframe jucabil](../design/wireframe-fde-was-it-us.md).
 
 ### Mai târziu
 
