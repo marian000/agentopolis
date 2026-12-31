@@ -216,6 +216,7 @@ Două lucruri intră de acum, fiindcă mai târziu ar costa mult: previziunile s
 - [ ] **F6. Cariera fără sfârșit.** Autorul a cerut-o înainte să le joace pe celelalte. Are [planul ei](fde-career.md), e construită, cu un oraș 3D, și se joacă la `#/career`; autorul nu a jucat-o încă.
 - [x] **F7. Sistemul moștenit:** un client cu un sistem AI făcut de altcineva, care a plecat. Ce ai voie să scoți? Are [planul](fde-inherited-system.md) și un [wireframe jucabil](../design/wireframe-fde-inherited-system.md). E construit, la `#/summit`; autorul nu l-a jucat încă.
 - [ ] **F8. Pe cuvântul cui?** Un agent care cere plăți: ce poate deduce din ce citește și cine i-a dat voie să acționeze. Are [planul](fde-on-whose-word.md) și un [wireframe jucabil](../design/wireframe-fde-on-whose-word.md). E construită și se joacă la `#/keystone`; autorul nu a jucat-o încă.
+- [ ] **F9. Ce înseamnă „corect”?** Doi oameni care știu meseria notează diferit același răspuns, iar clientul cere 95%. Are [planul](fde-what-counts-as-right.md).
 
 ### Mai târziu
 
