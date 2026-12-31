@@ -7,6 +7,7 @@ import { stateOf as stateOfPilot, usePilot } from '../../game/pilot';
 import { stateOf as stateOfBrightwater, useBrightwater } from '../../game/brightwater';
 import { stateOf as stateOfCareer, useCareer } from '../../game/career';
 import { stateOf as stateOfKeystone, useKeystone } from '../../game/keystone';
+import { stateOf as stateOfBluebird, useBluebird } from '../../game/bluebird';
 import { stateOf as stateOfWestbridge, useWestbridge } from '../../game/westbridge';
 import { stateOf as stateOfSummit, useSummit } from '../../game/summit';
 import { stateOf as stateOfRedwood, useRedwood } from '../../game/redwood';
@@ -68,6 +69,7 @@ export function CityOverview() {
   const summit = stateOfSummit(useSummit());
   const keystone = stateOfKeystone(useKeystone());
   const westbridge = stateOfWestbridge(useWestbridge());
+  const bluebird = stateOfBluebird(useBluebird());
   const career = stateOfCareer(useCareer());
   const done = road.filter((stop) => isDone(game, stop));
   const [district] = useState(cityHere);
@@ -167,6 +169,12 @@ export function CityOverview() {
           <a className="city-door" href="#/westbridge">
             <b>Westbridge Furniture</b> <strong>{northlineState[westbridge]}</strong>{' '}
             <span>For grown-ups: 37 of 40 answers are right, and nobody ever wrote down what right means.</span>
+          </a>
+        )}
+        {(bluebird !== 'new' || westbridge === 'done') && (
+          <a className="city-door" href="#/bluebird">
+            <b>Bluebird Travel</b> <strong>{northlineState[bluebird]}</strong>{' '}
+            <span>For grown-ups: every step of an agent succeeds, it stops halfway, and somebody has no bed.</span>
           </a>
         )}
         {(career !== 'new' || redwood === 'done') && (

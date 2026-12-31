@@ -1,7 +1,7 @@
 # F10, la jumătatea drumului
 
 - **Data:** 31 decembrie 2026
-- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-halfway.md). Regulile și testele sunt scrise (`sim/bluebird.ts`, secțiunea 15). Ecranul nu e început.
+- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-halfway.md). Regulile și testele sunt scrise (`sim/bluebird.ts`, secțiunea 15). Ecranul e construit (`#/bluebird`, secțiunea 16). Autorul nu l-a jucat.
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md). Vine după [Ce înseamnă „corect”?](fde-what-counts-as-right.md).
 - **Cine a contribuit:** două runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit planurile, regulile din cod, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook), [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners), [OpenTTD](https://github.com/OpenTTD/OpenTTD) și [Unknown Horizons](https://github.com/unknown-horizons/unknown-horizons).
 
@@ -157,7 +157,7 @@ Un wireframe de zece minute: un călător, două zboruri, două hoteluri, trei p
 - [ ] **Autorul joacă** măcar construcția și Keystone. Poate schimba planul ăsta cu totul.
 - [x] **F10a. Wireframe jucabil,** în artefactul comun. Are patru călători, nu doi. Ce a rămas slab e notat în [document](../design/wireframe-fde-halfway.md).
 - [x] **F10b. Regulile și testele.** Secțiunea 15 spune ce s-a schimbat și ce a ieșit mai slab decât cere lista de mai jos.
-- [ ] **F10c. Ecranul, salvarea, două limbi.**
+- [x] **F10c. Ecranul, salvarea, două limbi.** Secțiunea 16.
 
 **Ce trebuie să dovedească testele:** agentul găsește singur drumul și respectă promisiunile în fiecare minut; „nu pot” apare doar când chiar nu există drum; niciun set fix nu e cel mai bun în mai mult de o treime din firme; toate promisiunile deodată nu câștigă; o promisiune schimbă valoarea alteia; un singur lucru aflat nu dă de gol tot setul; obligația din contract, încălcată, nu câștigă niciodată; tot ce hotărăște se poate afla înainte; un text nu numește promisiunea care lipsește.
 
@@ -220,3 +220,16 @@ Minus înseamnă mai rău decât dacă nu făceai nimic în plus. Jucătorul din
 **Primele două firme sunt alese:** în prima merită să fii prudent, iar în a doua aceeași prudență costă cu cel puțin 30% mai mult.
 
 **Ce a găsit Codex** citind regulile: o firmă din care nu mai puteai porni luna, o oprire de probă care nu dovedea nimic, un Ray fără limite și o obligație din contract care se putea slăbi. Toate sunt reparate. Că un text nu numește promisiunea care lipsește se verifică abia la ecran, când există texte.
+
+## 16. Ecranul
+
+`#/bluebird`, 31 decembrie 2026. Trei părți: „O seară”, „Luna” și sfârșitul.
+
+- **Cei șase călători stau mereu sus**, și pe telefon. Când schimbi o promisiune, vezi imediat ce face cu toți, nu doar cu cel deschis.
+- **Întâi ghicești, apoi vezi.** Oprești agentul la un minut, spui ce se întâmplă cu omul și abia atunci apare răspunsul. Pe linia timpului se colorează doar opririle făcute de tine, cu promisiunile de acum. Între două capete de pas nu se rezervă nimic, deci o oprire e valabilă pentru tot pasul.
+- **Repetiția arată doar ce crezi deja.** Poți alege ca hotelul sau compania să refuze, dar ce nu ai aflat rămâne ca pe hârtie. Un test verifică asta.
+- **Luna pornește** abia după ce ai oprit agentul o dată și ai spus la ce te aștepți.
+- **La sfârșit sunt trei rezultate separate:** rezolvate, lăsate mai rău, de lucru pentru Ray. Alături e aceeași lună doar cu contractul. Pentru fiecare promisiune cerută de tine se socotește luna fără ea. Una pe care nu ai cerut-o nu e numită niciodată; și asta are test.
+- **Simplificarea e scrisă pe ecran:** agentul de aici știe toți pașii și toate prețurile. Unul adevărat poate rata un drum sau poate alege altul mâine.
+
+**Verificat:** jucat automat până la capăt, pe două firme, la 1280×720 și 1440×900 în engleză și la 375, 768 și 1280 px în română, fără erori și fără derulare laterală. Nu l-a jucat încă niciun om și nu a fost încercat pe un telefon adevărat.

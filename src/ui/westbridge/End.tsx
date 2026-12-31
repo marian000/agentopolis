@@ -67,6 +67,7 @@ export function EndPage({ desk: { client, work, seen: { end } } }: { desk: Desk 
             <button type="button" className="nl-button" onClick={() => another(true)}>Do this one again</button>
           </div>
           <p className="nl-soft">In another one Harriet and Vince quarrel over the same words, and something else is right. All firms, people and numbers are invented. In real life grading again takes days, and three old cases are not enough to settle a rule.</p>
+          <p>The next client has an agent that stops halfway: <a className="nl-button" href="#/bluebird">Go to Bluebird Travel</a></p>
           <p>After this come many firms, and all of them stay with you: <a className="nl-button" href="#/career">On your own</a></p>
         </section>
       </div>

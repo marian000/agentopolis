@@ -295,6 +295,15 @@ export const same: readonly string[] = [
   'Gibbs Mortar',
   'Hale Shelving',
 
+  // Bluebird Travel
+  'Bluebird Travel',
+  'Elena',
+  'Marco',
+  'Grace',
+  'Theo',
+  'Priya',
+  'Ray',
+
   // Westbridge Furniture
   'Westbridge Furniture',
   'Harriet',

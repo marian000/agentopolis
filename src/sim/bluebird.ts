@@ -444,16 +444,18 @@ export function pulledOf(firm: Firm, pull: Work['pulls'][number]): { readonly st
 }
 
 /** Everything that a screen may draw. The truth is in it only where somebody has looked, and in the ending. */
-export function visible(firm: Firm, work: Work) {
+export function visible(firm: Firm, work: Work, trouble: Trouble = 'none') {
   const { truth, ...open } = firm.situation;
   const facts = factsOf(truth, work.looked);
   return {
     ...open, hours: hoursLeft(work), promises: work.promises, looked: work.looked, facts,
     trips: open.travelers.map((one) => {
-      const trip = rehearsalOf(firm, work, one.id);
+      const trip = rehearsalOf(firm, work, one.id, trouble);
       return { ...trip, wanted: trip.moves.map((_, at) => wantedAt(firm.situation, one, work.promises, facts, trip.moves[at - 1]?.state ?? START)) };
     }),
-    pulls: work.pulls.map((one) => ({ ...one, ...pulledOf(firm, one) })),
+    /** `now`: made with the promises and the knowledge of this moment, so it still says something about the plan. */
+    pulls: work.pulls.map((one) => ({ ...one, ...pulledOf(firm, one), now: samePromises(one.promises, work.promises) && one.looked.length === work.looked.length })),
+    tried: isTried(firm, work),
     end: endOf(firm, work),
   };
 }

@@ -3,9 +3,11 @@ import { buildingInfo } from '../levels/buildings';
 import { contracts } from '../levels/contracts';
 import * as supply from '../levels/keystone';
 import * as warranty from '../levels/summit';
+import * as travel from '../levels/bluebird';
 import * as furniture from '../levels/westbridge';
 import * as keystone from '../sim/keystone';
 import * as summit from '../sim/summit';
+import * as bluebird from '../sim/bluebird';
 import * as westbridge from '../sim/westbridge';
 import { moneyFor, type WeekPlan } from '../game/week';
 import { CONTRACTS } from '../levels/contracts/contract';
@@ -652,6 +654,43 @@ describe('texts put together by the code', () => {
     for (const one of ['over', 'done', 'unknown', 'time', 'guess'] as const) for (const doing of ['build', 'open'] as const) add(supply.refusalText(one, doing));
     expect(unknown(texts)).toEqual([]);
     expect([...texts].filter((text) => /undefined|NaN|\d\.\d/.test(text))).toEqual([]);
+  });
+
+  it('knows every step, stop and ending at Bluebird Travel', () => {
+    const texts = new Set<string>();
+    const add = (...some: readonly (string | null | undefined)[]) => some.forEach((text) => text && texts.add(text));
+    const { ACTS, COUNT, FACTS, FATES } = bluebird;
+    const sets: readonly bluebird.Promises[] = [bluebird.NONE, { ...bluebird.NONE, told: true }, { ...bluebird.NONE, bed: 1, yes: true }, { seat: true, bed: 2, told: true, yes: false }, { seat: true, bed: 2, told: true, yes: true }];
+    for (let run = 0; run < bluebird.RUNS; run += 6) {
+      const firm = bluebird.firmOf(run);
+      const { situation } = firm;
+      add(travel.contractText[situation.contract], ...travel.priceTexts(situation), ...FACTS.map((fact) => travel.factInfo[fact].real(situation.truth[fact])));
+      for (const [i, promises] of sets.entries()) {
+        const trouble = (['none', 'room', 'seat'] as const)[(run + i) % 3]!;
+        const looked = i % 2 ? FACTS.slice(0, 3) : [];
+        const open: bluebird.Work = { ...bluebird.startWork(firm), promises: bluebird.withContract(situation, promises), looked };
+        const seen = bluebird.visible(firm, open, trouble);
+        for (const { id, ...rest } of seen.travelers) {
+          add(travel.nameOf(id), ...travel.travelerTexts({ id, ...rest }));
+          const { moves, close, undone, state } = seen.trips[id]!;
+          add(travel.closeText(close), undone.length ? travel.undoneText(undone) : null);
+          for (const one of [bluebird.START, ...moves.map((move) => move.state), state]) add(travel.seatText(one), travel.roomText(one), travel.mindText(one), travel.eveningText({ id, ...rest }, one));
+        }
+        const done: bluebird.Work = { ...open, end: { ray: i % 2 ? [0, 3] : [], expect: { moved: 80, worse: 5 } } };
+        const end = bluebird.endOf(firm, done)!;
+        const lessons = travel.lessonsOf(firm, done, end);
+        expect(lessons.length, `${run}`).toBeGreaterThan(0);
+        add(travel.headText(end), travel.paulaEnds(end), ...lessons, ...end.harms.map(travel.harmText));
+      }
+    }
+    for (const act of ACTS) add(travel.actNames[act]);
+    for (const fate of FATES) add(travel.fateNames[fate]);
+    for (const { paper, asks } of Object.values(travel.factInfo)) add(paper, asks);
+    for (const id of bluebird.PROMISES) add(travel.promiseLong[id], travel.promiseShort[id]);
+    for (const one of ['over', 'done', 'unknown', 'time', 'contract', 'first'] as const) add(travel.refusalText(one));
+    expect(travel.travelerNames).toHaveLength(COUNT);
+    expect(unknown(texts)).toEqual([]);
+    expect([...texts].filter((text) => /undefined|NaN|\d\.\d|-\d/.test(text))).toEqual([]);
   });
 
   it('knows every answer, rule and ending at Westbridge Furniture', () => {
