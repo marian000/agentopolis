@@ -1,7 +1,7 @@
 # F12, cineva aprobă
 
 - **Data:** 31 decembrie 2026
-- **Stare:** plan. Nimic construit.
+- **Stare:** plan, cu un [wireframe jucabil](../design/wireframe-fde-somebody-approves.md). Nimic în joc.
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md). Vine după [Noi am făcut asta?](fde-was-it-us.md).
 - **Cine a contribuit:** două runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit planurile, codul, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook) și [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners).
 
@@ -165,7 +165,7 @@ Un wireframe de zece minute: zece propuneri, trei greșeli posibile, un ecran cu
 ## 13. Ordinea
 
 - [ ] **Autorul joacă** măcar două din cele unsprezece părți. Poate schimba planul ăsta cu totul.
-- [ ] **F12a. Wireframe jucabil,** în artefactul comun.
+- [x] **F12a. [Wireframe jucabil](../design/wireframe-fde-somebody-approves.md),** în artefactul comun. Așteaptă să fie jucat.
 - [ ] **F12b. Regulile și testele.**
 - [ ] **F12c. Ecranul, salvarea, două limbi.**
 

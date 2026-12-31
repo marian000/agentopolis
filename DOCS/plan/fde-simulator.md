@@ -219,7 +219,7 @@ Două lucruri intră de acum, fiindcă mai târziu ar costa mult: previziunile s
 - [x] **F9. Ce înseamnă „corect”?** Doi oameni care știu meseria notează diferit același răspuns, iar clientul cere 95%. Are [planul](fde-what-counts-as-right.md) și un [wireframe jucabil](../design/wireframe-fde-what-counts-as-right.md). Este în joc (`#/westbridge`) și așteaptă să fie jucat.
 - [x] **F10. La jumătatea drumului.** Un agent face mai mulți pași în programe diferite și se poate opri oriunde. Ce trebuie să rămână adevărat în fiecare clipă? Are [planul](fde-halfway.md) și un [wireframe jucabil](../design/wireframe-fde-halfway.md). Este în joc (`#/bluebird`) și așteaptă să fie jucat.
 - [x] **F11. Noi am făcut asta?** Timpul a scăzut de când merge asistentul. De la el e? Are [planul](fde-was-it-us.md) și un [wireframe jucabil](../design/wireframe-fde-was-it-us.md). Este în joc (`#/harbor`) și așteaptă să fie jucat.
-- [ ] **F12. Cineva aprobă.** Un om aprobă tot ce propune agentul. Ce ar trebui să vadă ca să poată spune nu? Are [planul](fde-somebody-approves.md); nimic construit.
+- [ ] **F12. Cineva aprobă.** Un om aprobă tot ce propune agentul. Ce ar trebui să vadă ca să poată spune nu? Are [planul](fde-somebody-approves.md) și un [wireframe jucabil](../design/wireframe-fde-somebody-approves.md). Nu e în joc.
 
 ### Mai târziu
 
