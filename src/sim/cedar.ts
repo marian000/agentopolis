@@ -222,7 +222,13 @@ export const holds = (firm: Firm, plan: Plan, slip: Slip): boolean => promiseOf(
 export function leastHomes(firm: Firm): number {
   const known = leasts.get(firm), cases = proposalsOf(firm, 0);
   if (known !== undefined) return known;
-  const least = Math.min(...plansFor(firm.places).map((plan) => weekWith(firm, plan, cases)).filter(({ unread }) => !unread).map(({ homes }) => homes));
+  // Where nothing stays unread the order does not matter, so it is enough to count how many there are of each kind.
+  const groups = [...Map.groupBy(cases, kindOf).values()].map((all) => ({ one: all[0]!, count: all.length, isWrong: wrongWith(all[0]!) !== null }));
+  let least = Infinity;
+  for (const plan of plansFor(firm.places)) {
+    if (total(groups.map(({ one, count }) => count * minutesFor(firm, plan, one))) > firm.minutes + 1e-9) continue;
+    least = Math.min(least, total(groups.map(({ one, count, isWrong }) => (isWrong && ['none', 'unsent'].includes(evidenceOf(firm, plan, one)) ? count : 0))));
+  }
   leasts.set(firm, least);
   return least;
 }
