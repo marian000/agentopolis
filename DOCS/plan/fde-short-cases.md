@@ -1,7 +1,7 @@
 # F13, cazuri scurte
 
 - **Data:** 2 ianuarie 2027
-- **Stare:** plan. Cazul 1 are un [wireframe jucabil](../design/wireframe-fde-short-cases.md). În joc nu e construit nimic.
+- **Stare:** plan. Cazul 1 are un [wireframe jucabil](../design/wireframe-fde-short-cases.md), regulile și testele. Nu are încă ecran.
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md). Vine după [Cineva aprobă](fde-somebody-approves.md).
 - **Cine a contribuit:** cinci runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit planurile, codul, calculele, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook) și [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners).
 
@@ -48,7 +48,7 @@ Fairview Title verifică acte de proprietate. Un program a citit 40.000 și a no
 | Întâi | Mașina era pusă pe o singură față | Lipsește și un verso scris apăsat |
 | A doua | Mașina scana ambele fețe, dar arunca paginile care păreau goale | Versoul apăsat există, cel șters nu. [Așa fac unele scanere adevărate](https://epson.com/faq/SPT_B11B221201~faq-256586) |
 
-Primele două acte, fișele lor și jurnalul arată la fel în amândouă partidele. Un verso gol nu dovedește nimic: trebuie unul pe care scrie ceva. Un verso apăsat care s-a păstrat arată doar că mașina scana ambele fețe; că le arunca pe cele goale rămâne explicația cea mai bună până se văd setările.
+Primele două acte, fișele lor și jurnalul arată la fel în amândouă partidele. Un verso gol nu e niciodată o pierdere și nu spune cauza: pentru ea trebuie unul scris cu cerneală. Arată însă dacă lada aceea a păstrat ambele fețe. Un verso apăsat care s-a păstrat arată doar că mașina scana ambele fețe; că le arunca pe cele goale rămâne explicația cea mai bună până se văd setările.
 
 **La final,** și diferența dintre a cerceta și a număra: trei greșite din cinci acte alese de tine nu înseamnă 60%. Iar 150 de acte luate la întâmplare, toate bune, lasă loc pentru vreo 800 de greșeli în 40.000.
 
@@ -101,7 +101,7 @@ Calcule de probă, aruncate după aceea. 100% e cel mai bun rezultat cu toate fa
 
 Între „vecini” și „după ce ai aflat” sunt doar 4 puncte, iar pragul era 10. De aceea e caz, nu client.
 
-**Cifrele nu spun nimic despre lecția din caz.** Amestecă trei feluri de greșeli, iar actele stricate vin dintr-o reparație pe care cazul nu o are. Cine cere „după ce a aflat” primește și acte pe care arhivarul ar trebui să le caute. Calculul se reface la F13b, doar pe cele două cauze ale scanerului.
+**Cifrele nu spun nimic despre lecția din caz.** Amestecă trei feluri de greșeli, iar actele stricate vin dintr-o reparație pe care cazul nu o are. Cine cere „după ce a aflat” primește și acte pe care arhivarul ar trebui să le caute. Calculul a fost refăcut la F13b, doar pe cele două cauze ale scanerului. Vezi secțiunea 12.
 
 Primul calcul dădea 94% față de 79%. Era greșit: jucătorul știa ce scrie pe un act înainte să-l deschidă. Codex a găsit eroarea.
 
@@ -135,8 +135,10 @@ Odată ce vezi unde a ajuns fiecare hotărâre, rămâne un orar. Calculul dă �
 ## 9. Ordinea
 
 - [x] **F13a. [Wireframe jucabil](../design/wireframe-fde-short-cases.md) pentru Versoul,** ambele partide, în artefactul comun.
-- [ ] **Autorul îl joacă.** Zece minute. Aici se hotărăște dacă formatul merge, înainte de orice altceva.
-- [ ] **F13b. Versoul în joc:** reguli, teste, ecran, salvare, două limbi.
+- [ ] **Autorul îl joacă.** Zece minute. Regulile au pornit înainte să fie notat ce a ieșit.
+- [ ] **F13b. Versoul în joc:**
+  - [x] regulile și testele, în `src/sim/fairview.ts`. Vezi secțiunea 12;
+  - [ ] ecranul, salvarea, două limbi.
 - [ ] **F13c. Plicul Mariei,** la fel.
 - [ ] **F13d. Telefonul,** la fel. Întâi i se lucrează planul.
 
@@ -150,7 +152,7 @@ Odată ce vezi unde a ajuns fiecare hotărâre, rămâne un orar. Calculul dă �
 
 - începutul celor două partide e identic pe ecran, până la prima cerere;
 - metoda câștigă în amândouă, prima reacție pierde în cel puțin una;
-- un verso gol nu e numit niciodată dovadă;
+- un verso gol nu e numărat niciodată ca pierdere și nu desparte cauzele;
 - jocul nu numește cauza înainte ca jucătorul să o fi arătat;
 - în Plicul, reparația potrivită primei partide face rău în a doua;
 - nicio reparație care atinge o intervenție a unui om nu pleacă fără ca ea să fie citită.
@@ -178,3 +180,35 @@ Odată ce vezi unde a ajuns fiecare hotărâre, rămâne un orar. Calculul dă �
 | Al treilea act cerut la fel de două ori e un semn rău | Al patrulea |
 | „Unul scris mai apăsat”, ca buton | Jucătorul compune comparația |
 | Plicuri „închise” | Istoric de plăți și ajustări, ca la un program adevărat de salarii |
+
+## 12. Regulile Versoului
+
+`src/sim/fairview.ts`, 48 de orașe. Primele două au aceleași două acte și cauze diferite. După ele, fiecare se trage separat: scanerul, orele, cauza, marginile.
+
+**Ce poate crede cineva.** `storiesLeft` ține toate explicațiile care se potrivesc cu actele comparate: ce setare, pe un scaner sau pe toate, de când până când. Din ea iese și judecata de la final:
+
+| Cauza numită | Când |
+|---|---|
+| Arătată | Nicio altă explicație din listă nu se potrivește cu actele |
+| Se potrivește | Și alta se potrivește |
+| Contrazisă | Un act spune altceva |
+
+Judecata nu se uită la adevăr. Cine numește cauza bună fără dovadă primește „se potrivește”.
+
+**Calculul, cu patru cereri:**
+
+| Cum ceri | Află cauza: o singură față | Află cauza: pagini goale | Clauze salvate, din cât se putea | Lăzi păstrate degeaba |
+|---|---:|---:|---:|---:|
+| După ultimul răspuns | 100% | 100% | 100% | 0–1 |
+| Mereu același fel de act | 0% | 0% | 100% | 0–2 |
+| Mereu cerneală | 79% | 0% | 68–100% | 2 |
+| Mereu verso gol | 0% | 0% | 100% | 0–2 |
+| Mereu celelalte scanere | 0% | 0% | 95–100% | 0–2 |
+
+Lăzile nu despart bine jucătorii: cine ține câte ceva din fiecare explicație salvează aproape tot. Cauza îi desparte. De aceea finalul arată cauza și lăzile separat și numără și **lăzile ținute degeaba**, câte două zile de scanat de mână fiecare. Cine crede că e un singur scaner, când au fost toate, salvează cel mult jumătate.
+
+**A doua cerere diferă.** După ce vezi cerneala păstrată, niciun alt act cu cerneală nu mai desparte explicațiile. După ce vezi cerneala pierdută, da. Testul o dovedește în toate orașele. Nu dovedește că jucătorul simte diferența.
+
+**Ce a ieșit altfel decât în wireframe:** un verso gol spune ceva. O singură imagine arată că lada nu păstrează versourile goale, dar nu și de ce. Textul din wireframe spunea că nu arată nimic și a fost corectat.
+
+Jucătorii din calcul gândesc perfect. Niciun om nu a fost măsurat.
