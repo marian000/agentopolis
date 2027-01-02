@@ -1,7 +1,7 @@
 # F13, cazuri scurte
 
 - **Data:** 2 ianuarie 2027
-- **Stare:** plan. Cazul 1 are un [wireframe jucabil](../design/wireframe-fde-short-cases.md), și e în joc, la `#/fairview`. Cazurile 2 și 3 nu sunt începute.
+- **Stare:** plan. Cazul 1 are un [wireframe jucabil](../design/wireframe-fde-short-cases.md), și e în joc, la `#/fairview`. Cazul 2 are [planul lui](fde-marias-envelope.md). Cazul 3 nu e început.
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md). Vine după [Cineva aprobă](fde-somebody-approves.md).
 - **Cine a contribuit:** cinci runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit planurile, codul, calculele, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook) și [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners).
 
@@ -54,24 +54,11 @@ Primele două acte, fișele lor și jurnalul arată la fel în amândouă partid
 
 ## 4. Cazul 2: Plicul Mariei
 
-Maplewood Benefits hotărăște cererile de concediu plătit pentru angajații altor firme. Trei săptămâni programul a citit greșit o regulă. De luni e reparat, iar directoarea spune: „Rulați-le din nou.”
+Are [planul lui](fde-marias-envelope.md), care înlocuiește ce era scris aici.
 
-**Clipa:** „Am corectat toate cele 1.400 de hotărâri.” „Atunci de ce plicul Mariei e tot mai mic?”
+Maplewood Benefits ține concediile plătite. Trei săptămâni programul a citit greșit o regulă. E reparat, iar directoarea spune: „Rulați-le din nou.” Maria și Daniel au rânduri identice, dar pe Daniel l-a plătit deja cineva. După reparație, Maria primește 320 $, iar Daniel 640 $, deși registrul e corect la amândoi.
 
-1. Vezi hotărârile vechi lângă cele noi, fără să scrii nimic. Maria și Daniel au rânduri identice: refuzat atunci, aprobat acum.
-2. Urmezi fiecare rând: registru, scrisoare, salariu, ce a făcut omul.
-3. Fiecare are un istoric de plăți: perioada, suma, ajustarea deschisă, de unde vin banii. La Maria nicio ajustare nu e programată. La Daniel, avansul dat de șef nu e trecut nicăieri ca avans, deci corectura l-ar plăti de două ori.
-4. Compui reparația din patru bucăți: **registrul, banii, omul, cineva care hotărăște.**
-5. O încerci pe doisprezece oameni și vezi unde ajunge.
-
-| Partida | Ce diferă, deși rândurile sunt aceleași |
-|---|---|
-| Întâi | O corectură nu pornește singură o ajustare la luna următoare. Intervențiile oamenilor sunt avansuri nedecontate |
-| A doua | Ajustarea pornește singură. Intervențiile sunt hotărâri noi, care le înlocuiesc pe cele vechi |
-
-**Date de la început, nu ascunse ca teste:** compararea fără scriere, istoricul păstrat, scrisorile oprite, nicio plată dublă din repetarea programului. Un inginer bun le are mereu.
-
-**Ce nu hotărăște inginerul:** cine dă banii înapoi, cât se prelungește un termen, ce primește cineva care a muncit în zilele refuzate. Duce fiecare caz la omul potrivit.
+Între cele două partide diferă doar legătura dintre registru și salarii.
 
 ## 5. Cazul 3: Telefonul
 
@@ -139,7 +126,7 @@ Odată ce vezi unde a ajuns fiecare hotărâre, rămâne un orar. Calculul dă �
 - [ ] **F13b. Versoul în joc:**
   - [x] regulile și testele, în `src/sim/fairview.ts`. Vezi secțiunea 12;
   - [x] ecranul, salvarea, două limbi. Vezi secțiunea 13.
-- [ ] **F13c. Plicul Mariei,** la fel.
+- [ ] **F13c. Plicul Mariei,** la fel. Are [planul](fde-marias-envelope.md).
 - [ ] **F13d. Telefonul,** la fel. Întâi i se lucrează planul.
 
 **Mă opresc dacă:**
@@ -155,7 +142,7 @@ Odată ce vezi unde a ajuns fiecare hotărâre, rămâne un orar. Calculul dă �
 - un verso gol nu e numărat niciodată ca pierdere și nu desparte cauzele;
 - jocul nu numește cauza înainte ca jucătorul să o fi arătat;
 - în Plicul, reparația potrivită primei partide face rău în a doua;
-- nicio reparație care atinge o intervenție a unui om nu pleacă fără ca ea să fie citită.
+- înainte să pornească reparația, jucătorul vede câte intervenții ale oamenilor nu a citit.
 
 ## 10. Ce rămâne pentru un client întreg
 

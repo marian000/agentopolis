@@ -220,7 +220,7 @@ Două lucruri intră de acum, fiindcă mai târziu ar costa mult: previziunile s
 - [x] **F10. La jumătatea drumului.** Un agent face mai mulți pași în programe diferite și se poate opri oriunde. Ce trebuie să rămână adevărat în fiecare clipă? Are [planul](fde-halfway.md) și un [wireframe jucabil](../design/wireframe-fde-halfway.md). Este în joc (`#/bluebird`) și așteaptă să fie jucat.
 - [x] **F11. Noi am făcut asta?** Timpul a scăzut de când merge asistentul. De la el e? Are [planul](fde-was-it-us.md) și un [wireframe jucabil](../design/wireframe-fde-was-it-us.md). Este în joc (`#/harbor`) și așteaptă să fie jucat.
 - [x] **F12. Cineva aprobă.** Un om aprobă tot ce propune agentul. Ce ar trebui să vadă ca să poată spune nu? Are [planul](fde-somebody-approves.md) și un [wireframe jucabil](../design/wireframe-fde-somebody-approves.md). Se joacă la `#/cedar`; autorul nu l-a jucat încă.
-- [ ] **F13. Cazuri scurte.** Trei cazuri de zece minute, fiecare cu o metodă. Are [planul](fde-short-cases.md), iar primul caz, Fairview Title, are un [wireframe jucabil](../design/wireframe-fde-short-cases.md) și e construit, la `#/fairview`.
+- [ ] **F13. Cazuri scurte.** Trei cazuri de zece minute, fiecare cu o metodă. Are [planul](fde-short-cases.md), iar primul caz, Fairview Title, are un [wireframe jucabil](../design/wireframe-fde-short-cases.md) și e construit, la `#/fairview`. Al doilea, Plicul Mariei, are [planul](fde-marias-envelope.md).
 
 ### Mai târziu
 
