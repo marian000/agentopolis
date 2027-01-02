@@ -172,7 +172,7 @@ export const same: readonly string[] = [
   '40 Harbor Way, dock 2', '6 Mill Road', '5 Foundry Street', '3 Canal Street', '3 Canal Street, back gate', '71 River Road', '52 Union Boulevard', '8 Oak Court', '9 Depot Road',
   '114 Main Street', '27 Union Boulevard', '15 Pottery Lane', '88 Main Street', '61 Harbor Street, side door',
   // The scans, people and addresses in Northline's tracking system
-  'DELIVERED', 'IN TRANSIT', 'OUT FOR DELIVERY', 'AT DEPOT', 'RETURNED', 'FAILED ATTEMPT', 'LOADED', 'TAKEN BACK', 'Columbus hub',
+  'NORTHLINE FREIGHT', 'DELIVERED', 'IN TRANSIT', 'OUT FOR DELIVERY', 'AT DEPOT', 'RETURNED', 'FAILED ATTEMPT', 'LOADED', 'TAKEN BACK', 'Columbus hub',
   'Northwest depot, dock 3', 'J. Pratt', 'T. Vance', 'Alma Reyes', '18 Mill Road', 'Tom Becker', '7 Canal Street', 'Priya Nair', '40 Harbor Way',
   'Glen Foster', '212 Oak Avenue', 'Sara Lind', '5 Kiln Lane', 'Omar Haddad', '91 Market Street', 'Kim Doyle', '33 Elm Street', 'Ruben Ortiz',
   '14 Station Road', 'Helen Marsh', '2 Clinic Drive', 'Dana Whitlock', '76 College Avenue', 'Ian Cole', '9 Quarry Road', 'Marta Silva', '1 Pier Road',

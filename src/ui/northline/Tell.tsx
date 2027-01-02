@@ -1,7 +1,7 @@
 import { choose, HOURS, planIn, tellStep } from '../../game/northline';
 import { findingText, formInfo, modelInfo, ruleNames } from '../../levels/northline';
 import { bill, breaks, FORMS, MODELS, northlineOf, PROJECT, RULE_WORK, RULES, usesModel } from '../../sim/northline';
-import { Expect, HOURS_LABEL, Panel, Picks, Ruth, type Desk } from './parts';
+import { Expect, HOURS_LABEL, Panel, Picks, type Desk } from './parts';
 
 export function TellPage({ desk }: { desk: Desk }) {
   const { save: { run, draft }, work, seen, act } = desk;
@@ -11,12 +11,8 @@ export function TellPage({ desk }: { desk: Desk }) {
   // The estimate of the engineers. Waiting is not in it, because only Alan can tell how long that takes.
   const cost = plan && bill(northlineOf(run), plan, { free: work.free, review: false, broken: false });
   return (
-    <div className="nl-page nl-promise">
       <div className="nl-stack">
-        <Ruth work={{ ...work, show }} seen={seen} metric={draft.metric} plan={plan} />
         <section className="nl-panel" aria-label="Your last hours"><p>You can still open requests, ask people and run tests until the six hours are gone.</p></section>
-      </div>
-      <div className="nl-stack">
         <Panel title="What do you tell Ellen tomorrow morning?" big>
           <Picks label="What to build" wide options={FORMS.map((id) => ({ id, name: formInfo[id][0], note: formInfo[id][1] }))} is={(id) => id === form} pick={(id) => choose({ form: id })} />
           {form && usesModel(form) && (
@@ -44,6 +40,5 @@ export function TellPage({ desk }: { desk: Desk }) {
           <button type="button" className="nl-go" disabled={!step} onClick={() => step && act(step)}>Tell Ellen</button>
         </Panel>
       </div>
-    </div>
   );
 }

@@ -1,7 +1,8 @@
+import { useEffect, useRef, useState } from 'react';
 import { choose, guessIn, SHARES, solvedPrice } from '../../game/northline';
 import { answerText, benchTerms, heldText, kindNames, messages, modelInfo, priceText, ruleNames } from '../../levels/northline';
 import { CANDIDATES, costs, facts, KINDS, rangeOf, requestOf, requests, type Candidate } from '../../sim/northline';
-import { Expect, optionsOf, Panel, Picks, Ruth, Terms, type Desk } from './parts';
+import { Expect, optionsOf, Panel, Picks, Terms, type Desk } from './parts';
 
 function TestSet({ desk: { save: { draft }, work, seen } }: { desk: Desk }) {
   const { set } = draft;
@@ -16,6 +17,10 @@ function TestSet({ desk: { save: { draft }, work, seen } }: { desk: Desk }) {
         label="Ready sets" small is={(id) => same(presets[id])} pick={(id) => choose({ set: presets[id] })}
         options={[{ id: 'all', name: 'All 24' }, { id: 'tracking', name: 'Only tracking' }, { id: 'change', name: 'Only changes' }, { id: 'exception', name: 'Only exceptions' }, { id: 'none', name: 'None' }] as const}
       />
+      <p className="nl-soft">You have checked {Object.keys(work.marks).length} of the 24 old replies. The test takes the rest as right.</p>
+      <details className="nl-terms">
+      <summary>Compare with a week, or choose one by one</summary>
+      <div className="nl-column">
       {KINDS.map((kind) => {
         const mine = set.length ? Math.round((100 * set.filter((id) => requestOf(id)?.kind === kind).length) / set.length) : 0;
         const week = (seen.week?.[kind] ?? 0) / 10;
@@ -26,13 +31,51 @@ function TestSet({ desk: { save: { draft }, work, seen } }: { desk: Desk }) {
           </div>
         );
       })}
-      <p className="nl-soft">You have checked {Object.keys(work.marks).length} of the 24 old replies. The test takes the rest as right.</p>
       {KINDS.map((kind) => (
         <div key={kind} className="nl-column">
           <h3>{kindNames[kind]}</h3>
           <Picks label={kindNames[kind]} small options={ids(kind).map((id) => ({ id, name: id }))} is={(id) => set.includes(id)} pick={(id) => choose({ set: set.includes(id) ? set.filter((one) => one !== id) : [...set, id] })} />
         </div>
       ))}
+      </div>
+      </details>
+    </section>
+  );
+}
+
+const TRAYS = [[true, 'Counted as right'], [false, 'Counted as wrong'], [null, 'Passed to a person']] as const;
+/** The last run of a candidate: every request lands on one of three trays. They follow the old replies, so “right” is only what the file says. */
+function Landing({ desk: { seen, work, open } }: { desk: Desk }) {
+  const [chosen, setChosen] = useState<number | null>(null);
+  const last = CANDIDATES.flatMap((model) => seen.runs.findLastIndex((one) => one.model === model)).filter((i) => i >= 0);
+  const newest = seen.runs.length - 1;
+  const at = chosen !== null && last.includes(chosen) ? chosen : newest;
+  const run = seen.runs[at];
+  // A run that has just ended is what the player waits for, so its trays come into sight.
+  const trays = useRef<HTMLElement>(null);
+  const [before] = useState(newest);
+  useEffect(() => { if (newest > before) trays.current?.scrollIntoView({ block: 'start' }); }, [newest, before]);
+  if (!run) return null;
+  return (
+    <section ref={trays} className="nl-panel nlg-landing" aria-label="Where the requests landed">
+      <h2 className="nl-mid">Where the requests landed</h2>
+      <Picks label="Candidate" small options={last.map((i) => ({ id: i, name: modelInfo[seen.runs[i]!.model].name }))} is={(i) => i === at} pick={(i) => setChosen(i === newest ? null : i)} />
+      <div className="nlg-trays" key={`${at} ${seen.runs.length}`}>
+        {TRAYS.map(([is, name]) => {
+          const here = run.each.filter(({ right }) => right === is);
+          return (
+            <div key={name}>
+              <h3>{name}: {here.length}</h3>
+              <div role="group" aria-label={name}>
+                {here.map(({ id }) => (
+                  <button key={id} type="button" className={work.opened.includes(id) ? 'read' : ''} style={{ '--i': run.set.indexOf(id) } as React.CSSProperties} onClick={() => open(id)}><span lang="en">{id}</span></button>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <p className="nl-soft">“Right” means: the same as the old reply, unless you marked that reply as wrong. Click a request to read it. A new one takes an hour.</p>
     </section>
   );
 }
@@ -105,7 +148,7 @@ function Disagree({ desk: { seen, open } }: { desk: Desk }) {
   );
 }
 
-export function BenchPage({ desk, plan, say }: { desk: Desk; plan: Parameters<typeof Ruth>[0]['plan']; say: (text: string) => void }) {
+export function BenchPage({ desk, say }: { desk: Desk; say: (text: string) => void }) {
   const { save: { draft }, work, seen, act } = desk;
   const first = !work.runs.length;
   function run(model: Candidate) {
@@ -114,29 +157,26 @@ export function BenchPage({ desk, plan, say }: { desk: Desk; plan: Parameters<ty
     act({ do: 'run', model, rule: draft.rule, set: draft.set, ...(first && guess ? { guess } : {}) });
   }
   return (
-    <div className="nl-page nl-bench">
-      <div className="nl-stack">
-        <Ruth work={work} seen={seen} metric={draft.metric} plan={plan} />
-        <TestSet desk={desk} />
-      </div>
-      <div className="nl-stack">
-        {work.found.includes('contra') && (
-          <Panel title="The system may say “delivered” when">
-            <Picks label="What counts as delivered" options={optionsOf(ruleNames)} is={(id) => id === draft.rule} pick={(rule) => choose({ rule })} />
-          </Panel>
-        )}
-        {first && (
-          <Panel title="Before the first run: how much will your first candidate get right?">
-            <Expect draft={draft} values={SHARES} unit="%" label="Share of right answers" />
-          </Panel>
-        )}
-        <Panel title="Four candidates, the same requests" big>
-          <div className="nl-cards">{CANDIDATES.map((model) => <Card key={model} desk={desk} model={model} run={() => run(model)} />)}</div>
-          {!first && <p className="nl-soft">Blue is what you measured. Orange shows where the true share could be.</p>}
-          {!draft.set.length && <p className="nl-soft">Choose the requests of your test first.</p>}
-          <Terms terms={benchTerms} />
+    <div className="nl-stack">
+      <TestSet desk={desk} />
+      {first && (
+        <Panel title="Before the first run: how much will your first candidate get right?">
+          <Expect draft={draft} values={SHARES} unit="%" label="Share of right answers" />
         </Panel>
-        <Disagree desk={desk} />
+      )}
+      {work.found.includes('contra') && (
+        <Panel title="The system may say “delivered” when">
+          <Picks label="What counts as delivered" options={optionsOf(ruleNames)} is={(id) => id === draft.rule} pick={(rule) => choose({ rule })} />
+        </Panel>
+      )}
+      <Landing desk={desk} />
+      <Panel title="Four candidates, the same requests" big>
+        {!draft.set.length && <p className="nl-soft">Choose the requests of your test first.</p>}
+        <div className="nl-cards">{CANDIDATES.map((model) => <Card key={model} desk={desk} model={model} run={() => run(model)} />)}</div>
+        {!first && <p className="nl-soft">Blue is what you measured. Orange shows where the true share could be.</p>}
+        <Terms terms={benchTerms} />
+      </Panel>
+      <Disagree desk={desk} />
         <Panel title="Fifty unseen requests">
           <p>From an ordinary week. Denise checks each answer herself. You can do this once, with one candidate and the meaning of “delivered” that you have chosen.</p>
           {seen.held ? (
@@ -149,7 +189,6 @@ export function BenchPage({ desk, plan, say }: { desk: Desk; plan: Parameters<ty
             <p className="nl-soft">This needs Denise, and she has no time booked with you yet.</p>
           )}
         </Panel>
-      </div>
     </div>
   );
 }
