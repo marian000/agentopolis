@@ -66,6 +66,7 @@ export function EndPage({ desk: { firm, work } }: { desk: Desk }) {
             <button type="button" className="nl-button" onClick={() => another(true)}>Do this one again</button>
           </div>
           <p className="nl-soft">In another one other things go wrong, and Eric has other minutes and another number of places. All firms, people and numbers are invented. Here Eric always acts on what he can see. Real people also miss things that are in front of them, more so when nearly everything is right.</p>
+          <p>A short case comes next, ten minutes long: <a className="nl-button" href="#/fairview">Go to Fairview Title</a></p>
           <p>After this come many firms, and all of them stay with you: <a className="nl-button" href="#/career">On your own</a></p>
         </section>
       </div>

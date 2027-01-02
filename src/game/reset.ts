@@ -6,6 +6,7 @@ import { startOver as startCareer } from './career';
 import * as cedar from './cedar';
 import * as construction from './construction';
 import { startAgain, useTown } from './district';
+import * as fairview from './fairview';
 import * as harbor from './harbor';
 import * as keystone from './keystone';
 import * as northline from './northline';
@@ -86,6 +87,7 @@ const resets: Readonly<Record<string, Reset>> = {
   '#/bluebird': same(bluebird.another),
   '#/harbor': same(harbor.another),
   '#/cedar': same(cedar.another),
+  '#/fairview': same(fairview.another),
   '#/career': { loses: 'career', run: startCareer },
 };
 export const resetOf = (route: string): Reset | null => (Object.hasOwn(resets, route) ? resets[route]! : null);
@@ -115,3 +117,4 @@ remember('#/westbridge', westbridge.useWestbridge, westbridge.stateOf);
 remember('#/bluebird', bluebird.useBluebird, bluebird.stateOf);
 remember('#/harbor', harbor.useHarbor, harbor.stateOf);
 remember('#/cedar', cedar.useCedar, cedar.stateOf);
+remember('#/fairview', fairview.useFairview, fairview.stateOf);

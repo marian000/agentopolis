@@ -6,12 +6,14 @@ import * as warranty from '../levels/summit';
 import * as travel from '../levels/bluebird';
 import * as repairs from '../levels/harbor';
 import * as power from '../levels/cedar';
+import * as title from '../levels/fairview';
 import * as furniture from '../levels/westbridge';
 import * as keystone from '../sim/keystone';
 import * as summit from '../sim/summit';
 import * as bluebird from '../sim/bluebird';
 import * as harbor from '../sim/harbor';
 import * as cedar from '../sim/cedar';
+import * as fairview from '../sim/fairview';
 import * as westbridge from '../sim/westbridge';
 import { moneyFor, type WeekPlan } from '../game/week';
 import { CONTRACTS } from '../levels/contracts/contract';
@@ -741,6 +743,32 @@ describe('texts put together by the code', () => {
     for (const refusal of ['over', 'again', 'time', 'first', 'later', 'places', 'nothing'] as const) add(power.refusalText(refusal));
     expect(unknown(texts)).toEqual([]);
     expect([...texts].filter((text) => /undefined|NaN|null|Infinity|\d\.\d/.test(text))).toEqual([]);
+  });
+
+  it('knows every deed, request and ending at Fairview Title', () => {
+    const texts = new Set<string>();
+    const add = (...some: readonly string[]) => some.forEach((text) => texts.add(text));
+    const { SCANNERS, TIMES, TRAITS } = fairview, backs = ['pencil', 'ink', 'nothing'] as const, fronts = ['typed', 'hand'] as const, letters = ['all', 'known', 'share'] as const;
+    for (let run = 0; run < fairview.RUNS; run++) {
+      const town = fairview.townOf(run), [first] = town.found;
+      for (const [i, back] of backs.entries()) for (const scanner of SCANNERS) {
+        const time = (run + scanner * 3) % 8, want: fairview.Want = { scanner, time, back, front: fronts[run % 2]! }, deed = fairview.deedOf(town, want, 2);
+        add(title.askText(want), title.wantText(want), title.whenText(want), ...TRAITS.map((trait) => title.valueText(want, trait)), title.differText(fairview.differ(want, first), deed.no), title.frontText(deed), title.signedText(deed.year), title.clauseText(deed.lot), title.answerText(deed));
+        const causes = ['side', 'blank', 'reader', 'unsure'] as const;
+        for (const cause of causes) {
+          const asked = [want, { ...first, back }], kept = [[], [0, 1], [3, 4, 11, 12, 19, 20]][i]!;
+          const work = fairview.play([{ kind: 'place', place: (['reader', 'scan', 'paper', 'unsure'] as const)[run % 4]! }, ...asked.map((one) => ({ kind: 'ask', want: one }) as const), ...[0, 1, 2, 3].slice(run % 5).flatMap((at) => (['back', 'scan'] as const).map((side) => ({ kind: 'look', deed: at, side }) as const)), { kind: 'say', cause, kept, letter: letters[i]! }]);
+          const end = fairview.endOf(town, work)!;
+          add(title.headText(end), title.letterText(letters[i]!, end), title.settingText(town.truth), title.singleText(end.single, 2), title.turnText({ then: want, now: first }), title.turnText({ then: want, now: want }), ...title.toldOf(end, work.place!, first.scanner), ...title.cratesText(end, 5));
+          if (end.result.idle) add(title.idleText(end.result.idle, end.result.idle * 2));
+        }
+      }
+    }
+    for (const trips of [1, 2, 4]) add(title.tripsText(trips));
+    add(...title.timeNames, ...TIMES.map((time) => title.rangeText({ from: 0, to: time })), ...[title.placeNames, title.causeNames, title.letterNames, title.refusalTexts, title.backNames, title.frontNames].flatMap((names) => Object.values<string>(names)));
+    expect(unknown(texts)).toEqual([]);
+    expect([...texts].filter((text) => /undefined|NaN|null|\d\.\d/.test(text))).toEqual([]);
+    expect(find('Scanner 2, Tue afternoon').text).toBe('Scanerul 2, marți după-amiaza');
   });
 
   it('knows every answer, rule and ending at Westbridge Furniture', () => {

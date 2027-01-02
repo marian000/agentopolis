@@ -129,6 +129,14 @@ describe('Fairview Title: the ending', () => {
       expect([blind.compared.length, blind.standing, blind.inkLost, blind.inkKept]).toEqual([0, 'fits', null, null]);
     }
   });
+  it('has a deed to name whenever the cause is settled, and never otherwise', () => {
+    for (const town of towns) for (let at = 0; at < 60; at++) {
+      const asked = [0, 1, 2, 3].slice(0, 1 + (at % 4)).map((i) => wants[(at * 31 + i * 53 + town.run * 17) % wants.length]!), { compared, inkLost, inkKept } = endOf(town, play(close(asked, 'unsure')))!;
+      expect(!!(inkLost ?? inkKept), `${town.run} ${at}`).toBe(settings(storiesLeft(town, compared)).size === 1);
+      if (inkLost) expect(town.truth.setting).toBe('side');
+      if (inkKept) expect(town.truth.setting).toBe('blank');
+    }
+  });
   it('names a deed as evidence only for what it shows', () => {
     for (const town of towns) {
       const ending = endOf(town, play(close([like(town, { back: 'ink' }), like(town, { scanner: (town.found[0].scanner + 1) % 3 })], 'unsure')))!, blank = town.truth.setting === 'blank';
@@ -152,6 +160,16 @@ describe('Fairview Title: the ending', () => {
 });
 
 describe('Fairview Title: the steps', () => {
+  it('show a back on paper, or on a second image, and count it as compared only with its file', () => {
+    for (const town of towns) for (const back of ['pencil', 'ink', 'nothing'] as const) {
+      const steps: Step[] = [{ kind: 'place', place: 'scan' }, { kind: 'ask', want: like(town, { back }) }], images = deedOf(town, like(town, { back }), 2).images;
+      const scanned = [...steps, { kind: 'look', deed: 2, side: 'scan' } as const], paper = [...steps, { kind: 'look', deed: 2, side: 'back' } as const], face = (list: readonly Step[]) => visible(town, play(list)).deeds[2]!;
+      expect([face(scanned).back, face(scanned).images]).toEqual([images === 2 ? back : null, images]);
+      expect([face(paper).back, face(paper).images]).toEqual([back, null]);
+      const compared = (list: readonly Step[]) => endOf(town, play([...list, { kind: 'say', cause: 'unsure', kept: [], letter: 'known' }]))!.compared.length;
+      expect([compared(scanned), compared(paper)]).toEqual([images === 2 ? 1 : 0, 0]);
+    }
+  });
   const want = like(townOf(0), { back: 'ink' }), say: Step = { kind: 'say', cause: 'side', kept: [], letter: 'known' }, place: Step = { kind: 'place', place: 'scan' }, go: Step = { kind: 'ask', want };
   it('come in order, and a step that is not possible changes nothing', () => {
     const open = play([place]), one = play([place, go]), full = play([place, go, go, go, go]), shut = play([place, go, say]);

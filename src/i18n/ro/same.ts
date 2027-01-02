@@ -404,6 +404,8 @@ export const same: readonly string[] = [
   'Orbit',
   'Lumen',
   // Cedar Basin: people and streets
+  'Fairview Title', 'FAIRVIEW TITLE', 'Lorraine Beck', 'Naomi Clark', 'Walt Jennings', 'Walt', 'Controlled comparison', 'Confidence', 'Selection bias',
+  'Harlan Voss', 'Edna Pruitt', 'Roy Tillman', 'Grace Oakley', 'Ivan Brandt', 'Opal Dunn', 'Cecil Moody', 'Thelma Hurst',
   'Cedar Basin Electric', 'Janet Whitlow', 'Monica Hayes', 'Automation bias', 'False positive', 'Alert fatigue', 'Fault injection',
   'Miguel', 'Glen', 'Oscar', 'Ruby', 'Neil', 'Clara', 'Wanda', 'Faye',
   'Edith', 'Ortiz', 'Lund', 'Pratt', 'Gomez', 'Shaw', 'Decker', 'Voss',

@@ -11,6 +11,7 @@ import { stateOf as stateOfBluebird, useBluebird } from '../../game/bluebird';
 import type { State } from '../../game/reset';
 import { stateOf as stateOfHarbor, useHarbor } from '../../game/harbor';
 import { stateOf as stateOfCedar, useCedar } from '../../game/cedar';
+import { stateOf as stateOfFairview, useFairview } from '../../game/fairview';
 import { stateOf as stateOfWestbridge, useWestbridge } from '../../game/westbridge';
 import { stateOf as stateOfSummit, useSummit } from '../../game/summit';
 import { stateOf as stateOfRedwood, useRedwood } from '../../game/redwood';
@@ -75,6 +76,7 @@ export function CityOverview() {
   const bluebird = stateOfBluebird(useBluebird());
   const harbor = stateOfHarbor(useHarbor());
   const cedar = stateOfCedar(useCedar());
+  const fairview = stateOfFairview(useFairview());
   const career = stateOfCareer(useCareer());
   /** Finished now, or before the player started it over. */
   const isOver = (id: string, state: State) => state === 'done' || game.replayed.includes(`#/${id}`);
@@ -195,6 +197,12 @@ export function CityOverview() {
           <a className="city-door" href="#/cedar">
             <b>Cedar Basin Electric</b> <strong>{northlineState[shown('cedar', cedar)]}</strong>{' '}
             <span>For grown-ups: a person approves every action of an agent, and cannot see which one is wrong.</span>
+          </a>
+        )}
+        {(fairview !== 'new' || isOver('cedar', cedar)) && (
+          <a className="city-door" href="#/fairview">
+            <b>Fairview Title</b> <strong>{northlineState[shown('fairview', fairview)]}</strong>{' '}
+            <span>For grown-ups: a short case. Two deeds are wrong in a register that is 97% sure. Which one do you look at next?</span>
           </a>
         )}
         {(career !== 'new' || isOver('redwood', redwood)) && (

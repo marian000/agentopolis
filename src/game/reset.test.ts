@@ -8,7 +8,7 @@ import { resetOf } from './reset';
 import { doorOf, isDone } from './road';
 import { decideDoors, finishTour, newContract, newGame, updateGame, useGame, type Progress } from './store';
 
-const clients = ['northline', 'construction', 'pilot', 'brightwater', 'redwood', 'summit', 'keystone', 'westbridge', 'bluebird', 'harbor', 'cedar', 'career', 'district'].map((id) => `#/${id}`);
+const clients = ['northline', 'construction', 'pilot', 'brightwater', 'redwood', 'summit', 'keystone', 'westbridge', 'bluebird', 'harbor', 'cedar', 'fairview', 'career', 'district'].map((id) => `#/${id}`);
 const over = (route: string) => resetOf(route)!.run();
 const game = () => useGame.getState();
 

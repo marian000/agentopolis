@@ -37,6 +37,7 @@ export type Route =
   | '#/bluebird'
   | '#/harbor'
   | '#/cedar'
+  | '#/fairview'
   | '#/career'
   | '#/trace'
   | '#/city'

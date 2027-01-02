@@ -150,27 +150,29 @@ export const play = (steps: readonly Step[]): Work => steps.reduce(apply, START)
 /* What a screen may show */
 
 export interface Face extends Omit<Deed, 'back' | 'images'> {
-  /** Null until somebody turned the paper over, or opened the file. */
+  /** Null until somebody turned the paper over, or saw it on a second image. */
   readonly back: Back | null;
+  /** Null until somebody opened the file. */
   readonly images: 1 | 2 | null;
   readonly clause: boolean;
 }
 export interface Visible { readonly stage: Stage; readonly trips: number; readonly deeds: readonly Face[] }
+const knowsBack = ({ looked }: Work, at: number, images: 1 | 2): boolean => looked.back.includes(at) || (images === 2 && looked.scan.includes(at));
 /** All that a screen may draw before the end. It marks nothing that does not agree. */
 export const visible = (town: Town, work: Work): Visible => ({
   stage: stageOf(work), trips: tripsLeft(work),
-  deeds: openedOf(town, work).map(({ back, images, ...deed }, at) => ({ ...deed, back: work.looked.back.includes(at) ? back : null, images: work.looked.scan.includes(at) ? images : null, clause: hasClause({ back, images }) })),
+  deeds: openedOf(town, work).map(({ back, images, ...deed }, at) => ({ ...deed, back: knowsBack(work, at, images) ? back : null, images: work.looked.scan.includes(at) ? images : null, clause: hasClause({ back, images }) })),
 });
 
 /** `shown`: nothing else explains the deeds. `fits`: something else explains them too. `against`: a deed says otherwise. */
 export type Standing = 'shown' | 'fits' | 'against';
 export interface Ending {
-  /** The deeds that were seen on paper and in the file. Only these say anything. */
+  /** The deeds of which the back and the file are known. Only these say anything. */
   readonly compared: readonly Deed[];
   /** How the named cause stands against them, whatever is true. Null when none was named. */
   readonly standing: Standing | null;
   readonly isRight: boolean;
-  /** Ink that was lost; ink that was kept where pencil was lost; and something lost on another scanner. */
+  /** Ink that was lost; ink that was kept where pencil must have been lost; and something lost on another scanner. The first two tell the cause, and nothing else does. */
   readonly inkLost: Deed | null;
   readonly inkKept: Deed | null;
   readonly elsewhere: Deed | null;
@@ -185,11 +187,12 @@ export function singleOf(town: Town, { asked }: Pick<Work, 'asked'>): number {
 }
 export function endOf(town: Town, work: Work): Ending | null {
   if (!work.said) return null;
-  const compared = openedOf(town, work).filter((_, at) => work.looked.back.includes(at) && work.looked.scan.includes(at)), lost = compared.filter(isLost);
+  const compared = openedOf(town, work).filter(({ images }, at) => knowsBack(work, at, images) && work.looked.scan.includes(at)), lost = compared.filter(isLost);
+  const sides = storiesLeft(town, compared.filter(({ back }) => back !== 'ink')).filter(({ setting }) => setting === 'side');
   return {
     compared, standing: standingOf(work.said.cause, storiesLeft(town, compared), compared), isRight: work.said.cause === town.truth.setting,
     inkLost: lost.find(({ back }) => back === 'ink') ?? null,
-    inkKept: compared.find((deed) => deed.back === 'ink' && hasClause(deed) && lost.some((other) => other.back === 'pencil' && crateOf(other) === crateOf(deed))) ?? null,
+    inkKept: compared.find((deed) => deed.back === 'ink' && hasClause(deed) && sides.every((story) => imagesIn(story, deed) === 1)) ?? null,
     elsewhere: lost.find(({ scanner }) => scanner !== town.found[0].scanner) ?? null, single: singleOf(town, work), result: resultOf(town, work.said.kept),
   };
 }

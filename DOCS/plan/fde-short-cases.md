@@ -1,7 +1,7 @@
 # F13, cazuri scurte
 
 - **Data:** 2 ianuarie 2027
-- **Stare:** plan. Cazul 1 are un [wireframe jucabil](../design/wireframe-fde-short-cases.md), regulile și testele. Nu are încă ecran.
+- **Stare:** plan. Cazul 1 are un [wireframe jucabil](../design/wireframe-fde-short-cases.md), și e în joc, la `#/fairview`. Cazurile 2 și 3 nu sunt începute.
 - **Se leagă de:** [simulatorul FDE](fde-simulator.md). Vine după [Cineva aprobă](fde-somebody-approves.md).
 - **Cine a contribuit:** cinci runde cu Codex (`gpt-6.3-astra`), doar pe idei. A primit planurile, codul, calculele, [manualul FDE](https://github.com/lilyanAhmetoglu/fde-interview-handbook) și [cursul Microsoft](https://github.com/microsoft/generative-ai-for-beginners).
 
@@ -121,7 +121,7 @@ Odată ce vezi unde a ajuns fiecare hotărâre, rămâne un orar. Calculul dă �
 
 ## 7. Cum arată
 
-- O singură intrare, `#/cases`, cu trei dosare pe masă. Se joacă în orice ordine; niciunul nu e încuiat.
+- O singură intrare, `#/cases`, cu trei dosare pe masă. Se joacă în orice ordine; niciunul nu e încuiat. Intrarea vine odată cu al doilea caz. Până atunci Versoul are ușa lui în oraș, `#/fairview`, și adresa asta îi rămâne.
 - Cadrul celorlalți clienți FDE, cu **o singură scenă 3D** pentru toate trei. Hârtia e mare și stă în față.
 - Salvare proprie, câte o intrare pentru fiecare caz, și „Start over” în bara de sus.
 - Pe telefon, un singur act pe ecran, cu trei butoane: hârtia, scanarea, registrul.
@@ -138,7 +138,7 @@ Odată ce vezi unde a ajuns fiecare hotărâre, rămâne un orar. Calculul dă �
 - [ ] **Autorul îl joacă.** Zece minute. Regulile au pornit înainte să fie notat ce a ieșit.
 - [ ] **F13b. Versoul în joc:**
   - [x] regulile și testele, în `src/sim/fairview.ts`. Vezi secțiunea 12;
-  - [ ] ecranul, salvarea, două limbi.
+  - [x] ecranul, salvarea, două limbi. Vezi secțiunea 13.
 - [ ] **F13c. Plicul Mariei,** la fel.
 - [ ] **F13d. Telefonul,** la fel. Întâi i se lucrează planul.
 
@@ -212,3 +212,23 @@ Lăzile nu despart bine jucătorii: cine ține câte ceva din fiecare explicați
 **Ce a ieșit altfel decât în wireframe:** un verso gol spune ceva. O singură imagine arată că lada nu păstrează versourile goale, dar nu și de ce. Textul din wireframe spunea că nu arată nimic și a fost corectat.
 
 Jucătorii din calcul gândesc perfect. Niciun om nu a fost măsurat.
+
+## 13. Ecranul Versoului
+
+În cadrul comun al clienților: o arhivă 3D cu rafturi, trei scanere la fel și șase locuri marcate pe podea. Scena nu arată nimic despre caz.
+
+| Pagina | Ce faci |
+|---|---|
+| A short case | Citești ce cred Lorraine, Naomi și Walt |
+| Two deeds | Compari hârtia, scanarea și registrul, apoi spui unde s-a pierdut clauza |
+| The next deed | Schimbi ce vrei din cerere și îl trimiți pe Walt |
+| Before Friday | Cauza, șase lăzi, scrisoarea. Te poți întoarce la Walt cât mai are drumuri |
+| Monday | Ce poți spune, ce a fost de fapt, cum ai lucrat |
+
+- Un verso se vede pe hârtie sau pe a doua imagine din fișier. Dacă fișierul are o singură imagine, trebuie întors actul.
+- După fiecare act nou, cauza și scrisoarea se aleg din nou. Lăzile rămân.
+- În al doilea oraș, finalul compară a doua cerere cu cea din primul, dar numai dacă ai început cu aceeași întrebare și ai primit alt răspuns.
+- Finalul numește actul care arată cauza și când acesta vine din altă ladă decât cele două găsite. Wireframe-ul nu făcea asta.
+- Butonul „Start over” ia de la capăt același oraș.
+
+**Verificat prin clicuri:** patru partide întregi, cu o reîncărcare la mijloc, la 1440×900, 1280×720, 768×1024 și 375×812. Fără erori sau derulare laterală. Autorul nu l-a jucat.

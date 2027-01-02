@@ -4,6 +4,7 @@ import { bluebird } from './bluebird';
 import { brightwater } from './brightwater';
 import { cedar } from './cedar';
 import { depot } from './depot';
+import { fairview } from './fairview';
 import { harbor } from './harbor';
 import { keystone } from './keystone';
 import { alongPath } from './pieces';
@@ -12,7 +13,7 @@ import { dayHour, fitLook, type Site } from './site';
 import { summit } from './summit';
 import { westbridge } from './westbridge';
 
-const sites: Readonly<Record<string, Site>> = { depot, bluebird, brightwater, cedar, harbor, keystone, redwood, summit, westbridge };
+const sites: Readonly<Record<string, Site>> = { depot, bluebird, brightwater, cedar, fairview, harbor, keystone, redwood, summit, westbridge };
 const times = Array.from({ length: 300 }, (_, i) => i * 0.7);
 
 describe.each(Object.entries(sites))('the workplace of %s', (_, site) => {

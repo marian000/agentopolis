@@ -14,6 +14,7 @@ import { redwood } from './redwood';
 import { keystone } from './keystone';
 import { bluebird } from './bluebird';
 import { cedar } from './cedar';
+import { fairview } from './fairview';
 import { harbor } from './harbor';
 import { westbridge } from './westbridge';
 import { sites } from './sites';
@@ -69,6 +70,7 @@ const dictionary: Dictionary = {
   ...bluebird,
   ...harbor,
   ...cedar,
+  ...fairview,
   ...career,
   ...phones,
   ...change,

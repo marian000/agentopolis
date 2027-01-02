@@ -2908,3 +2908,238 @@ button.ca-tag:hover {
     transition: none;
   }
 }
+
+/* Fairview Title: one deed on paper, as images and in the register */
+.fv-tabs {
+  margin-bottom: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fv-tabs.fv-narrow {
+  display: none;
+}
+.fv-layers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 0.8fr);
+  gap: 20px;
+}
+.fv-layers > section {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.nl .fv-layers h3,
+.nl .fv-layers p {
+  margin: 0;
+}
+.fv-sheet {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 220px;
+  padding: 18px 18px 46px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid #cfc4a4;
+  background: #f1ead6;
+  box-shadow: 0 1px 3px rgb(20 22 27 / 0.18);
+  color: #2a2620;
+  font-family: 'Courier New', monospace;
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.nl .fv-sheet p {
+  font: inherit;
+  color: inherit;
+}
+.fv-hand,
+.fv-pencil,
+.fv-ink {
+  font-family: 'Snell Roundhand', 'Segoe Script', 'Comic Sans MS', cursive;
+  font-size: 18px;
+}
+.fv-back {
+  padding-top: 40px;
+  background: #ece3cb;
+}
+.fv-pencil {
+  color: #6a675f;
+}
+.fv-ink {
+  color: #12204e;
+  font-weight: 700;
+}
+.fv-nothing {
+  color: #66624f;
+  font-family: inherit;
+}
+.fv-seal {
+  position: absolute;
+  right: 16px;
+  bottom: 8px;
+  width: 32px;
+  height: 32px;
+  border: 2px solid #8c3b2e;
+  border-radius: 50%;
+  opacity: 0.55;
+}
+.fv-images {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.fv-images .fv-sheet {
+  min-height: 190px;
+  padding: 12px 12px 16px;
+  box-shadow: none;
+  filter: grayscale(1);
+  font-size: 13px;
+}
+.fv-images .fv-back,
+.fv-images .fv-hand {
+  font-size: 15px;
+}
+.fv-images .fv-seal {
+  display: none;
+}
+.fv-images small {
+  color: var(--soft);
+  font-size: 14px;
+}
+.fv-register dl {
+  width: 100%;
+  margin: 0;
+}
+.fv-register dl > div {
+  padding: 9px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.fv-register dt {
+  color: var(--soft);
+}
+.fv-register dd {
+  margin: 0;
+  text-align: right;
+}
+.fv-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.fv-traits > div {
+  padding: 6px 0;
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  border-top: 1px solid var(--line);
+}
+.fv-traits > div > span {
+  color: var(--soft);
+}
+.fv-traits .fv-changed b {
+  color: var(--cobalt);
+}
+.fv-traits .nl-row {
+  grid-column: 1 / -1;
+}
+.fv-notes li {
+  padding: 8px 0;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 0 10px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+.fv-notes li > span {
+  grid-column: 2;
+}
+.nl .fv-asked {
+  padding-left: 22px;
+  list-style: decimal;
+}
+.fv-crates {
+  display: grid;
+  grid-template-columns: minmax(0, 116px) repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 5px;
+  font-size: 15px;
+}
+.fv-crates > b {
+  text-align: center;
+}
+.fv-crates button {
+  position: relative;
+  min-height: 46px;
+  padding: 2px 4px;
+  border: 1px solid var(--rim);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--night);
+  font: 600 14px/1.2 inherit;
+  cursor: pointer;
+}
+.fv-crates button small {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+}
+.fv-crates button[aria-pressed='true'] {
+  border-color: var(--cobalt);
+  background: var(--cobalt);
+  color: #fff;
+}
+.fv-crates button:disabled {
+  background: #f3f3f0;
+  cursor: default;
+}
+@container (max-width: 800px) {
+  .fv-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width: 680px) {
+  .fv-tabs.fv-narrow {
+    display: flex;
+  }
+  .fv-layers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fv-layers > section {
+    display: none;
+  }
+  .fv-on-paper > .fv-paper,
+  .fv-on-scan > .fv-scan,
+  .fv-on-register > .fv-register {
+    display: flex;
+  }
+}
+@container (max-width: 400px) {
+  .fv-traits > div {
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .fv-crates {
+    margin-inline: -10px;
+    grid-template-columns: 74px repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    font-size: 14px;
+  }
+  .fv-crates button {
+    padding: 2px;
+    font-size: 12px;
+  }
+  .fv-crates button small {
+    font-size: 12px;
+  }
+}
