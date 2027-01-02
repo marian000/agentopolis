@@ -1,7 +1,7 @@
 import { idleText, keyOf, messageTexts, ruleInfo, ruleTitles, saysText, topicNames } from '../../levels/brightwater';
 import type { Rule } from '../../sim/brightwater';
 import { Panel, Picks } from '../northline/parts';
-import { Known, noteOf, Ruth, type Desk } from './parts';
+import { Known, noteOf, type Desk } from './parts';
 
 const groups: readonly (readonly [string, readonly (keyof Rule)[]])[] = [
   ['Which papers may it find?', ['meaning', 'clause']],
@@ -17,7 +17,6 @@ export function RulePage({ desk, open }: { desk: Desk; open: (id: string) => voi
   return (
     <div className="nl-page nl-promise">
       <div className="nl-stack">
-        <Ruth desk={desk} page="rule" />
         <Panel title="The twelve messages, with this rule" className="nl-list">
           {rule.empty === 'register' && !seen.register && <p className="nl-soft">This takes the register for right. Nobody has compared it yet.</p>}
           <ul tabIndex={-1} className="nl-whole">

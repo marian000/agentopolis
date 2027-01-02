@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { messages, signText, stamp } from '../../levels/northline';
 import type { Request, Scan } from '../../sim/northline';
 import { prefersReducedMotion } from '../browser';
-import { Icon } from './icons';
+import { Icon } from '../game/icons';
 
 const PACE = 1100;
 const isOurs = (place: string) => /depot|hub/.test(place);

@@ -1,7 +1,7 @@
-import { CLEAN, GLASS, LAMP, LEAVES, Mesher, PAVING, PLAIN, type Paint } from '../quarter/mesher';
-import type { Block } from '../quarter/rig';
+import { CLEAN, GLASS, LEAVES, Mesher, PAVING, PLAIN } from '../quarter/mesher';
 import { person } from '../quarter/things';
-import type { Site, SitePlace, Spot } from './site';
+import { alongPath, block, CARD, chair, clean, DARK, desk, ORANGE, pallet, PALE, pane, parcel, rack, SCREEN, SHELL, STEEL, truck, WOOD } from './pieces';
+import type { Site, SitePlace } from './site';
 
 /**
  * Northline's depot, cut open: a hall with docks on the west side, and the offices on the east side.
@@ -16,8 +16,8 @@ export type DepotPlace = (typeof DEPOT_PLACES)[number];
 export const HALL = { west: -22, east: 17, north: -12, south: 8, offices: -3 } as const;
 export const DOCKS = [-18.5, -13, -7.5] as const;
 const WALL = 4.4;
+const TRIM = '#1240e0';
 
-const block = (x: number, z: number, width: number, depth: number, height: number): Block => ({ x, z, width, depth, height });
 const look = (x: number, z: number, distance: number, turn: number, tilt: number) => ({ x, y: 1.2, z, distance, turn, tilt });
 export const depotPlaces: Readonly<Record<DepotPlace, SitePlace>> = {
   dispatch: { block: block(-2.4, -11.6, 7.6, 2.2, 4.6), look: look(1.4, -8, 25, 0.35, 0.62) },
@@ -27,59 +27,6 @@ export const depotPlaces: Readonly<Record<DepotPlace, SitePlace>> = {
   alan: { block: block(13.6, -9.6, 1.6, 1.4, 1.9), look: look(11.4, -8, 25, 0.3, 0.64) },
   irene: { block: block(0.9, 3.4, 1.6, 1.4, 1.9), look: look(1.8, 2.8, 25, 0.4, 0.68) },
 };
-
-const SHELL = '#e9e7e0';
-const TRIM = '#1240e0';
-const STEEL = { color: '#5b6270', kind: CLEAN } as const;
-const DARK = { color: '#22252d', kind: CLEAN } as const;
-const WOOD = { color: '#b98a5a', kind: CLEAN } as const;
-const PALE = { color: '#f4f2ec', kind: CLEAN } as const;
-const CARD = ['#c79a67', '#b98a58', '#d4ab7a', '#a97c4c'] as const;
-const SCREEN = { color: '#7fb2ff', kind: LAMP } as const;
-const ORANGE = { color: '#e8701a', kind: CLEAN } as const;
-const clean = (color: string): Paint => ({ color, kind: CLEAN });
-
-function desk(m: Mesher, x: number, z: number, width: number, screens: number): void {
-  m.box(x, 0.68, z, x + width, 0.78, z + 1, WOOD, WOOD, true);
-  for (const at of [x + 0.08, x + width - 0.16]) m.box(at, 0, z + 0.1, at + 0.08, 0.68, z + 0.9, STEEL);
-  for (let i = 0; i < screens; i++) {
-    const at = x + width / 2 + (i - (screens - 1) / 2) * 0.95;
-    m.box(at - 0.05, 0.78, z + 0.24, at + 0.05, 1, z + 0.32, DARK);
-    m.box(at - 0.42, 0.98, z + 0.24, at + 0.42, 1.52, z + 0.3, DARK);
-    m.box(at - 0.38, 1.02, z + 0.3, at + 0.38, 1.48, z + 0.32, SCREEN);
-  }
-}
-function chair(m: Mesher, x: number, z: number, back: -1 | 1): void {
-  m.tube(x, z, 0, 0.45, 0.06, 0.06, DARK, 6);
-  m.box(x - 0.24, 0.45, z - 0.24, x + 0.24, 0.53, z + 0.24, DARK, DARK, true);
-  m.box(x - 0.24, 0.53, z + back * 0.24 - 0.04, x + 0.24, 1.02, z + back * 0.24 + 0.04, DARK);
-}
-/** A wall of glass up to the waist of the building, so that the camera sees over it. */
-function pane(m: Mesher, x0: number, z0: number, x1: number, z1: number): void {
-  const thin = 0.05;
-  m.box(x0 - thin, 0, z0 - thin, x1 + thin, 0.35, z1 + thin, clean('#cfd3da'));
-  m.box(x0 - thin / 2, 0.35, z0 - thin / 2, x1 + thin / 2, 1.5, z1 + thin / 2, { color: '#a9c3d6', kind: GLASS, glow: 1 }, STEEL);
-}
-function rack(m: Mesher, x: number, z: number, length: number, seed: number): void {
-  for (let i = 0; i <= length / 2; i++) for (const side of [0, 1]) m.box(x + i * 2 - 0.05, 0, z + side - 0.05, x + i * 2 + 0.05, 3.1, z + side + 0.05, clean('#2f55d8'));
-  for (let level = 0; level < 3; level++) {
-    const y = 0.25 + level * 1.05;
-    m.box(x, y - 0.08, z, x + length, y, z + 1, ORANGE, clean('#8f949d'), true);
-    for (let i = 0; i < length; i++) {
-      const pick = (seed * 7 + level * 5 + i * 3) % 9;
-      if (pick === 4) continue;
-      const tall = 0.45 + (pick % 4) * 0.1;
-      m.box(x + i + 0.1, y, z + 0.14, x + i + 0.9, y + tall, z + 0.86, clean(CARD[pick % 4]!));
-      m.box(x + i + 0.46, y + tall, z + 0.14, x + i + 0.54, y + tall + 0.01, z + 0.86, clean('#efe0c2'));
-    }
-  }
-}
-function pallet(m: Mesher, x: number, z: number, high: number, seed: number): void {
-  m.box(x, 0.02, z, x + 1.3, 0.16, z + 1.3, WOOD);
-  for (let y = 0; y < high; y++) for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
-    m.box(x + 0.05 + i * 0.62, 0.16 + y * 0.5, z + 0.05 + j * 0.62, x + 0.63 + i * 0.62, 0.64 + y * 0.5, z + 0.63 + j * 0.62, clean(CARD[(seed + y + i * 2 + j) % 4]!));
-  }
-}
 
 /** The belt along the north wall of the hall. */
 export const BELT = { west: -20.5, east: -5, z: -10, y: 0.95 } as const;
@@ -175,43 +122,6 @@ function shape(): Mesher {
   return m;
 }
 
-/** A truck with a box on it. It looks east, and the cab takes the colour of the copy. */
-export function truck(): Mesher {
-  const m = new Mesher();
-  m.box(-4.2, 0.95, -1.2, 2, 3.5, 1.2, PALE, clean('#dcdad3'), true);
-  for (const z of [-1.21, 1.21]) m.box(-4, 1.7, z - 0.01, 1.8, 2.3, z + 0.01, clean(TRIM));
-  m.box(-4.1, 0.6, -0.9, 3.9, 0.95, 0.9, DARK, DARK, true);
-  m.box(2.2, 0.6, -1.15, 4, 1.7, 1.15, clean('#ffffff'));
-  m.taper(2.2, 1.7, -1.15, 3.95, 2.8, 1.15, 0.16, clean('#5b7f9b'), clean('#ffffff'));
-  for (const z of [-0.8, 0.8]) m.box(4, 0.8, z - 0.2, 4.06, 1.05, z + 0.2, { color: '#fff0c0', kind: LAMP });
-  for (const x of [-3, -1.9, 3]) for (const z of [-1, 1]) {
-    m.wheel(x, 0.5, z, 0.5, 0.34, clean('#1c1e26'));
-    m.wheel(x, 0.5, z + Math.sign(z) * 0.03, 0.24, 0.34, clean('#c6c9d1'));
-  }
-  return m;
-}
-function parcel(): Mesher {
-  const m = new Mesher();
-  m.box(-0.36, 0, -0.3, 0.36, 0.5, 0.3, clean('#ffffff'));
-  m.box(-0.36, 0.5, -0.05, 0.36, 0.51, 0.05, clean('#efe0c2'));
-  return m;
-}
-
-const turnTo = (x: number, z: number) => Math.atan2(z, x);
-/** Walks along the corners and back to the first one, at one speed. */
-export function alongPath(corners: readonly (readonly [number, number])[], way: number): Spot {
-  const sides = corners.map(([x, z], i) => {
-    const [nx, nz] = corners[(i + 1) % corners.length]!;
-    return { x, z, dx: nx - x, dz: nz - z, long: Math.hypot(nx - x, nz - z) };
-  });
-  const whole = sides.reduce((sum, { long }) => sum + long, 0);
-  let left = ((way % whole) + whole) % whole;
-  for (const { x, z, dx, dz, long } of sides) {
-    if (left <= long) return { x: x + (dx * left) / long, z: z + (dz * left) / long, angle: turnTo(dx, dz) };
-    left -= long;
-  }
-  return { x: corners[0]![0], z: corners[0]![1], angle: 0 };
-}
 /** The ways of the people in the hall, between the racks and around them. */
 export const WALKS = [
   [[-20.9, -3.9], [-5, -3.9]],
@@ -227,6 +137,8 @@ export const depot: Site<DepotPlace> = {
   home: { x: -1.6, y: 0, z: 0.6, distance: 70, turn: 0.42, tilt: 0.66 },
   signs: [{ text: 'NORTHLINE FREIGHT', color: TRIM, x: -12.6, y: 2.75, z: HALL.north + 0.08, wide: 6, tall: 0.62 }],
   shape,
+  walks: WALKS,
+  solid: [[-20, -5.6, -6, -4.6], [-20, -2.6, -6, -1.6], [BELT.west, BELT.z - 0.5, BELT.east, BELT.z + 0.5]],
   copies: [
     // Denise, Alan, Irene and Ellen, then the people in the hall.
     { shape: person, colors: ['#e8701a', '#2f6f6a', '#6b4a8c', '#14161b', '#3b6fd1', '#c2643a', '#4a7d56', '#8a5a9c'], at: (time, isMeeting) => [

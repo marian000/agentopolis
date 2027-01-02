@@ -2,7 +2,7 @@ import { constructionTerms, probeResult, probeTexts, retryNames, silenceEnd, tri
 import { answerText, documentText } from '../../levels/construction-as-code';
 import { costs, keptBack, PROBES, refusalOf, type Silence } from '../../sim/construction';
 import { Panel, Terms } from '../northline/parts';
-import { Numbers, Ruth, type Desk } from './parts';
+import { Numbers, type Desk } from './parts';
 
 function Case({ title, silence, books }: { title: string; silence: Silence; books: boolean }) {
   return (
@@ -26,7 +26,6 @@ export function CopyPage({ desk }: { desk: Desk }) {
   return (
     <div className="nl-page nl-promise">
       <div className="nl-stack">
-        <Ruth desk={desk} />
         <Panel title="The document that Alan gave you">
           <pre className="nl-file nl-whole" lang="en" tabIndex={0} aria-label="The document about the API">{documentText}</pre>
         </Panel>

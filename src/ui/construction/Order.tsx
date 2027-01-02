@@ -3,7 +3,7 @@ import { approvalNames, clashNames, depotNames, gapsFor, gapText, letters, madeO
 import { programOf } from '../../levels/construction-as-code';
 import { APPROVALS, buildHours, CLASHES, costs, DEPOTS, messageOf, pieces, readsChanges, refusalOf, RETRIES, sendsReplies, type Site } from '../../sim/construction';
 import { Panel, Picks } from '../northline/parts';
-import { Numbers, Ruth, type Desk } from './parts';
+import { Numbers, type Desk } from './parts';
 
 const kinds = { tracking: 'Tracking', change: 'Delivery change' } as const;
 
@@ -183,7 +183,6 @@ export function OrderPage({ desk, id, open }: { desk: Desk; id: string; open: (i
         <Version desk={desk} id={now} open={open} />
       </div>
       <div className="nl-stack">
-        <Ruth desk={desk} />
         <OrderForm desk={desk} />
       </div>
     </div>

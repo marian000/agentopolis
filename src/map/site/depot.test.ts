@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BEFORE, DAY } from '../../sim/northline';
 import { seenAt } from '../town/plan';
-import { alongPath, BELT, depot, DEPOT_PLACES, depotHour, DOCKS, HALL, WALKS } from './depot';
+import { BELT, depot, DEPOT_PLACES, depotHour, DOCKS, HALL, WALKS } from './depot';
+import { alongPath } from './pieces';
 import { fitLook } from './site';
 
 const inside = ({ x, z }: { x: number; z: number }, edge = 0) => x > HALL.west + edge && x < HALL.east - edge && z > HALL.north + edge && z < HALL.south - edge;

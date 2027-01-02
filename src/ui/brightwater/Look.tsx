@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { agreementText, besideText, dayText, fateOf, fitNames, goneText, joanSays, messageTexts, paperTexts, payerNames, placeOf, saysText, signedText, testNames, topicNames, whyText, type Seen } from '../../levels/brightwater';
 import { AGREEMENT, costs, type Found, type Test } from '../../sim/brightwater';
 import { Panel } from '../northline/parts';
-import { Ruth, type Desk } from './parts';
+import type { Desk } from './parts';
 
 type One = Seen['messages'][number];
 type Paper = Seen['papers'][number];
@@ -91,7 +91,6 @@ export function LookPage({ desk, id, open }: { desk: Desk; id: string; open: (id
         <ul className="nl-cards nl-papers">{found.map(card)}</ul>
       </section>
       <div className="nl-stack">
-        <Ruth desk={desk} page="look" />
         <Panel title="The rest of the folder">
           <p className="nl-soft">The program did not find these for this message. Reading is free.</p>
           {nothing && nothing !== decides && <p><b>Joan</b> <span>{joanSays(nothing.holds, null)}</span></p>}

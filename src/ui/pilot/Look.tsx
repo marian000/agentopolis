@@ -1,7 +1,7 @@
 import { clock, countedText, countTexts, minutesText, payerNames, sideNames, storyOf } from '../../levels/pilot';
 import { cases, costs } from '../../sim/pilot';
 import { Panel } from '../northline/parts';
-import { repliesIn, Ruth, tenth, type Desk } from './parts';
+import { repliesIn, tenth, type Desk } from './parts';
 
 function Shipments({ desk, id, open }: { desk: Desk; id: string; open: (id: string) => void }) {
   return (
@@ -85,7 +85,6 @@ export function LookPage({ desk, id, open }: { desk: Desk; id: string; open: (id
       <Shipments desk={desk} id={now} open={open} />
       <Shipment desk={desk} id={now} />
       <div className="nl-stack">
-        <Ruth desk={desk} page="look" />
         <Panel title="Count it for a whole week">
           <ul className="nl-cards">
             {seen.counts.map(({ what, may, known }) => (

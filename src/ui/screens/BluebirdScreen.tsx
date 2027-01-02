@@ -1,6 +1,3 @@
-import '@fontsource-variable/inter';
-import '@fontsource-variable/jetbrains-mono';
-import '@fontsource-variable/space-grotesk';
 import { useMemo, useState } from 'react';
 import { doStep, firmIn, useBluebird, useUnsaved, workOf } from '../../game/bluebird';
 import { refusalText, type Page } from '../../levels/bluebird';
@@ -10,10 +7,11 @@ import { EveningPage } from '../bluebird/Evening';
 import { MonthPage } from '../bluebird/Month';
 import type { Desk } from '../bluebird/parts';
 import { StartPage } from '../bluebird/Start';
-import '../northline/northline.css';
+import { bluebird } from '../../map/site/bluebird';
+import { Shell, UNSAVED, type PageButton } from '../game/Shell';
 
-const pageNames: Readonly<Record<Page, string>> = { evening: 'One evening', month: 'The month' };
-const pages = Object.keys(pageNames) as Page[];
+const pages: readonly PageButton<Page>[] = [{ id: 'evening', name: 'One evening', icon: 'clock' }, { id: 'month', name: 'The month', icon: 'month' }];
+const tags = { evening: { name: 'The gate' }, month: { name: 'The office' }, ray: { name: 'Ray', isPerson: true } } as const;
 
 /** Bluebird Travel: an agent that may stop at any minute, and what has to hold until then. */
 export default function BluebirdScreen() {
@@ -33,7 +31,6 @@ export default function BluebirdScreen() {
     setPage(next);
     setTrouble('none');
     setNote('');
-    window.scrollTo(0, 0);
   }
   function act(step: Step): boolean {
     const refusal = doStep(step);
@@ -43,23 +40,16 @@ export default function BluebirdScreen() {
   }
   const desk: Desk = { firm, work, seen, draft: save.draft, act, go, id, show: setId, trouble, wrong: setTrouble };
   return (
-    <div className="nl">
-      <header>
-        <h1 lang="en">Bluebird Travel</h1>
-        <p><b>{work.end ? 'A month later' : 'What must hold when it stops halfway?'}</b></p>
-        {working && (
-          <nav aria-label="Pages of your work">
-            {pages.map((to) => <button key={to} type="button" aria-pressed={to === page} onClick={() => go(to)}>{pageNames[to]}</button>)}
-          </nav>
-        )}
-        {working && <p className="nl-left">{seen.hours} of {HOURS} hours left</p>}
-      </header>
-      <div className="nl-time" aria-hidden="true"><i style={{ width: `${(100 * work.spent) / HOURS}%` }} /></div>
-      <div role="status" className="nl-says">{unsaved && <p className="nl-note">Your browser keeps nothing. This work is lost when you close the tab.</p>}{note && <p className="nl-note">{note}</p>}</div>
+    <Shell
+      title="Bluebird Travel" line={work.end ? 'A month later' : 'What must hold when it stops halfway?'}
+      left={working && <>{seen.hours} of {HOURS} hours left</>} clock={working ? { left: seen.hours, unit: 'h' } : undefined} progress={work.end ? 1 : work.spent / HOURS}
+      site={bluebird} tags={tags} place={!working ? null : page} hour={17 + work.spent / HOURS} lookName="The airport" onPlace={working ? (at) => go(at === 'evening' ? 'evening' : 'month') : undefined}
+      pages={working ? pages : []} page={page} go={go} isWide={working && page === 'evening'} says={[unsaved ? UNSAVED : '', note]} view={`${working} ${page}`}
+    >
       {!working && !work.end && <StartPage desk={desk} />}
       {working && page === 'evening' && <EveningPage desk={desk} />}
       {working && page === 'month' && <MonthPage desk={desk} />}
       {work.end && <EndPage desk={desk} />}
-    </div>
+    </Shell>
   );
 }

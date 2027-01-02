@@ -4,7 +4,7 @@ import { assumedIn, proofText, scopeInfo } from '../../levels/construction';
 import { hoursText } from '../../levels/northline';
 import { PROOFS, SCOPES, type Proof } from '../../sim/construction';
 import { Panel, Picks } from '../northline/parts';
-import { Ruth, type Desk } from './parts';
+import type { Desk } from './parts';
 
 /** A trial week, two papers for Irene, and a guess. */
 export function TellPage({ desk }: { desk: Desk }) {
@@ -14,7 +14,6 @@ export function TellPage({ desk }: { desk: Desk }) {
   if (!site.order) {
     return (
       <div className="nl-page nl-promise">
-        <Ruth desk={desk} />
         <Panel title="There is nothing to recommend yet" big><p>The agent has to build something first.</p></Panel>
       </div>
     );
@@ -26,7 +25,6 @@ export function TellPage({ desk }: { desk: Desk }) {
   return (
     <div className="nl-page nl-promise">
       <div className="nl-stack">
-        <Ruth desk={desk} />
         <Panel title="A trial week, on paper">
           <p>Staff time saved in a week, if everything that you have not looked at is fine:</p>
           <ul className="nl-week">{scopes.map((one) => <li key={one}><b>{hoursText(seen.estimates[one]!)}</b> <span>{scopeInfo[one][0]}</span></li>)}</ul>

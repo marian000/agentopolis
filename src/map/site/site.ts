@@ -28,6 +28,9 @@ export interface Site<Id extends string = string> {
   readonly signs: readonly Sign[];
   readonly shape: () => Mesher;
   readonly copies: readonly Copies[];
+  /** The ways of the people who walk, for the tests, with the things that nobody can walk through: west, north, east, south. */
+  readonly walks: readonly (readonly (readonly [number, number])[])[];
+  readonly solid: readonly (readonly [number, number, number, number])[];
 }
 
 /** How wide the camera sees, in degrees, from top to bottom. */
@@ -36,3 +39,6 @@ export const FIELD = 30;
 const COMPOSED = 1.15;
 /** The same look, from as far away as a narrow picture needs. `aspect` is of the part that no panel covers. */
 export const fitLook = (look: CameraSpot, aspect: number): CameraSpot => ({ ...look, distance: look.distance * Math.max(1, COMPOSED / aspect) });
+
+/** The hour on the clock when this share of the time is used up: from the morning to the late afternoon. */
+export const dayHour = (share: number): number => 9.6 + Math.max(0, Math.min(1, share)) * 7.2;

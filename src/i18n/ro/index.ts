@@ -16,6 +16,7 @@ import { bluebird } from './bluebird';
 import { cedar } from './cedar';
 import { harbor } from './harbor';
 import { westbridge } from './westbridge';
+import { sites } from './sites';
 import { summit } from './summit';
 import { northline } from './northline';
 import { part } from './part';
@@ -57,6 +58,7 @@ const dictionary: Dictionary = {
   ...twice,
   ...rollout,
   ...northline,
+  ...sites,
   ...construction,
   ...pilot,
   ...brightwater,

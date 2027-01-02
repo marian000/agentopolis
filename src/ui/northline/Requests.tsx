@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { evidenceNames, findingText, kindNames, messages, nextText, personNames, questionNames, replySteps, replyText, requestTerms, sentText, stamp } from '../../levels/northline';
 import { costs, EVIDENCE, minutes, PATIENCE, PEOPLE, QUESTIONS, requestOf, requests, type Person } from '../../sim/northline';
-import { Icon } from './icons';
+import { Icon } from '../game/icons';
 import { Picks, Terms, type Desk } from './parts';
 import { Trail } from './Trail';
 

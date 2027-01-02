@@ -439,7 +439,6 @@ export const northline: Dictionary = {
   'The depot': 'Depozitul',
   'Your work': 'Lucrul tău',
   'Your board': 'Panoul tău',
-  'The depot could not start': 'Depozitul nu a putut porni',
   'New on your board: {0}': 'Nou pe panoul tău: {0}',
   'The last test of {c0} now counts {n0} right. It was {n1}.': 'Ultimul test cu {c0} numără acum {n0} corecte. Erau {n1}.',
   'One request': 'O cerere',

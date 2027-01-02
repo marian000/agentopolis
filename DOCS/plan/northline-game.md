@@ -42,4 +42,4 @@ Sunetele sunt lăsate pentru mai târziu.
 
 ## 5. Pentru ceilalți clienți
 
-Scena primește un plan (`src/map/site/`): ce stă în ea, unde sunt locurile, cine se mișcă. Alt client aduce alt plan. Nu toți au nevoie de o clădire: Summit cere o diagramă, Bluebird o linie a timpului, Harbor un orar, Cedar un birou de aprobări. Ei moștenesc bara, panoul, tabla și ritmul, nu depozitul. Se hotărăște după ce autorul joacă Northline.
+Construit: vezi [Ceilalți clienți, jucați ca Northline](clients-as-games.md). Ei moștenesc bara, panoul și ritmul, iar fiecare are scena lui.

@@ -2,7 +2,7 @@ import { hoursText } from '../../levels/northline';
 import { countedText, countTexts, graveText, luisText, registerText, supportInfo } from '../../levels/brightwater';
 import { compareHours, costs, SUPPORTS, supports } from '../../sim/brightwater';
 import { Panel, Picks } from '../northline/parts';
-import { Ruth, tenth, type Desk } from './parts';
+import { tenth, type Desk } from './parts';
 
 /** Counting, comparing, listening, and a call from Northline. All of it takes hours. */
 export function FindPage({ desk }: { desk: Desk }) {
@@ -10,7 +10,6 @@ export function FindPage({ desk }: { desk: Desk }) {
   return (
     <div className="nl-page nl-promise">
       <div className="nl-stack">
-        <Ruth desk={desk} page="find" />
         <Panel title="Mark is on the line">
           <p className="nl-quote">“Something here still needs looking after. Will you do it?”</p>
           <p>Looking after everything that you left open would save Northline {tenth(seen.offer)} h a week. It is counted apart from Brightwater. Your answer is final.</p>

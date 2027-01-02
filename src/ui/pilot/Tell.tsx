@@ -4,7 +4,7 @@ import { hoursText } from '../../levels/northline';
 import { assumedText, changeInfo, scaleInfo, upkeepNames } from '../../levels/pilot';
 import { SCALES } from '../../sim/pilot';
 import { Panel, Picks } from '../northline/parts';
-import { Ruth, type Desk } from './parts';
+import type { Desk } from './parts';
 
 /** An ordinary week on paper, who looks after what, and a guess. */
 export function TellPage({ desk }: { desk: Desk }) {
@@ -16,7 +16,6 @@ export function TellPage({ desk }: { desk: Desk }) {
   return (
     <div className="nl-page nl-promise">
       <div className="nl-stack">
-        <Ruth desk={desk} page="tell" />
         <Panel title="An ordinary week, on paper">
           <p>Staff time saved in a week, if everything that you have not looked at is fine:</p>
           <ul className="nl-week">{seen.estimates.map((one) => <li key={one.scale}><b>{hoursText(one.net)}</b> <span>{scaleInfo[one.scale][0]}</span></li>)}</ul>

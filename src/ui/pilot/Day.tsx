@@ -2,7 +2,7 @@ import { choose } from '../../game/pilot';
 import { changeInfo, dealtText, helpedText, scaleInfo, troubleTexts } from '../../levels/pilot';
 import { costs, refusalOf, SCALES } from '../../sim/pilot';
 import { Panel, Picks } from '../northline/parts';
-import { Known, Ruth, type Desk } from './parts';
+import { Known, type Desk } from './parts';
 
 /** Northline works alone for a day. The player sits there and may step in, and that is written down. */
 export function DayPage({ desk }: { desk: Desk }) {
@@ -16,7 +16,6 @@ export function DayPage({ desk }: { desk: Desk }) {
   return (
     <div className="nl-page nl-promise">
       <div className="nl-stack">
-        <Ruth desk={desk} page="day" />
         <Known desk={desk} />
       </div>
       <div className="nl-stack">

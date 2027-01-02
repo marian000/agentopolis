@@ -3,7 +3,7 @@ import { constructionTerms, cutInfo } from '../../levels/construction';
 import { formInfo, modelInfo, ruleNames } from '../../levels/northline';
 import { waitFor } from '../../sim/construction';
 import { Panel, Picks, Terms } from '../northline/parts';
-import { Ruth, type Desk } from './parts';
+import type { Desk } from './parts';
 
 /** Which part of the recommendation is built first. */
 export function CutPage({ desk }: { desk: Desk }) {
@@ -13,7 +13,6 @@ export function CutPage({ desk }: { desk: Desk }) {
   return (
     <div className="nl-page nl-promise">
       <div className="nl-stack">
-        <Ruth desk={desk} />
         <Panel title={plan.example ? 'The plan that you take over' : 'What you recommended'}>
           {plan.example && (
             <p className="nl-example">

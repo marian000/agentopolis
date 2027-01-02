@@ -1,6 +1,6 @@
 import { changeInfo } from '../../levels/pilot';
 import { Panel } from '../northline/parts';
-import { Known, Ruth, type Desk } from './parts';
+import { Known, type Desk } from './parts';
 
 /** Seven things that can change in how Northline works. None of them can be taken back. */
 export function WorkPage({ desk }: { desk: Desk }) {
@@ -8,7 +8,6 @@ export function WorkPage({ desk }: { desk: Desk }) {
   return (
     <div className="nl-page nl-promise">
       <div className="nl-stack">
-        <Ruth desk={desk} page="work" />
         <Known desk={desk} />
       </div>
       <Panel title="How Northline works" big>

@@ -1,6 +1,8 @@
-/* Northline as a game: the depot fills the screen, and the work stands over it. Only screens with .nlg use this. */
+/* The clients as a game: their workplace fills the screen, and the work stands over it. Only screens with .nlg use this. */
 .nlg {
   --glass: rgb(20 22 27 / 0.92);
+  /* Where something that stays in sight stops while the work scrolls below it. */
+  --stick: 0px;
   position: relative;
   height: calc(100vh - var(--strip));
   height: calc(100dvh - var(--strip));
@@ -59,12 +61,11 @@ button.nlg-tag:hover {
   top: 16px;
   left: 16px;
   min-height: 0;
-  max-width: calc(100% - 32px);
+  max-width: calc(100% - var(--work) - 48px);
   padding: 12px 18px;
-  display: grid;
-  grid-template-columns: auto auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  justify-content: start;
   gap: 4px 20px;
   border: 0;
   border-radius: 12px;
@@ -92,6 +93,20 @@ button.nlg-tag:hover {
   background: rgb(255 255 255 / 0.24);
 }
 .nlg-days u {
+  display: block;
+  height: 100%;
+  background: #7f9bff;
+  transition: width 0.5s ease-out;
+}
+.nlg-bar {
+  align-self: center;
+  width: 176px;
+  height: 8px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.24);
+}
+.nlg-bar u {
   display: block;
   height: 100%;
   background: #7f9bff;
@@ -133,6 +148,9 @@ button.nlg-tag:hover {
 .nlg {
   --work: clamp(560px, 55vw, 900px);
 }
+.nlg-wide {
+  --work: clamp(640px, 72vw, 1280px);
+}
 .nlg-side {
   position: absolute;
   z-index: 3;
@@ -154,6 +172,14 @@ button.nlg-tag:hover {
 }
 .nlg .nl-ruth p {
   font-size: 16px;
+}
+.nlg .nlg-call {
+  min-height: 44px;
+  align-self: flex-start;
+  border: 0;
+  border-left: 4px solid var(--orange);
+  background: var(--glass);
+  color: #fff;
 }
 .nl.nlg nav {
   gap: 6px;
@@ -234,14 +260,30 @@ button.nlg-tag:hover {
   padding: 18px;
   overflow-y: auto;
   overscroll-behavior: contain;
+  container-type: inline-size;
   border-radius: 16px;
   background: #fbfbf8;
   box-shadow: 0 14px 44px rgb(20 22 27 / 0.34);
 }
-.nlg .nl-page {
+/* What stands side by side depends on the room in the panel, not on the window: see the container rules. */
+.nlg .nl-page,
+.nlg .nl-demo {
   max-width: none;
+  margin: 0;
   padding: 0;
+}
+.nlg:not(.nlg-wide) .nl-page {
   grid-template-columns: minmax(0, 1fr);
+}
+.nlg .nl-demo .nl-panel {
+  padding: 20px 22px;
+}
+/* The words of the trade come last. */
+.nlg:not(.nlg-wide) .nl-page > .nl-stack:has(> .nl-panel > .nl-terms) {
+  display: contents;
+}
+.nlg .nl-page > .nl-stack > .nl-panel:has(> .nl-terms:only-child) {
+  order: 9;
 }
 .nlg .nl-panel .nl-big,
 .nlg-case .nl-big,
@@ -293,6 +335,16 @@ button.nlg-tag:hover {
   border-top-color: var(--cobalt);
   color: var(--night);
   font-weight: 600;
+}
+.nlg .nl-result {
+  border-radius: 4px 18px 18px 18px;
+  background: var(--night);
+}
+.nlg .sm-three {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+}
+.nlg .rw-asks {
+  font-size: 23px;
 }
 .nlg-letter {
   max-width: 560px;
@@ -487,7 +539,7 @@ button.nlg-tag:hover {
 }
 .nlg-people {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 8px;
 }
 .nlg-people button {
@@ -729,6 +781,7 @@ button.nlg-tag:hover {
 /* A narrow screen: the depot is a picture on top, and the work has the page. */
 @media (max-width: 1000px) {
   .nlg {
+    --stick: calc(var(--strip) + 8px);
     height: auto;
     min-height: calc(100dvh - var(--strip));
     display: flex;
@@ -829,6 +882,9 @@ button.nlg-tag:hover {
 }
 @media (max-width: 700px) {
   /* Here the strip scrolls away. */
+  .nlg {
+    --stick: 6px;
+  }
   .nlg-says {
     top: 8px;
   }

@@ -376,6 +376,8 @@
 }
 .nl-list span {
   flex: 1 1 90px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .nl-list i {
   font-style: normal;
@@ -1065,7 +1067,7 @@ button.sm-tile:hover {
     translate: 0 -8px;
   }
 }
-@media (max-width: 1100px) {
+@container (max-width: 860px) {
   .sm-trace,
   .sm-build {
     grid-template-columns: minmax(0, 1fr);
@@ -1074,7 +1076,7 @@ button.sm-tile:hover {
     max-height: 230px;
   }
 }
-@media (max-width: 800px) {
+@container (max-width: 640px) {
   /* Both columns of numbers must be in sight on a phone. */
   .sm-build .rw-table table {
     min-width: 0;
@@ -1281,7 +1283,7 @@ button.sm-tile:hover {
     translate: 16px 0;
   }
 }
-@media (max-width: 800px) {
+@container (max-width: 640px) {
   .kw-trail,
   .kw-line {
     display: flex;
@@ -1299,11 +1301,11 @@ button.sm-tile:hover {
   }
 }
 
-@media (max-width: 1080px) {
+@container (max-width: 960px) {
   .nl-requests {
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   }
-  .nl-requests > .nl-stack {
+  .nl-requests > :nth-child(3) {
     grid-column: 1 / -1;
   }
 }
@@ -1697,7 +1699,7 @@ button.ca-tag:hover {
 /* The three scores stay on top, so a rule further down can be seen to change them. */
 .nl .wb-rank {
   position: sticky;
-  top: calc(var(--strip) + 70px);
+  top: var(--stick);
   z-index: 2;
   grid-column: 1 / -1;
   padding: 10px 12px;
@@ -1911,18 +1913,18 @@ button.ca-tag:hover {
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
-@media (max-width: 1000px) {
+@container (max-width: 860px) {
   .wb-desk {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 /* Here the header scrolls away. */
-@media (max-width: 800px) {
+@container (max-width: 640px) {
   .nl .wb-rank {
     top: 6px;
   }
 }
-@media (max-width: 640px) {
+@container (max-width: 600px) {
   .nl .wb-rank {
     padding: 8px;
     gap: 6px;
@@ -1989,7 +1991,7 @@ button.ca-tag:hover {
 /* The six stay on top, so a promise further down can be seen to change them. */
 .nl .bb-all {
   position: sticky;
-  top: calc(var(--strip) + 70px);
+  top: var(--stick);
   z-index: 2;
   grid-area: all;
   padding: 10px 12px;
@@ -2312,7 +2314,7 @@ button.ca-tag:hover {
 .bb-harms li > b {
   font-variant-numeric: tabular-nums;
 }
-@media (max-width: 1000px) {
+@container (max-width: 860px) {
   .bb-desk {
     grid-template: 'all' auto 'hold' auto 'line' auto 'facts' auto 'on' auto / minmax(0, 1fr);
   }
@@ -2329,7 +2331,7 @@ button.ca-tag:hover {
     grid-area: 1 / 2 / span 3;
   }
 }
-@media (max-width: 800px) {
+@container (max-width: 640px) {
   .nl .bb-all {
     top: 6px;
     padding: 6px;
@@ -2342,7 +2344,7 @@ button.ca-tag:hover {
     font-size: 14px;
   }
 }
-@media (max-width: 640px) {
+@container (max-width: 600px) {
   .bb-lane {
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
@@ -2448,7 +2450,8 @@ button.ca-tag:hover {
   font-weight: 600;
 }
 .hb-people small {
-  font-size: 12px;
+  font-size: 13px;
+  letter-spacing: -0.02em;
 }
 .hb-people button[aria-pressed='true'] {
   border-color: var(--cobalt);
@@ -2645,7 +2648,7 @@ button.ca-tag:hover {
 .nl .hb-sides table {
   min-width: 0;
 }
-@media (max-width: 1360px) {
+@container (max-width: 1180px) {
   .hb-week {
     grid-template-columns: 88px minmax(0, 1fr) 104px;
   }
@@ -2653,12 +2656,12 @@ button.ca-tag:hover {
     grid-area: 2 / 1 / auto / 4;
   }
 }
-@media (max-width: 1000px) {
+@container (max-width: 860px) {
   .hb-desk {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-@media (max-width: 640px) {
+@container (max-width: 600px) {
   .hb-past {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 6px 12px;
@@ -2679,7 +2682,7 @@ button.ca-tag:hover {
     grid-area: 3 / 1 / auto / 3;
   }
   .hb-fast {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
   }
   .hb-fast button {
     padding: 4px 5px;
@@ -2885,7 +2888,7 @@ button.ca-tag:hover {
   gap: 4px;
   margin-bottom: 18px;
 }
-@media (max-width: 700px) {
+@container (max-width: 640px) {
   .cb-twins,
   .cb-build {
     grid-template-columns: minmax(0, 1fr);

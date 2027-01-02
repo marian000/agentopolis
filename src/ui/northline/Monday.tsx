@@ -3,7 +3,7 @@ import { choose, HOURS, sendStep, type Draft } from '../../game/northline';
 import { evidenceNames, leadInfo } from '../../levels/northline';
 import { EVIDENCE, FIRST, leadHours, type Evidence, type Leads } from '../../sim/northline';
 import { Case } from './Requests';
-import { Icon, type IconName } from './icons';
+import { Icon, type IconName } from '../game/icons';
 import { Expect, HOURS_LABEL, Picks, PromiseForm, type Desk } from './parts';
 
 export const MONDAY = ['letter', 'case', 'evidence', 'others', 'promise', 'expect'] as const;

@@ -1,6 +1,3 @@
-import '@fontsource-variable/inter';
-import '@fontsource-variable/jetbrains-mono';
-import '@fontsource-variable/space-grotesk';
 import { useState } from 'react';
 import { clientIn, doStep, useBrightwater, workOf } from '../../game/brightwater';
 import { refusalText, type Page } from '../../levels/brightwater';
@@ -8,15 +5,25 @@ import { visible, type Step } from '../../sim/brightwater';
 import { EndPage } from '../brightwater/End';
 import { FindPage } from '../brightwater/Find';
 import { LookPage } from '../brightwater/Look';
-import type { Desk } from '../brightwater/parts';
+import { Ruth, type Desk } from '../brightwater/parts';
 import { RulePage } from '../brightwater/Rule';
 import { StartPage } from '../brightwater/Start';
 import { TellPage } from '../brightwater/Tell';
 import { VisitPage } from '../brightwater/Visit';
-import '../northline/northline.css';
+import { brightwater, type BrightwaterPlace } from '../../map/site/brightwater';
+import { dayHour } from '../../map/site/site';
+import { Shell, type PageButton } from '../game/Shell';
 
-const pageNames: Readonly<Record<Page, string>> = { look: 'Messages', find: 'Finding out', rule: 'The rule', visit: 'Visits', tell: 'Recommendation' };
-const pages = Object.keys(pageNames) as Page[];
+const pages: readonly PageButton<Page>[] = [
+  { id: 'look', name: 'Messages', icon: 'mail' },
+  { id: 'find', name: 'Finding out', icon: 'search' },
+  { id: 'rule', name: 'The rule', icon: 'folder' },
+  { id: 'visit', name: 'Visits', icon: 'truck' },
+  { id: 'tell', name: 'Recommendation', icon: 'room' },
+];
+const placeOf: Readonly<Record<Page, BrightwaterPlace>> = { look: 'inbox', find: 'register', rule: 'folder', visit: 'yard', tell: 'meeting' };
+const pageAt: Readonly<Record<BrightwaterPlace, Page>> = { inbox: 'look', register: 'find', phone: 'find', folder: 'rule', yard: 'visit', meeting: 'tell' };
+const tags = { inbox: { name: 'The messages' }, folder: { name: 'The folder' }, yard: { name: 'The van' }, meeting: { name: 'Meeting room' }, register: { name: 'Peter', isPerson: true }, phone: { name: 'Luis', isPerson: true } } as const;
 
 /** Brightwater Residential: many papers are true, and only one decides. */
 export default function BrightwaterScreen() {
@@ -33,7 +40,6 @@ export default function BrightwaterScreen() {
   function go(next: Page) {
     setPage(next);
     setNote('');
-    window.scrollTo(0, 0);
   }
   function act(step: Step): boolean {
     const refusal = doStep(step);
@@ -43,20 +49,15 @@ export default function BrightwaterScreen() {
     return true;
   }
   const desk: Desk = { save, client, work, seen, act };
+  const used = (client.room - seen.hours) / client.room;
   return (
-    <div className="nl">
-      <header>
-        <h1 lang="en">Brightwater Residential</h1>
-        <p><b>{ended ? 'Four weeks later' : 'A new client'}</b></p>
-        {working && (
-          <nav aria-label="Pages of your work">
-            {pages.map((one) => <button key={one} type="button" aria-pressed={one === page} onClick={() => go(one)}>{pageNames[one]}</button>)}
-          </nav>
-        )}
-        {working && <p className="nl-left">{seen.hours} h left</p>}
-      </header>
-      <div className="nl-time" aria-hidden="true"><i style={{ width: `${(100 * (client.room - seen.hours)) / client.room}%` }} /></div>
-      <div role="status" className="nl-says">{note && <p className="nl-note">{note}</p>}</div>
+    <Shell
+      title="Brightwater Residential" line={ended ? 'Four weeks later' : 'A new client'}
+      left={working && <>{seen.hours} h left</>} clock={working ? { left: seen.hours, unit: 'h' } : undefined} progress={ended ? 1 : used}
+      site={brightwater} tags={tags} place={working ? placeOf[page] : null} hour={dayHour(used)} lookName="The houses" onPlace={working ? (at) => go(pageAt[at]) : undefined}
+      pages={working ? pages : []} page={page} go={go} isWide={working && (page === 'look' || page === 'rule')} says={[note]} view={`${working} ${ended} ${page}`}
+      beside={working && <Ruth key={page} desk={desk} page={page} />}
+    >
       {!working && !ended && <StartPage desk={desk} />}
       {working && page === 'look' && <LookPage key={id} desk={desk} id={id} open={(next) => { setId(next); setNote(''); }} />}
       {working && page === 'find' && <FindPage desk={desk} />}
@@ -64,6 +65,6 @@ export default function BrightwaterScreen() {
       {working && page === 'visit' && <VisitPage desk={desk} />}
       {working && page === 'tell' && <TellPage desk={desk} />}
       {ended && <EndPage desk={desk} />}
-    </div>
+    </Shell>
   );
 }

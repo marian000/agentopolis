@@ -1,21 +1,23 @@
-import '@fontsource-variable/inter';
-import '@fontsource-variable/jetbrains-mono';
-import '@fontsource-variable/space-grotesk';
 import { useState } from 'react';
 import { clientIn, doStep, useUnsaved, useWestbridge, workOf } from '../../game/westbridge';
 import { phrasesOf, refusalText, type Page, type Seen } from '../../levels/westbridge';
 import { HOURS, visible, wouldSend, type Step, type Version } from '../../sim/westbridge';
-import '../northline/northline.css';
 import { AnswersPage } from '../westbridge/Answers';
 import { EndPage } from '../westbridge/End';
 import { FreshPage } from '../westbridge/Fresh';
 import type { Desk, Pressed } from '../westbridge/parts';
 import { StartPage } from '../westbridge/Start';
+import { westbridge } from '../../map/site/westbridge';
+import { dayHour } from '../../map/site/site';
+import { Shell, UNSAVED, type PageButton } from '../game/Shell';
 
-const pageNames: Readonly<Record<Page, string>> = { answers: 'The answers', fresh: 'Forty new cases' };
-const pages = Object.keys(pageNames) as Page[];
+const pages: readonly PageButton<Page>[] = [
+  { id: 'answers', name: 'The answers', icon: 'mail' },
+  { id: 'fresh', name: 'Forty new cases', icon: 'open' },
+];
 /** The first answer that a player sees: something broken, a new piece and a day, and two people who do not agree. */
 const firstOf = ({ cases }: Seen) => (cases.find((one) => one.answers.A.length > 1 && wouldSend('harriet', one.answers.A, one) !== wouldSend('vince', one.answers.A, one)) ?? cases[0]!).id;
+const tags = { care: { name: 'Customer care' }, cases: { name: 'The new cases' }, owen: { name: 'Owen', isPerson: true } } as const;
 
 /** Westbridge Furniture: three versions with a score, and nobody who can say what the score means. */
 export default function WestbridgeScreen() {
@@ -35,7 +37,6 @@ export default function WestbridgeScreen() {
   function go(next: Page) {
     setPage(next);
     setNote('');
-    window.scrollTo(0, 0);
   }
   function act(step: Step): boolean {
     const refusal = doStep(step);
@@ -53,24 +54,18 @@ export default function WestbridgeScreen() {
     setWords(found ? { words: found.words, side: found.side } : null);
   }
   const desk: Desk = { client, work, seen, draft: save.draft, act, go, version, read: (to) => look({ version: to }), one, show: (at) => look({ id: at }), words, press: setWords };
+  const used = (HOURS - seen.hours) / HOURS;
   return (
-    <div className="nl">
-      <header>
-        <h1 lang="en">Westbridge Furniture</h1>
-        <p><b>{work.end ? 'A week later' : 'What counts as right?'}</b></p>
-        {working && (
-          <nav aria-label="Pages of your work">
-            {pages.map((to) => <button key={to} type="button" aria-pressed={to === page} onClick={() => go(to)}>{pageNames[to]}</button>)}
-          </nav>
-        )}
-        {working && <p className="nl-left">{seen.hours} of {HOURS} hours left</p>}
-      </header>
-      <div className="nl-time" aria-hidden="true"><i style={{ width: `${(100 * (HOURS - seen.hours)) / HOURS}%` }} /></div>
-      <div role="status" className="nl-says">{unsaved && <p className="nl-note">Your browser keeps nothing. This work is lost when you close the tab.</p>}{note && <p className="nl-note">{note}</p>}</div>
+    <Shell
+      title="Westbridge Furniture" line={work.end ? 'A week later' : 'What counts as right?'}
+      left={working && <>{seen.hours} of {HOURS} hours left</>} clock={working ? { left: seen.hours, unit: 'h' } : undefined} progress={work.end ? 1 : used}
+      site={westbridge} tags={tags} place={working ? (page === 'fresh' ? 'cases' : 'care') : null} hour={dayHour(used)} lookName="The store" onPlace={working ? (at) => go(at === 'cases' ? 'fresh' : 'answers') : undefined}
+      pages={working ? pages : []} page={page} go={go} isWide={working} says={[unsaved ? UNSAVED : '', note]} view={`${working} ${!!work.end} ${page}`}
+    >
       {!working && !work.end && <StartPage begin={() => { setVersion('A'); setId(firstOf(seen)); setWords(null); go('answers'); }} />}
       {working && page === 'answers' && <AnswersPage desk={desk} />}
       {working && page === 'fresh' && <FreshPage desk={desk} />}
       {work.end && <EndPage desk={desk} />}
-    </div>
+    </Shell>
   );
 }

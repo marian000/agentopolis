@@ -1,7 +1,7 @@
 import { doublesText, graveText, luisText, messageTexts, pieceTexts, placeOf, sentText, visitInfo } from '../../levels/brightwater';
 import { VISITS } from '../../sim/brightwater';
 import { Panel, Picks } from '../northline/parts';
-import { noteOf, Ruth, type Desk } from './parts';
+import { noteOf, type Desk } from './parts';
 
 /** Who drives out, and who hears it first. */
 export function VisitPage({ desk }: { desk: Desk }) {
@@ -9,7 +9,6 @@ export function VisitPage({ desk }: { desk: Desk }) {
   return (
     <div className="nl-page nl-promise">
       <div className="nl-stack">
-        <Ruth desk={desk} page="visit" />
         <Panel title="The part from Northline">
           <p>{pieceTexts[seen.piece]}</p>
           {seen.doubles && <p>{doublesText}</p>}

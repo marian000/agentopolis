@@ -1,11 +1,7 @@
-import '@fontsource-variable/inter';
-import '@fontsource-variable/jetbrains-mono';
-import '@fontsource-variable/space-grotesk';
 import { useState } from 'react';
 import { choose, clientIn, doStep, heldDraft, useRedwood, useUnsaved, withIdea, workOf } from '../../game/redwood';
 import { refusalText, type Page } from '../../levels/redwood';
 import { HOUR, visible, type Idea, type Step } from '../../sim/redwood';
-import '../northline/northline.css';
 import { DayPage } from '../redwood/Day';
 import { EndPage } from '../redwood/End';
 import type { Desk } from '../redwood/parts';
@@ -13,9 +9,19 @@ import { PeoplePage } from '../redwood/People';
 import { SketchPage } from '../redwood/Sketch';
 import { StartPage } from '../redwood/Start';
 import { TellPage } from '../redwood/Tell';
+import { redwood, type RedwoodPlace } from '../../map/site/redwood';
+import { dayHour } from '../../map/site/site';
+import { Shell, UNSAVED, type PageButton } from '../game/Shell';
 
-const pageNames: Readonly<Record<Page, string>> = { day: 'Yesterday', sketch: 'The sketch', people: 'The people', tell: 'Your proposal' };
-const pages = Object.keys(pageNames) as Page[];
+const pages: readonly PageButton<Page>[] = [
+  { id: 'day', name: 'Yesterday', icon: 'clock' },
+  { id: 'sketch', name: 'The sketch', icon: 'pen' },
+  { id: 'people', name: 'The people', icon: 'people' },
+  { id: 'tell', name: 'Your proposal', icon: 'room' },
+];
+const placeOf: Readonly<Record<Page, RedwoodPlace>> = { day: 'mail', sketch: 'sketch', people: 'machines', tell: 'paula' };
+const pageAt: Readonly<Record<RedwoodPlace, Page>> = { mail: 'day', sketch: 'sketch', machines: 'people', greg: 'people', paula: 'tell' };
+const tags = { mail: { name: 'The mailbox' }, sketch: { name: 'Drawing table' }, machines: { name: 'The machines' }, paula: { name: 'Paula', isPerson: true }, greg: { name: 'Greg', isPerson: true } } as const;
 
 /** Redwood Print: the director asks for an AI, and nobody knows where the time goes. */
 export default function RedwoodScreen() {
@@ -34,7 +40,6 @@ export default function RedwoodScreen() {
   function go(next: Page) {
     setPage(next);
     setNote('');
-    window.scrollTo(0, 0);
   }
   function act(step: Step): boolean {
     const refusal = doStep(step);
@@ -49,26 +54,20 @@ export default function RedwoodScreen() {
     if (next) choose({ parts: next });
   }
   const desk: Desk = { save, client, work, seen, draft, act, toggle, go };
+  const used = (HOUR - seen.minutes) / HOUR;
   return (
-    <div className="nl">
-      <header>
-        <h1 lang="en">Redwood Print</h1>
-        <p><b>{ended ? 'What it brought' : 'A new client'}</b></p>
-        {working && (
-          <nav aria-label="Pages of your work">
-            {pages.map((one) => <button key={one} type="button" aria-pressed={one === page} onClick={() => go(one)}>{pageNames[one]}</button>)}
-          </nav>
-        )}
-        {working && <p className="nl-left">{seen.minutes} min left with the people</p>}
-      </header>
-      <div className="nl-time" aria-hidden="true"><i style={{ width: `${(100 * (HOUR - seen.minutes)) / HOUR}%` }} /></div>
-      <div role="status" className="nl-says">{unsaved && <p className="nl-note">Your browser keeps nothing. This work is lost when you close the tab.</p>}{note && <p className="nl-note">{note}</p>}</div>
+    <Shell
+      title="Redwood Print" line={ended ? 'What it brought' : 'A new client'}
+      left={working && <>{seen.minutes} min left with the people</>} clock={working ? { left: seen.minutes, unit: 'min' } : undefined} progress={ended ? 1 : used}
+      site={redwood} tags={tags} place={working ? placeOf[page] : null} hour={dayHour(used)} lookName="The print shop" onPlace={working ? (at) => go(pageAt[at]) : undefined}
+      pages={working ? pages : []} page={page} go={go} isWide={working && page === 'sketch'} says={[unsaved ? UNSAVED : '', note]} view={`${working} ${ended} ${page}`}
+    >
       {!working && !ended && <StartPage begin={() => { setId(null); go('day'); }} />}
       {working && page === 'day' && <DayPage desk={desk} id={id} show={setId} />}
       {working && page === 'sketch' && <SketchPage desk={desk} />}
       {working && page === 'people' && <PeoplePage desk={desk} />}
       {working && page === 'tell' && <TellPage desk={desk} />}
       {ended && <EndPage desk={desk} />}
-    </div>
+    </Shell>
   );
 }

@@ -171,6 +171,9 @@ export const same: readonly string[] = [
   'Our delivery', 'Re: Re: tomorrow', 'NL-48436 missed', 'NL-48442, new shop', 'NL-48447, address', 'NL-48482 and NL-48483',
   '40 Harbor Way, dock 2', '6 Mill Road', '5 Foundry Street', '3 Canal Street', '3 Canal Street, back gate', '71 River Road', '52 Union Boulevard', '8 Oak Court', '9 Depot Road',
   '114 Main Street', '27 Union Boulevard', '15 Pottery Lane', '88 Main Street', '61 Harbor Street, side door',
+  // The signs on the clients' buildings, and people who stand there
+  'BLUEBIRD TRAVEL', 'BRIGHTWATER RESIDENTIAL', 'CEDAR BASIN ELECTRIC', 'HARBOR APPLIANCES', 'KEYSTONE SUPPLY', 'REDWOOD PRINT', 'SUMMIT HOME WARRANTY', 'WESTBRIDGE FURNITURE',
+  'Peter', 'Luis', 'Janet', 'Owen',
   // The scans, people and addresses in Northline's tracking system
   'NORTHLINE FREIGHT', 'DELIVERED', 'IN TRANSIT', 'OUT FOR DELIVERY', 'AT DEPOT', 'RETURNED', 'FAILED ATTEMPT', 'LOADED', 'TAKEN BACK', 'Columbus hub',
   'Northwest depot, dock 3', 'J. Pratt', 'T. Vance', 'Alma Reyes', '18 Mill Road', 'Tom Becker', '7 Canal Street', 'Priya Nair', '40 Harbor Way',

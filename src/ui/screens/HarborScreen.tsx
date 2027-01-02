@@ -1,6 +1,3 @@
-import '@fontsource-variable/inter';
-import '@fontsource-variable/jetbrains-mono';
-import '@fontsource-variable/space-grotesk';
 import { useMemo, useState } from 'react';
 import { doStep, firmIn, useHarbor, useUnsaved, workOf } from '../../game/harbor';
 import { refusalText, type Page } from '../../levels/harbor';
@@ -10,10 +7,15 @@ import type { Desk } from '../harbor/parts';
 import { PlanPage } from '../harbor/Plan';
 import { ReadPage } from '../harbor/Read';
 import { PastPage, StartPage } from '../harbor/Start';
-import '../northline/northline.css';
+import { harbor } from '../../map/site/harbor';
+import { dayHour } from '../../map/site/site';
+import { Shell, UNSAVED, type PageButton } from '../game/Shell';
 
-const pageNames: Readonly<Record<Page, string>> = { past: 'The old figures', plan: 'The two weeks' };
-const pages = Object.keys(pageNames) as Page[];
+const pages: readonly PageButton<Page>[] = [
+  { id: 'past', name: 'The old figures', icon: 'chart' },
+  { id: 'plan', name: 'The two weeks', icon: 'month' },
+];
+const tags = { figures: { name: 'The figures' }, floor: { name: 'Four teams' }, dana: { name: 'Dana', isPerson: true } } as const;
 
 /** Harbor Appliances: replies became faster, and nobody knows whether that was the assistant. */
 export default function HarborScreen() {
@@ -33,34 +35,27 @@ export default function HarborScreen() {
   function go(next: Page) {
     setPage(next);
     setNote('');
-    window.scrollTo(0, 0);
   }
   function act(step: Step): boolean {
     const refusal = doStep(step);
     setNote(refusal ? refusalText(refusal) : '');
-    if (!refusal && (step.kind === 'run' || step.kind === 'send')) window.scrollTo(0, 0);
     return !refusal;
   }
   const desk: Desk = { firm, work, seen, shown, draft, act, go };
   return (
-    <div className="nl">
-      <header>
-        <h1 lang="en">Harbor Appliances</h1>
-        <p><b>{work.sent ? 'What you told Dana' : work.ran ? 'Two weeks later' : 'Would it have happened anyway?'}</b></p>
-        {planning && (
-          <nav aria-label="Pages of your work">
-            {pages.map((to) => <button key={to} type="button" disabled={to === 'plan' && !draft.apart} aria-pressed={to === at} onClick={() => go(to)}>{pageNames[to]}</button>)}
-          </nav>
-        )}
-        {working && <p className="nl-left">{work.ran ? (left ? '1 hour left' : 'No hour left') : `${left} of ${most} hours left`}</p>}
-      </header>
-      <div className="nl-time" aria-hidden="true"><i style={{ width: `${(100 * (most - left)) / most}%` }} /></div>
-      <div role="status" className="nl-says">{unsaved && <p className="nl-note">Your browser keeps nothing. This work is lost when you close the tab.</p>}{note && <p className="nl-note">{note}</p>}</div>
+    <Shell
+      title="Harbor Appliances" line={work.sent ? 'What you told Dana' : work.ran ? 'Two weeks later' : 'Would it have happened anyway?'}
+      left={working && (work.ran ? (left ? '1 hour left' : 'No hour left') : `${left} of ${most} hours left`)} clock={working ? { left, unit: 'h' } : undefined} progress={work.sent ? 1 : (most - left) / most}
+      site={harbor} tags={tags} place={planning ? (at === 'past' ? 'figures' : 'floor') : working ? 'meeting' : null} hour={dayHour((most - left) / most)} lookName="The floor"
+      onPlace={planning ? (to) => go(to === 'floor' && draft.apart ? 'plan' : 'past') : undefined}
+      pages={planning ? pages.map((one) => ({ ...one, disabled: one.id === 'plan' && !draft.apart })) : []} page={at} go={go} isWide={working && (!!work.ran || at === 'plan')}
+      says={[unsaved ? UNSAVED : '', note]} view={`${working} ${!!work.ran} ${!!work.sent} ${at}`}
+    >
       {!working && !work.sent && <StartPage desk={desk} />}
       {planning && at === 'past' && <PastPage desk={desk} />}
       {planning && at === 'plan' && <PlanPage desk={desk} />}
       {working && work.ran && <ReadPage desk={desk} />}
       {work.sent && <EndPage desk={desk} />}
-    </div>
+    </Shell>
   );
 }

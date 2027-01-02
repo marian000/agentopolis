@@ -98,7 +98,7 @@ export const harbor: Dictionary = {
   '{c0}, week {n1}: fill': '{c0}, săptămâna {n1}: completează',
   '{c0}, week {n1}': '{c0}, săptămâna {n1}',
   'new': 'nou',
-  'away': 'lipsește',
+  'away': 'lipsă',
   'Everybody': 'Toți',
   'Draw lots': 'Trage la sorți',
   'The other half': 'Cealaltă jumătate',

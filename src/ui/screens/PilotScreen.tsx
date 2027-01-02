@@ -1,6 +1,3 @@
-import '@fontsource-variable/inter';
-import '@fontsource-variable/jetbrains-mono';
-import '@fontsource-variable/space-grotesk';
 import { useState } from 'react';
 import { doStep, pilotIn, usePilot, workOf } from '../../game/pilot';
 import { refusalText, type Page } from '../../levels/pilot';
@@ -8,14 +5,24 @@ import { visible, type Step } from '../../sim/pilot';
 import { DayPage } from '../pilot/Day';
 import { EndPage } from '../pilot/End';
 import { LookPage } from '../pilot/Look';
-import type { Desk } from '../pilot/parts';
+import { Ruth, type Desk } from '../pilot/parts';
 import { StartPage } from '../pilot/Start';
 import { TellPage } from '../pilot/Tell';
 import { WorkPage } from '../pilot/Work';
-import '../northline/northline.css';
+import { depot, type DepotPlace } from '../../map/site/depot';
+import { dayHour } from '../../map/site/site';
+import { Shell, type PageButton } from '../game/Shell';
 
-const pageNames: Readonly<Record<Page, string>> = { look: 'Shipments', work: 'Way of working', day: 'A day without you', tell: 'Recommendation' };
-const pages = Object.keys(pageNames) as Page[];
+const pages: readonly PageButton<Page>[] = [
+  { id: 'look', name: 'Shipments', icon: 'box' },
+  { id: 'work', name: 'Way of working', icon: 'parts' },
+  { id: 'day', name: 'A day without you', icon: 'clock' },
+  { id: 'tell', name: 'Recommendation', icon: 'room' },
+];
+/** The day without the player has no place of its own: they see the whole depot. */
+const placeOf: Readonly<Record<Page, DepotPlace | null>> = { look: 'dispatch', work: 'bench', day: null, tell: 'meeting' };
+const pageAt: Readonly<Partial<Record<DepotPlace, Page>>> = { dispatch: 'look', denise: 'look', bench: 'work', meeting: 'tell' };
+const tags = { dispatch: { name: 'Dispatch' }, bench: { name: 'Your bench' }, meeting: { name: 'Meeting room' }, denise: { name: 'Denise', isPerson: true } } as const;
 
 /** The pilot at Northline Freight: who does the work that nobody counts, and who does it when the player is gone? */
 export default function PilotScreen() {
@@ -33,7 +40,6 @@ export default function PilotScreen() {
   function go(next: Page) {
     setPage(next);
     setNote('');
-    window.scrollTo(0, 0);
   }
   function act(step: Step): boolean {
     const refusal = doStep(step);
@@ -43,26 +49,21 @@ export default function PilotScreen() {
     return true;
   }
   const desk: Desk = { save, pilot, work, seen: visible(save.run, pilot, work), act };
+  const used = (pilot.room - hours) / pilot.room;
   return (
-    <div className="nl">
-      <header>
-        <h1 lang="en">Northline Freight</h1>
-        <p><b>{phase === 'end' ? 'Four weeks after you left' : 'The pilot, from week 13'}</b></p>
-        {working && (
-          <nav aria-label="Pages of your work">
-            {pages.map((one) => <button key={one} type="button" aria-pressed={one === page} onClick={() => go(one)}>{pageNames[one]}</button>)}
-          </nav>
-        )}
-        {working && <p className="nl-left">{hours} h left</p>}
-      </header>
-      <div className="nl-time" aria-hidden="true"><i style={{ width: `${(100 * (pilot.room - hours)) / pilot.room}%` }} /></div>
-      <div role="status" className="nl-says">{note && <p className="nl-note">{note}</p>}</div>
+    <Shell
+      title="Northline Freight" line={phase === 'end' ? 'Four weeks after you left' : 'The pilot, from week 13'}
+      left={working && <>{hours} h left</>} clock={working ? { left: hours, unit: 'h' } : undefined} progress={phase === 'end' ? 1 : used}
+      site={depot} tags={tags} place={working ? placeOf[page] : null} hour={dayHour(used)} lookName="The depot" onPlace={working ? (at) => go(pageAt[at] ?? 'look') : undefined}
+      pages={working ? pages : []} page={page} go={go} isWide={working && page === 'look'} says={[note]} view={`${working} ${phase === 'end'} ${page}`}
+      beside={working && <Ruth desk={desk} page={page} />}
+    >
       {!begun && <StartPage desk={desk} />}
       {working && page === 'look' && <LookPage desk={desk} id={id} open={(next) => { setId(next); setNote(''); }} />}
       {working && page === 'work' && <WorkPage desk={desk} />}
       {working && page === 'day' && <DayPage desk={desk} />}
       {working && page === 'tell' && <TellPage desk={desk} />}
       {phase === 'end' && <EndPage desk={desk} />}
-    </div>
+    </Shell>
   );
 }

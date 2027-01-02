@@ -1,17 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { depot, DEPOT_PLACES, type DepotPlace } from '../../map/site/depot';
 import { SiteView, type SiteSpots } from '../../map/site/site-view';
 import { placeTags } from '../../map/town/plan';
 import { isTouchScreen, prefersReducedMotion } from '../browser';
 import type { StageProps } from './Stage';
 
 const SLOW = { frames: 24, seconds: 4 } as const;
-/** People get a smaller name than places. */
-export const tagNames: Readonly<Record<DepotPlace, string>> = { dispatch: 'Dispatch', bench: 'Test bench', meeting: 'Meeting room', denise: 'Denise', alan: 'Alan', irene: 'Irene' };
-const isPerson = (id: DepotPlace) => id === 'denise' || id === 'alan' || id === 'irene';
 
-/** The depot in 3D, with its names as buttons over it. It is told where to look and at what hour, and nothing else. */
-export default function Scene({ place, hour, isMeeting, cover, under, onPick, onFail }: StageProps & { onFail: () => void }) {
+/** A client's workplace in 3D, with its names as buttons over it. It is told where to look and at what hour, and nothing else. */
+export default function Scene({ site, tags: names, place, hour, isMeeting, cover, under, onPick, onFail }: StageProps & { onFail: () => void }) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<SiteView | null>(null);
   const tags = useRef(new Map<string, HTMLElement>());
@@ -23,7 +19,7 @@ export default function Scene({ place, hour, isMeeting, cover, under, onPick, on
   function put() {
     if (!spots.current) return;
     const { at, width, height } = spots.current;
-    const boxes = DEPOT_PLACES.flatMap((id) => {
+    const boxes = Object.keys(names).flatMap((id) => {
       const [tag, spot] = [tags.current.get(id), at.get(id)];
       return tag && spot ? [{ id, x: spot[0], y: spot[1], width: tag.offsetWidth, height: tag.offsetHeight }] : [];
     });
@@ -45,9 +41,9 @@ export default function Scene({ place, hour, isMeeting, cover, under, onPick, on
   useEffect(() => {
     let slow = 0;
     try {
-      const next = new SiteView(host.current!, depot, {
+      const next = new SiteView(host.current!, site, {
         isStill, isTouch: isTouchScreen(),
-        onPick: (id) => calls.current.onPick?.(id as DepotPlace),
+        onPick: (id) => calls.current.onPick?.(id),
         onMove: (at, width, height) => { spots.current = { at, width, height }; putNow.current(); },
         onRate: (frames) => {
           if (document.hidden) return;
@@ -58,10 +54,10 @@ export default function Scene({ place, hour, isMeeting, cover, under, onPick, on
       view.current = next;
       return () => { view.current = null; next.destroy(); };
     } catch (error) {
-      console.error('The depot could not start', error);
+      console.error('The scene could not start', error);
       calls.current.onFail();
     }
-  }, [isStill]);
+  }, [isStill, site]);
   useEffect(() => view.current?.setHour(hour), [hour]);
   useEffect(() => view.current?.setMeeting(isMeeting), [isMeeting]);
   useEffect(() => view.current?.visit(place, cover, under), [place, cover, under]);
@@ -69,11 +65,12 @@ export default function Scene({ place, hour, isMeeting, cover, under, onPick, on
 
   return (
     <div className="nlg-canvas" ref={host}>
-      {DEPOT_PLACES.filter((id) => !isMeeting || !isPerson(id)).map((id) => {
+      {Object.entries(names).map(([id, tag]) => {
+        if (!tag) return null;
         const hold = (element: HTMLElement | null) => { if (element) tags.current.set(id, element); else tags.current.delete(id); };
         return onPick
-          ? <button key={id} ref={hold} type="button" className={`nlg-tag ${isPerson(id) ? 'person' : ''} ${id === place ? 'here' : ''}`} onClick={() => onPick(id)}>{tagNames[id]}</button>
-          : <span key={id} ref={hold} className={`nlg-tag ${isPerson(id) ? 'person' : ''} ${id === place ? 'here' : ''}`}>{tagNames[id]}</span>;
+          ? <button key={id} ref={hold} type="button" className={`nlg-tag ${tag.isPerson ? 'person' : ''} ${id === place ? 'here' : ''}`} onClick={() => onPick(id)}>{tag.name}</button>
+          : <span key={id} ref={hold} className={`nlg-tag ${tag.isPerson ? 'person' : ''} ${id === place ? 'here' : ''}`}>{tag.name}</span>;
       })}
     </div>
   );

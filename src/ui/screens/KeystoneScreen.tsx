@@ -1,6 +1,3 @@
-import '@fontsource-variable/inter';
-import '@fontsource-variable/jetbrains-mono';
-import '@fontsource-variable/space-grotesk';
 import { useState } from 'react';
 import { clientIn, doStep, useKeystone, useUnsaved, workOf } from '../../game/keystone';
 import { refusalText, type Page } from '../../levels/keystone';
@@ -12,10 +9,19 @@ import { PeoplePage } from '../keystone/People';
 import { RulesPage } from '../keystone/Rules';
 import { StartPage } from '../keystone/Start';
 import { TellPage } from '../keystone/Tell';
-import '../northline/northline.css';
+import { keystone, type KeystonePlace } from '../../map/site/keystone';
+import { dayHour } from '../../map/site/site';
+import { Shell, UNSAVED, type PageButton } from '../game/Shell';
 
-const pageNames: Readonly<Record<Page, string>> = { payment: 'One payment', rules: 'Your rules', people: 'The people', tell: 'Your recommendation' };
-const pages = Object.keys(pageNames) as Page[];
+const pages: readonly PageButton<Page>[] = [
+  { id: 'payment', name: 'One payment', icon: 'coin' },
+  { id: 'rules', name: 'Your rules', icon: 'pen' },
+  { id: 'people', name: 'The people', icon: 'people' },
+  { id: 'tell', name: 'Your recommendation', icon: 'room' },
+];
+const placeOf: Readonly<Record<Page, KeystonePlace>> = { payment: 'payments', rules: 'service', people: 'joyce', tell: 'table' };
+const pageAt: Readonly<Record<KeystonePlace, Page>> = { payments: 'payment', service: 'rules', joyce: 'people', warehouse: 'people', table: 'tell' };
+const tags = { payments: { name: 'The agent’s screen' }, service: { name: 'Payment service' }, warehouse: { name: 'The warehouse' }, table: { name: 'The table' }, joyce: { name: 'Joyce', isPerson: true } } as const;
 
 /** Keystone Supply: an agent that asks for payments, and cites papers that it wrote itself. */
 export default function KeystoneScreen() {
@@ -33,7 +39,6 @@ export default function KeystoneScreen() {
   function go(next: Page) {
     setPage(next);
     setNote('');
-    window.scrollTo(0, 0);
   }
   function act(step: Step): boolean {
     const refusal = doStep(step);
@@ -43,26 +48,20 @@ export default function KeystoneScreen() {
     return true;
   }
   const desk: Desk = { save, client, work, seen, draft: save.draft, act, go, id, show: setId };
+  const used = (HOURS - seen.hours) / HOURS;
   return (
-    <div className="nl">
-      <header>
-        <h1 lang="en">Keystone Supply</h1>
-        <p><b>{ended ? 'At the table' : 'An agent that wants to pay'}</b></p>
-        {working && (
-          <nav aria-label="Pages of your work">
-            {pages.map((one) => <button key={one} type="button" aria-pressed={one === page} onClick={() => go(one)}>{pageNames[one]}</button>)}
-          </nav>
-        )}
-        {working && <p className="nl-left">{seen.hours} of {HOURS} hours left</p>}
-      </header>
-      <div className="nl-time" aria-hidden="true"><i style={{ width: `${(100 * (HOURS - seen.hours)) / HOURS}%` }} /></div>
-      <div role="status" className="nl-says">{unsaved && <p className="nl-note">Your browser keeps nothing. This work is lost when you close the tab.</p>}{note && <p className="nl-note">{note}</p>}</div>
+    <Shell
+      title="Keystone Supply" line={ended ? 'At the table' : 'An agent that wants to pay'}
+      left={working && <>{seen.hours} of {HOURS} hours left</>} clock={working ? { left: seen.hours, unit: 'h' } : undefined} progress={ended ? 1 : used}
+      site={keystone} tags={tags} place={working ? placeOf[page] : ended ? 'table' : null} hour={dayHour(used)} lookName="The store" onPlace={working ? (at) => go(pageAt[at]) : undefined}
+      pages={working ? pages : []} page={page} go={go} isWide={working && (page === 'payment' || page === 'rules')} says={[unsaved ? UNSAVED : '', note]} view={`${working} ${ended} ${page}`}
+    >
       {!working && !ended && <StartPage seen={seen} begin={() => { setId(0); go('payment'); }} />}
       {working && page === 'payment' && <PaymentPage desk={desk} />}
       {working && page === 'rules' && <RulesPage desk={desk} />}
       {working && page === 'people' && <PeoplePage desk={desk} />}
       {working && page === 'tell' && <TellPage desk={desk} />}
       {ended && <EndPage desk={desk} />}
-    </div>
+    </Shell>
   );
 }

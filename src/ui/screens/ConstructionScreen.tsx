@@ -1,6 +1,3 @@
-import '@fontsource-variable/inter';
-import '@fontsource-variable/jetbrains-mono';
-import '@fontsource-variable/space-grotesk';
 import { useState } from 'react';
 import { briefIn, doStep, siteOf, useConstruction } from '../../game/construction';
 import { refusalText } from '../../levels/construction';
@@ -9,13 +6,21 @@ import { CopyPage } from '../construction/Copy';
 import { CutPage } from '../construction/Cut';
 import { EndPage } from '../construction/End';
 import { OrderPage } from '../construction/Order';
-import type { Desk } from '../construction/parts';
+import { Ruth, type Desk } from '../construction/parts';
 import { TellPage } from '../construction/Tell';
-import '../northline/northline.css';
+import { depot, type DepotPlace } from '../../map/site/depot';
+import { dayHour } from '../../map/site/site';
+import { Shell, type PageButton } from '../game/Shell';
 
-const pages = ['order', 'copy', 'tell'] as const;
-type Page = (typeof pages)[number];
-const pageNames: Readonly<Record<Page, string>> = { order: 'Work order', copy: 'Test copy', tell: 'Recommendation' };
+type Page = 'order' | 'copy' | 'tell';
+const pages: readonly PageButton<Page>[] = [
+  { id: 'order', name: 'Work order', icon: 'pen' },
+  { id: 'copy', name: 'Test copy', icon: 'bench' },
+  { id: 'tell', name: 'Recommendation', icon: 'room' },
+];
+const placeOf: Readonly<Record<Page, DepotPlace>> = { order: 'bench', copy: 'dispatch', tell: 'meeting' };
+const pageAt: Readonly<Record<DepotPlace, Page>> = { bench: 'order', denise: 'order', dispatch: 'copy', alan: 'copy', meeting: 'tell', irene: 'tell' };
+const tags = { dispatch: { name: 'Dispatch' }, bench: { name: 'Your bench' }, meeting: { name: 'Meeting room' }, denise: { name: 'Denise', isPerson: true }, alan: { name: 'Alan', isPerson: true }, irene: { name: 'Irene', isPerson: true } } as const;
 
 /** The construction at Northline Freight: agents write the program, the player says what it may do and proves it. */
 export default function ConstructionScreen() {
@@ -30,7 +35,6 @@ export default function ConstructionScreen() {
   function go(next: Page) {
     setPage(next);
     setNote('');
-    window.scrollTo(0, 0);
   }
   function act(step: Step): boolean {
     const refusal = doStep(step);
@@ -40,26 +44,20 @@ export default function ConstructionScreen() {
     return true;
   }
   const desk: Desk = { save, brief, site, seen: visible(brief, site), act };
-  const total = brief.room;
+  const used = phase === 'cut' ? 0 : (brief.room - site.hours) / brief.room;
   return (
-    <div className="nl">
-      <header>
-        <h1 lang="en">Northline Freight</h1>
-        <p><b>{phase === 'end' ? 'The first week of the pilot' : 'The construction, from week 3'}</b></p>
-        {phase === 'work' && (
-          <nav aria-label="Pages of your work">
-            {pages.map((one) => <button key={one} type="button" aria-pressed={one === page} onClick={() => go(one)}>{pageNames[one]}</button>)}
-          </nav>
-        )}
-        {phase === 'work' && <p className="nl-left">{site.hours} h before the pilot</p>}
-      </header>
-      <div className="nl-time" aria-hidden="true"><i style={{ width: `${phase === 'cut' ? 0 : (100 * (total - site.hours)) / total}%` }} /></div>
-      <div role="status" className="nl-says">{note && <p className="nl-note">{note}</p>}</div>
+    <Shell
+      title="Northline Freight" line={phase === 'end' ? 'The first week of the pilot' : 'The construction, from week 3'}
+      left={phase === 'work' && <>{site.hours} h before the pilot</>} clock={phase === 'work' ? { left: site.hours, unit: 'h' } : undefined} progress={phase === 'end' ? 1 : used}
+      site={depot} tags={tags} place={phase === 'work' ? placeOf[page] : phase === 'cut' ? 'meeting' : null} hour={dayHour(used)} lookName="The depot" onPlace={phase === 'work' ? (at) => go(pageAt[at]) : undefined}
+      pages={phase === 'work' ? pages : []} page={page} go={go} isWide={phase === 'work' && page === 'order'} says={[note]} view={`${phase} ${page}`}
+      beside={phase !== 'end' && <Ruth desk={desk} />}
+    >
       {phase === 'cut' && <CutPage desk={desk} />}
       {phase === 'work' && page === 'order' && <OrderPage desk={desk} id={id} open={(next) => { setId(next); setNote(''); }} />}
       {phase === 'work' && page === 'copy' && <CopyPage desk={desk} />}
       {phase === 'work' && page === 'tell' && <TellPage desk={desk} />}
       {phase === 'end' && <EndPage desk={desk} />}
-    </div>
+    </Shell>
   );
 }

@@ -4,7 +4,7 @@ import { hoursText } from '../../levels/northline';
 import { assumedText, keyOf, messageTexts, ruleInfo, ruleTitles, supportInfo, visitInfo } from '../../levels/brightwater';
 import type { Rule } from '../../sim/brightwater';
 import { Panel, Picks } from '../northline/parts';
-import { Ruth, type Desk } from './parts';
+import type { Desk } from './parts';
 
 /** The rule and the visits, in words. */
 export function Decided({ desk: { work: { plan } } }: { desk: Desk }) {
@@ -25,7 +25,6 @@ export function TellPage({ desk }: { desk: Desk }) {
   return (
     <div className="nl-page nl-promise">
       <div className="nl-stack">
-        <Ruth desk={desk} page="tell" />
         <Panel title="An ordinary week, on paper">
           <ul className="nl-week"><li><b>{hoursText(seen.estimate.net)}</b> <span>of staff time saved in a week</span></li></ul>
           <h3>This number takes for granted</h3>

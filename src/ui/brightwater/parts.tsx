@@ -17,7 +17,7 @@ export const tenth = (hours: number) => Math.round(hours * 10) / 10;
 /** She answers with a question, and only when she is asked. */
 export function Ruth({ desk: { seen, work }, page }: { desk: Desk; page: Page }) {
   const [called, setCalled] = useState(false);
-  if (!called) return <section className="nl-panel" aria-label="Ruth"><button type="button" className="nl-button" onClick={() => setCalled(true)}>Ask Ruth, your senior colleague</button></section>;
+  if (!called) return <button type="button" className="nl-button nlg-call" onClick={() => setCalled(true)}>Ask Ruth, your senior colleague</button>;
   return (
     <aside className="nl-ruth" aria-label="Ruth">
       <h2>Ruth, your senior colleague</h2>
